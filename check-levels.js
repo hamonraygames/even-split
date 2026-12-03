@@ -1,14 +1,20 @@
-// Run with `node check-levels.js`. Levels with a road budget must have exactly one cheapest answer.
-const { solveLevel } = require('./solver.js');
+// Run with `node check-levels.js`. Each level's three-star line must equal the best answer for what its stars measure.
+const { solveLevel, metrics } = require('./solver.js');
 const { LEVELS } = require('./levels.js');
 
 let failed = false;
 LEVELS.forEach((lv, i) => {
-  const { roads, answers } = solveLevel(lv, lv.roads ?? 16);
+  const best = lv.starBy ? undefined : lv.stars[0];
+  const { roads, answers } = lv.starBy ? solveLevel(lv, 16) : solveLevel(lv, best);
   let problem = '';
   if (roads === null) problem = 'no answer';
-  else if (lv.roads && roads !== lv.roads) problem = `budget ${lv.roads} but cheapest answer uses ${roads}`;
-  else if (lv.roads && answers.length > 1) problem = `${answers.length} cheapest answers`;
+  else if (best !== undefined && roads !== best) problem = `three stars at ${best} but cheapest answer uses ${roads}`;
+  else if (!lv.starBy && lv.roads && answers.length > 1) problem = `${answers.length} cheapest answers`;
+  else if (!lv.starBy && lv.roads && lv.roads < lv.stars[1]) problem = 'road limit is below the two-star line';
+  if (!problem && lv.starBy) {
+    const all = solveLevel(lv, lv.roads, true).answers.map((a) => metrics(lv, a)[lv.starBy]);
+    if (!all.length || Math.min(...all) !== lv.stars[0]) problem = `${lv.starBy} three-star line is ${lv.stars[0]} but the best answer is ${Math.min(...all)}`;
+  }
   failed ||= !!problem;
   console.log(`${problem ? 'FAIL' : 'ok  '} ${i + 1}. ${lv.name}: ${roads} road, ${answers.length} answer(s) ${problem}`);
 });

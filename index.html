@@ -9,28 +9,52 @@
   canvas { display: block; touch-action: none; }
   .hud { position: fixed; left: 14px; right: 14px; pointer-events: none; }
   #top { top: max(12px, env(safe-area-inset-top)); display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 18px; font-weight: 800; }
+  #name { flex: 1; min-width: 0; text-align: center; font-size: 15px; line-height: 1.1; color: #24324A; }
   #top button { pointer-events: auto; height: 36px; padding: 0 14px; border: 0; border-radius: 18px; background: #fff; box-shadow: 0 3px 0 rgba(36,50,74,.25); color: #24324A; font: inherit; font-size: 15px; }
-  #info { position: fixed; top: max(56px, calc(env(safe-area-inset-top) + 44px)); left: 0; right: 0; text-align: center; font-size: 16px; font-weight: 800; pointer-events: none; }
+  #info { position: fixed; top: max(56px, calc(env(safe-area-inset-top) + 44px)); left: 0; right: 0; text-align: center; font-weight: 800; pointer-events: none; }
+  #info .chips { display: flex; justify-content: center; align-items: stretch; gap: 8px; margin-top: 6px; }
+  #info .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 6px; border-radius: 16px; background: #fff; box-shadow: 0 4px 0 #C6D2E3; font-size: 20px; font-weight: 900; color: #24324A; }
+  #info .chip small { font-size: 14px; color: #8A96AB; margin-left: -3px; }
+  #info .chip.full { background: #FFE3E0; box-shadow: 0 4px 0 #E8A9A3; color: #B3261E; }
+  #info .chip.full small { color: #D98780; }
+  #info .chip svg { width: 32px; height: 32px; }
   #hint { bottom: max(22px, env(safe-area-inset-bottom)); text-align: center; font-size: 15px; font-weight: 800; }
   #hint span { display: inline-block; max-width: 100%; padding: 6px 14px; border-radius: 14px; background: rgba(36,50,74,.82); color: #fff; }
   .overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(36,50,74,.55); }
   .card { width: min(86vw, 330px); padding: 22px 18px; border-radius: 28px; background: #fff; text-align: center; box-shadow: 0 8px 0 #C6D2E3; }
   .card h1 { margin: 0 0 6px; font-size: 30px; }
   .card p { margin: 0 0 16px; font-size: 16px; font-weight: 600; color: #6B778C; }
-  #picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin-bottom: 14px; }
-  #picker button { height: 54px; padding: 0; font-size: 21px; }
+  #picker { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; max-height: 56vh; overflow-y: auto; padding-bottom: 6px; margin-bottom: 14px; }
+  #picker h3 { grid-column: 1 / -1; margin: 6px 0 0; text-align: left; font-size: 13px; letter-spacing: .05em; text-transform: uppercase; color: #6B778C; }
+  #picker button { min-height: 52px; height: auto; padding: 6px; font-size: 15px; line-height: 1.15; }
   #close { background: #E9EEF5; box-shadow: 0 6px 0 #C6D2E3; color: #24324A; }
-  #picker button.done { background: #FFC233; box-shadow: 0 6px 0 #D19A12; color: #24324A; }
+  #picker button small { display: flex; justify-content: center; gap: 2px; margin-top: 2px; }
+  #picker button small svg { width: 16px; height: 16px; stroke-width: 3.5; stroke-linejoin: round; }
+  #picker button small svg.on { fill: url(#gold); stroke: url(#gold); filter: drop-shadow(0 1px 0 #D9930A); }
+  #picker button small svg.off { fill: rgba(36,50,74,.18); stroke: rgba(36,50,74,.18); }
+  #picker button.locked { background: #E9EEF5; box-shadow: 0 6px 0 #C6D2E3; color: #A3AEC2; }
+  #picker button.done { background: #DDF3E3; box-shadow: 0 6px 0 #A9D9B7; color: #24324A; }
+  #cardStars { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 0 0 8px; }
+  #cardStars svg { width: 64px; height: 64px; stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; }
+  #cardStars svg.off { fill: url(#silver); stroke: url(#silver); filter: drop-shadow(0 5px 0 #A9B7CC); }
+  #cardStars svg.on { fill: url(#gold); stroke: url(#gold); filter: drop-shadow(0 5px 0 #D9930A); animation: pop .5s cubic-bezier(.3,1.6,.5,1) backwards; }
+  #cardStars svg.on:nth-child(2) { animation-delay: .15s; }
+  #cardStars svg.on:nth-child(3) { animation-delay: .3s; }
+  @keyframes pop { from { transform: scale(0); opacity: 0; } }
+  #cardStats { display: flex; justify-content: center; gap: 10px; margin: 0 0 16px; }
+  #cardStats span { flex: 1; padding: 8px 6px; border-radius: 16px; background: #F1F5FA; font-size: 12px; font-weight: 800; color: #6B778C; text-transform: uppercase; letter-spacing: .04em; }
+  #cardStats b { display: block; font-size: 26px; line-height: 1.1; color: #24324A; letter-spacing: 0; }
   .card button { width: 100%; height: 54px; border: 0; border-radius: 20px; background: #4CC26E; box-shadow: 0 6px 0 #2F9450; color: #fff; font: inherit; font-size: 21px; font-weight: 800; }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="top" class="hud"><button id="levels">Levels</button><span><button id="undo">Undo</button> <button id="restart">Restart</button></span></div>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE680"/><stop offset="1" stop-color="#FFB400"/></linearGradient><linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEF2F8"/><stop offset="1" stop-color="#CBD5E3"/></linearGradient></defs></svg>
+<div id="top" class="hud"><button id="levels">Levels</button><span id="name"></span><span><button id="undo">Undo</button> <button id="restart">Restart</button></span></div>
 <div id="info"></div>
 <div id="hint" class="hud"><span></span></div>
 <div id="menu" class="overlay"><div class="card"><h1>Levels</h1><div id="picker"></div><button id="close">Back</button></div></div>
-<div id="card" class="overlay"><div class="card"><h1 id="cardTitle"></h1><p id="cardText"></p><button id="cardBtn"></button></div></div>
+<div id="card" class="overlay"><div class="card"><div id="cardStars"></div><h1 id="cardTitle"></h1><p id="cardText"></p><div id="cardStats"></div><button id="cardBtn"></button></div></div>
 <script src="flow.js"></script>
 <script src="levels.js"></script>
 <script>
@@ -39,16 +63,26 @@ const el = (id) => document.getElementById(id);
 const key = (x, y) => `${x},${y}`;
 const cellOf = (k) => k.split(',').map(Number);
 
-let levelIndex = 0, level, gate, houses, rocks, built, strokes, drawing, flow, solved;
+let levelIndex = 0, level, tunnels, springs, colours, weight, bridges, houses, rocks, built, strokes, drawing, flow, solved;
 let W, H, cell, ox, oy;
 
 function load(i) {
   levelIndex = i;
   level = LEVELS[i];
-  gate = key(...level.gate);
-  houses = new Map(level.houses.map(([x, y, n, d]) => [key(x, y), { n, d }]));
+  springs = new Map((level.springs || [[...level.gate, 1, 1]]).map(([x, y, n, d, c]) => [key(x, y), { amount: n / d, c: c || 'blue' }]));
+  for (const [hx, hy, x, y, n, d] of level.drains || []) springs.set(key(x, y), { amount: 0, c: 'brown', drain: key(hx, hy), share: n / d });
+  colours = [...new Set([...springs.values()].map((s) => s.c))];
+  weight = tiltWeight(level.tilts);
+  bridges = new Set((level.bridges || []).map(([x, y]) => key(x, y)));
+  houses = new Map();
+  for (const [x, y, n, d, c] of level.houses) {
+    if (!houses.has(key(x, y))) houses.set(key(x, y), { wants: [] });
+    houses.get(key(x, y)).wants.push({ n, d, c: c || 'blue' });
+  }
   rocks = new Set(level.rocks.map(([x, y]) => key(x, y)));
   built = (level.built || []).flatMap((s) => { const c = s.split(' '); return c.slice(1).map((k, j) => [c[j], k]); });
+  tunnels = (level.tunnels || []).map(([ax, ay, bx, by]) => [key(ax, ay), key(bx, by)]);
+  built.push(...tunnels);
   strokes = [];
   drawing = null;
   solved = false;
@@ -58,15 +92,58 @@ function load(i) {
   update();
 }
 
+const isTunnel = ([a, b]) => tunnels.some(([x, y]) => x === a && y === b);
 const allEdges = () => [...built, ...strokes.flat(), ...(drawing ? drawing.edges : [])];
 const roadsLeft = () => (level.roads ?? Infinity) - strokes.flat().length - (drawing ? drawing.edges.length : 0);
-const nodesOf = (edges) => new Set([gate, ...edges.flat()]);
+const nodesOf = (edges) => new Set([...springs.keys(), ...edges.flat()]);
+const forksLeft = (edges) => (level.forks ?? Infinity) - [...nodesOf(edges)].filter((k) => outCount(k, edges) >= 2).length;
+const want = (h, c) => h.wants.filter((w) => w.c === c).reduce((t, w) => t + w.n / w.d, 0);
+const got = (k, c) => (flow ? flow.parts[c].water.get(k) || 0 : 0);
+const mixWant = (h) => h.wants.filter((w) => w.c === 'mix').reduce((t, w) => t + w.n / w.d, 0);
+const mixTotal = (k) => colours.reduce((t, c) => t + got(k, c), 0);
+const houseRight = (k, h) => (mixWant(h) ? colours.every((c) => got(k, c) > 1e-9) && Math.abs(mixTotal(k) - mixWant(h)) < 1e-7 : colours.every((c) => Math.abs(got(k, c) - want(h, c)) < 1e-7));
+
+function solveColours(edges) {
+  const sourcesBy = Object.fromEntries(colours.map((c) => [c, {}]));
+  for (const [k, s] of springs) if (!s.drain) sourcesBy[s.c][k] = s.amount;
+  let parts = solveColourFlows(edges, sourcesBy, colours, weight, level);
+  if (!parts) return null;
+  const drains = [...springs].filter(([, s]) => s.drain);
+  if (drains.length) {
+    for (const [k, s] of drains) {
+      s.amount = colours.filter((c) => c !== 'brown').reduce((t, c) => t + (parts[c].water.get(s.drain) || 0), 0) * s.share;
+      sourcesBy.brown[k] = s.amount;
+    }
+    parts = solveColourFlows(edges, sourcesBy, colours, weight, level);
+    if (!parts) return null;
+  }
+  const sum = (f) => colours.reduce((t, c) => t + f(parts[c]), 0);
+  return { parts, water: { get: (k) => sum((p) => p.water.get(k) || 0) }, along: (a, b) => sum((p) => p.along(a, b)) };
+}
+
+const thinOver = (k, cap) => flow && (flow.water.get(k) || 0) > cap + 1e-7;
+const triplesLeft = (edges) => (level.triples ?? 0) - [...nodesOf(edges)].filter((k) => outCount(k, edges) >= 3).length;
 const outCount = (k, edges) => edges.filter(([a]) => a === k).length;
 const inCount = (k, edges) => edges.filter(([, b]) => b === k).length;
 
+const ICONS = {
+  road: '<rect x="2" y="7" width="20" height="10" rx="2.500" fill="#6B778C"/><rect x="1.500" y="5" width="5" height="14" rx="2.500" fill="#4C5870"/><rect x="17.500" y="5" width="5" height="14" rx="2.500" fill="#4C5870"/><rect x="6" y="9.500" width="12" height="5" fill="#3F86F5"/><rect x="6" y="9.500" width="12" height="1.600" fill="#7DB2FF"/>',
+  fork: '<path d="M12 22v-8M12 14 5 4M12 14l7-10" stroke="#4C5870" stroke-width="5.500" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 21v-7M12 14 6 5M12 14l6-9" stroke="#3F86F5" stroke-width="2.600" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  triple: '<path d="M12 22v-8M12 14 3.500 8M12 14V3.500M12 14l8.500-6" stroke="#4C5870" stroke-width="5.500" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 21v-7M12 14 4.500 8.800M12 14V4.500M12 14l7.500-5.200" stroke="#9B59D0" stroke-width="2.600" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="3.500" cy="8" r="2.200" fill="#9B59D0" stroke="#4C5870" stroke-width="1.400"/><circle cx="12" cy="3.500" r="2.200" fill="#9B59D0" stroke="#4C5870" stroke-width="1.400"/><circle cx="20.500" cy="8" r="2.200" fill="#9B59D0" stroke="#4C5870" stroke-width="1.400"/>',
+};
+const chip = (icon, used, max) => `<span class="chip${used >= max ? ' full' : ''}"><svg viewBox="0 0 24 24">${ICONS[icon]}</svg>${used}${max == null ? '' : `<small>/${max}</small>`}</span>`;
+function chips() {
+  const edges = allEdges(), out = [];
+  out.push(chip('road', used() + (drawing ? drawing.edges.length : 0), level.roads));
+  if (level.triples) out.push(chip('triple', level.triples - triplesLeft(edges), level.triples));
+  if (level.forks) out.push(chip('fork', level.forks - forksLeft(edges), level.forks));
+  return out;
+}
+
 function update() {
-  flow = solveFlow(allEdges(), { [gate]: 1 });
-  el('info').textContent = `${levelIndex + 1}. ${level.name}` + (level.roads ? ` · Road left: ${roadsLeft()}` : '');
+  flow = solveColours(allEdges());
+  el('name').textContent = `${levelIndex + 1}. ${level.name}`;
+  el('info').innerHTML = `<div class="chips">${chips().join('')}</div>`;
 }
 
 function say(text) { el('hint').firstChild.textContent = text; }
@@ -74,8 +151,10 @@ function say(text) { el('hint').firstChild.textContent = text; }
 function startAt(k) {
   if (solved) return;
   const edges = allEdges();
-  if (k !== gate && (!nodesOf(edges).has(k) || houses.has(k))) return say('Start from the spring or a road');
-  if (outCount(k, edges) >= 2) return say('A road can split in two, never three');
+  if (!springs.has(k) && (!nodesOf(edges).has(k) || houses.has(k))) return say('Start from the spring or a pipe');
+  const outs = outCount(k, edges);
+  if (outs === 1 && forksLeft(edges) <= 0) return say('No forks left');
+  if (outs >= 3 || (outs === 2 && triplesLeft(edges) <= 0)) return say(level.triples ? 'No triple forks left' : 'A pipe can split in two, never three');
   drawing = { cells: [k], edges: [], done: false, before: nodesOf(edges) };
 }
 
@@ -90,10 +169,10 @@ function stepTo(k) {
   }
   if (drawing.done) return false;
   const [x, y] = cellOf(k);
-  if (x < 0 || y < 0 || x >= level.cols || y >= level.rows || rocks.has(k) || k === gate) return false;
+  if (x < 0 || y < 0 || x >= level.cols || y >= level.rows || rocks.has(k) || springs.has(k) || bridges.has(k)) return false;
   const all = allEdges();
   if (all.some(([a, b]) => (a === last && b === k) || (a === k && b === last))) return false;
-  if (roadsLeft() <= 0) { say('Out of road. Undo to get some back'); return false; }
+  if (roadsLeft() <= 0) { say('Out of pipe. Undo to get some back'); return false; }
   const joins = houses.has(k) || drawing.before.has(k) || cells.includes(k);
   edges.push([last, k]);
   cells.push(k);
@@ -107,8 +186,10 @@ function dragTo(k) {
     const [lx, ly] = cellOf(drawing.cells[drawing.cells.length - 1]);
     const [tx, ty] = cellOf(k);
     if (lx === tx && ly === ty) break;
+    if (bridges.has(k) && drawing.cells[drawing.cells.length - 2] === key(2 * tx - lx, 2 * ty - ly)) break;
     const dx = tx - lx, dy = ty - ly;
-    const next = Math.abs(dx) >= Math.abs(dy) ? key(lx + Math.sign(dx), ly) : key(lx, ly + Math.sign(dy));
+    let next = Math.abs(dx) >= Math.abs(dy) ? key(lx + Math.sign(dx), ly) : key(lx, ly + Math.sign(dy));
+    if (bridges.has(next)) { const [nx, ny] = cellOf(next); next = key(2 * nx - lx, 2 * ny - ly); }
     if (!stepTo(next)) break;
   }
   update();
@@ -127,15 +208,41 @@ function finish() {
 
 function checkWin() {
   if (!flow) return;
-  const ok = [...houses].every(([k, h]) => Math.abs((flow.water.get(k) || 0) - h.n / h.d) < 1e-7);
+  const ok = [...houses].every(([k, h]) => houseRight(k, h))
+    && ![...(flow.parts.brown ? flow.parts.brown.water.keys() : [])].some((k) => mixedAt(flow.parts, colours, k))
+    && !(level.thin || []).some(([x, y, n, d]) => thinOver(key(x, y), n / d));
   if (!ok) return;
   solved = true;
-  try { localStorage.setItem(`even-split-${levelIndex}`, '1'); } catch {}
+  try { localStorage.setItem(`even-split-${levelIndex}`, '1'); localStorage.setItem(`even-split-stars-${levelIndex}`, Math.max(starsOf(levelIndex), stars())); } catch {}
   const i = levelIndex, last = i === LEVELS.length - 1;
-  setTimeout(() => solved && levelIndex === i && card('Even!', level.why, last ? 'Play again' : 'Next', () => load(last ? 0 : levelIndex + 1)), 700);
+  setTimeout(() => solved && levelIndex === i && card('Even!', level.why, last ? 'Play again' : 'Next', () => (!last && locked(levelIndex + 1) ? el('levels').click() : load(last ? 0 : levelIndex + 1)), stars(), par()), 700);
 }
 
-function card(title, text, btn, onClick) {
+const starsOf = (i) => { try { return +localStorage.getItem(`even-split-stars-${i}`) || (localStorage.getItem(`even-split-${i}`) ? 1 : 0); } catch { return 0; } };
+const chapterStart = (i) => { while (i > 0 && !LEVELS[i].chapter) i--; return i; };
+const needed = (i) => Math.ceil(0.4 * 3 * chapterStart(i));
+const earnedBefore = (i) => LEVELS.slice(0, chapterStart(i)).reduce((t, _, j) => t + starsOf(j), 0);
+const locked = (i) => !location.search.includes("unlock") && earnedBefore(i) < needed(i);
+const used = () => strokes.flat().length;
+const AIM = { roads: 'pipes', forks: 'forks', triples: 'triple forks', bridges: 'bridges' };
+function measure() {
+  const edges = [...built, ...strokes.flat()];
+  const count = (min) => [...nodesOf(edges)].filter((k) => outCount(k, edges) >= min).length;
+  const by = level.starBy || 'roads';
+  if (by === 'forks') return count(2);
+  if (by === 'triples') return count(3);
+  if (by === 'bridges') return strokes.flat().filter(([a, b]) => { const [ax, ay] = a.split(',').map(Number), [bx, by2] = b.split(',').map(Number); return Math.abs(ax - bx) + Math.abs(ay - by2) === 2; }).length;
+  return used();
+}
+const starsFor = (n) => (n <= level.stars[0] ? 3 : n <= level.stars[1] ? 2 : 1);
+const stars = () => starsFor(measure());
+const par = () => `<span><b>${measure()}</b>${AIM[level.starBy || 'roads']} used</span><span><b>${level.stars[0]}</b>best possible</span>`;
+
+const STAR = '<path d="M12 4.5l2.2 4.7 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5-3.7-3.4 5-.6z" stroke-width="3.2" stroke-linejoin="round"/>';
+function card(title, text, btn, onClick, earned, stats = '') {
+  el('cardStats').innerHTML = stats;
+  el('cardStars').style.display = earned ? 'flex' : 'none';
+  el('cardStars').innerHTML = [1, 2, 3].map((i) => `<svg viewBox="0 0 24 24" class="${i <= earned ? 'on' : 'off'}">${STAR}</svg>`).join('');
   el('cardTitle').textContent = title;
   el('cardText').textContent = text;
   el('cardBtn').textContent = btn;
@@ -149,10 +256,16 @@ el('close').onclick = () => { el('menu').style.display = 'none'; };
 el('levels').onclick = () => {
   el('picker').innerHTML = '';
   LEVELS.forEach((lv, i) => {
+    if (lv.chapter) {
+      const h = document.createElement('h3');
+      h.textContent = locked(i) ? `${lv.chapter} · needs ${needed(i)} ★ (you have ${earnedBefore(i)})` : lv.chapter;
+      el('picker').appendChild(h);
+    }
     const b = document.createElement('button');
-    b.textContent = i + 1;
-    b.title = lv.name;
-    try { if (localStorage.getItem(`even-split-${i}`)) b.className = 'done'; } catch {}
+    const n = starsOf(i);
+    b.innerHTML = `${i + 1}. ${lv.name}${n ? `<small>${[1, 2, 3].map((k) => `<svg viewBox="0 0 24 24" class="${k <= n ? 'on' : 'off'}">${STAR}</svg>`).join('')}</small>` : ''}`;
+    if (n) b.className = 'done';
+    if (locked(i)) { b.disabled = true; b.className = 'locked'; }
     b.onclick = () => { el('menu').style.display = 'none'; el('card').style.display = 'none'; load(i); };
     el('picker').appendChild(b);
   });
@@ -183,27 +296,80 @@ addEventListener('resize', resize);
 const centre = (k) => { const [x, y] = cellOf(k); return [ox + (x + 0.5) * cell, oy + (y + 0.5) * cell]; };
 
 function line(a, b, width, colour) {
+  const [x1, y1] = centre(a);
+  let [x2, y2] = centre(b);
+  const toHouse = houses.has(b);
+  if (toHouse) {
+    const s = cell * 0.36, horiz = Math.abs(x2 - x1) > Math.abs(y2 - y1);
+    const reach = horiz ? 0.96 : y2 > y1 ? 0.7 : 0.9;
+    const d = Math.hypot(x2 - x1, y2 - y1), t = Math.max(d - s * reach, 0) / d;
+    x2 = x1 + (x2 - x1) * t; y2 = y1 + (y2 - y1) * t;
+  }
   ctx.strokeStyle = colour;
   ctx.lineWidth = width;
+  ctx.lineCap = toHouse ? 'butt' : 'round';
   ctx.beginPath();
-  ctx.moveTo(...centre(a));
-  ctx.lineTo(...centre(b));
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
   ctx.stroke();
+  ctx.lineCap = 'round';
 }
 
-function pill(x, y, text, bg, fg) {
+let taken = [];
+const hit = (r, q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1];
+function spot(x, y, w, h, flex) {
+  const offsets = flex ? [[0, 0], [0, -0.42], [0, 0.42], [0.6, 0], [-0.6, 0], [0.6, -0.42], [-0.6, 0.42], [0.6, 0.42], [-0.6, -0.42], [0, -0.8], [0, 0.8]] : [[0, 0]];
+  let best = [x, y];
+  for (const [dx, dy] of offsets) {
+    const px = x + dx * cell, py = y + dy * cell, r = [px - w / 2 - 2, py - h / 2 - 2, px + w / 2 + 2, py + h / 2 + 2];
+    if (!taken.some((q) => hit(r, q))) { best = [px, py]; break; }
+  }
+  taken.push([best[0] - w / 2, best[1] - h / 2, best[0] + w / 2, best[1] + h / 2]);
+  return best;
+}
+
+function pill(x, y, text, bg, fg, flex = false, edge = null) {
   ctx.font = `800 ${Math.round(cell * 0.2)}px ui-rounded, system-ui, sans-serif`;
   const w = ctx.measureText(text).width + cell * 0.18, h = cell * 0.3;
+  [x, y] = spot(x, y, w, h, flex);
   ctx.fillStyle = bg;
   ctx.beginPath();
   ctx.roundRect(x - w / 2, y - h / 2, w, h, h / 2);
   ctx.fill();
+  if (edge) { ctx.strokeStyle = edge; ctx.lineWidth = cell * 0.035; ctx.stroke(); }
   ctx.fillStyle = fg;
   ctx.fillText(text, x, y + 1);
 }
 
+const WATER = { blue: '#3F86F5', red: '#F0524F', brown: '#5E5120' };
+const EDGE = { blue: '#245DB5', red: '#A92B28', brown: '#2E2710', mix: '#5A2D82' };
+const INK = { blue: '#2F6FE0', red: '#D93A37', brown: '#4A3F14' };
+const INK_LIGHT = { blue: '#7DB2FF', red: '#FF8A87', brown: '#B5A55A' };
+const waterColour = (a, b) => {
+  const on = colours.filter((c) => flow.parts[c].along(a, b) > 1e-9);
+  return on.includes('brown') ? WATER.brown : on.length > 1 ? '#9B59D0' : WATER[on[0] || 'blue'];
+};
+
+function pillParts(x, y, parts, bg, flex = false) {
+  ctx.font = `800 ${Math.round(cell * 0.2)}px ui-rounded, system-ui, sans-serif`;
+  const gap = cell * 0.08, widths = parts.map(([text]) => ctx.measureText(text).width);
+  const w = widths.reduce((a, b) => a + b, 0) + gap * (parts.length - 1) + cell * 0.18, h = cell * 0.3;
+  [x, y] = spot(x, y, w, h, flex);
+  ctx.fillStyle = bg;
+  ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, h / 2); ctx.fill();
+  ctx.textAlign = 'left';
+  let px = x - w / 2 + cell * 0.09;
+  parts.forEach(([text, colour], i) => { ctx.fillStyle = colour; ctx.fillText(text, px, y + 1); px += widths[i] + gap; });
+  ctx.textAlign = 'center';
+}
+
 function draw(t) {
   ctx.clearRect(0, 0, W, H);
+  taken = [];
+  for (const k of houses.keys()) { const [cx, cy] = centre(k), q = cell * 0.36; taken.push([cx - q * 1.2, cy - q * 1.4, cx + q * 1.2, cy + q * 1.9]); }
+  for (const k of springs.keys()) { const [cx, cy] = centre(k); taken.push([cx - cell * 0.48, cy - cell * 0.48, cx + cell * 0.48, cy + cell * 0.48]); }
+  for (const [a, b] of tunnels) for (const k of [a, b]) { const [cx, cy] = centre(k); taken.push([cx - cell * 0.32, cy - cell * 0.32, cx + cell * 0.32, cy + cell * 0.55]); }
+  for (const [x, y] of [...(level.filters || []), ...(level.painters || []), ...(level.tilts || [])]) { const [cx, cy] = centre(key(x, y)); taken.push([cx - cell * 0.45, cy - cell * 0.17, cx + cell * 0.45, cy + cell * 0.17]); }
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineCap = 'round';
@@ -215,73 +381,204 @@ function draw(t) {
   }
   for (const k of rocks) {
     const [cx, cy] = centre(k);
-    ctx.fillStyle = '#9AA7A0';
-    ctx.beginPath(); ctx.arc(cx, cy, cell * 0.36, 0, 7); ctx.fill();
+    const sc = cell / 100 * 1.1;
+    ctx.save();
+    ctx.translate(cx - 50 * sc, cy - 47 * sc); ctx.scale(sc, sc);
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.lineWidth = 5;
+    ctx.fillStyle = '#9AA7A0'; ctx.strokeStyle = '#6B7A74';
+    const body = new Path2D('M16 72C12 46 28 22 52 22s34 22 32 50Z');
+    ctx.fill(body); ctx.stroke(body);
+    ctx.lineWidth = 3.5; ctx.stroke(new Path2D('M40 34l8 16-6 14M62 40l-6 12'));
+    ctx.restore();
+  }
+
+  for (const k of bridges) {
+    const [cx, cy] = centre(k);
+    ctx.fillStyle = 'rgba(36,50,74,.1)';
+    ctx.beginPath(); ctx.roundRect(cx - cell * 0.42, cy - cell * 0.42, cell * 0.84, cell * 0.84, cell * 0.12); ctx.fill();
   }
 
   const edges = allEdges();
-  for (const [a, b] of edges) line(a, b, cell * 0.46, '#B9A983');
-  for (const [a, b] of edges) line(a, b, cell * 0.38, '#EFE4C6');
-  for (const [a, b] of built) line(a, b, cell * 0.46, '#7D776B');
-  for (const [a, b] of built) line(a, b, cell * 0.36, '#C9C6BC');
+  const roads = edges.filter((e) => !isTunnel(e));
+  for (const [a, b] of roads) line(a, b, cell * 0.46, '#4C5870');
+  for (const [a, b] of roads) line(a, b, cell * 0.38, '#8592AA');
+  for (const [a, b] of built.filter((e) => !isTunnel(e))) line(a, b, cell * 0.46, '#8A5530');
+  for (const [a, b] of built.filter((e) => !isTunnel(e))) line(a, b, cell * 0.36, '#D39A66');
 
   if (flow) {
-    for (const [a, b] of edges) {
-      const f = flow.along(a);
-      if (f > 1e-9) line(a, b, cell * (0.07 + 0.24 * Math.min(f, 1.4)), '#3F86F5');
+    for (const [a, b] of roads) {
+      const f = flow.along(a, b);
+      if (f > 1e-9) line(a, b, cell * (0.07 + 0.24 * Math.min(f, 1.2)), waterColour(a, b));
     }
     ctx.setLineDash([cell * 0.1, cell * 0.233]);
     ctx.lineDashOffset = -t * 0.001 * cell * 1.2;
-    for (const [a, b] of edges) if (flow.along(a) > 1e-9) line(a, b, cell * 0.04, 'rgba(255,255,255,.75)');
+    for (const [a, b] of roads) if (flow.along(a, b) > 1e-9) line(a, b, cell * 0.04, 'rgba(255,255,255,.75)');
     ctx.setLineDash([]);
 
-    for (const [a, b] of edges) {
-      if (a !== gate && inCount(a, edges) === 1 && outCount(a, edges) === 1) continue;
+    for (const [a, b] of roads) {
+      if (houses.has(b) || (springs.has(a) && outCount(a, edges) === 1)) continue;
+      if (!springs.has(a) && inCount(a, edges) === 1 && outCount(a, edges) === 1) continue;
       const [ax, ay] = centre(a), [bx, by] = centre(b);
-      pill((ax + bx) / 2, (ay + by) / 2, fraction(flow.along(a)), '#fff', '#24324A');
+      const t = Math.abs(ax - bx) + Math.abs(ay - by) > cell * 1.5 ? 0.25 : 0.5;
+      const x = ax + (bx - ax) * t, y = ay + (by - ay) * t;
+      if (colours.length === 1) pill(x, y, fraction(flow.along(a, b)), '#fff', '#24324A', true);
+      else pillParts(x, y, colours.filter((c) => flow.parts[c].along(a, b) > 1e-9).map((c) => [fraction(flow.parts[c].along(a, b)), INK[c]]), '#fff', true);
     }
+    for (const k of nodesOf(edges)) {
+      const water = flow.water.get(k) || 0;
+      if (outCount(k, edges) < 2 || water < 1 + 1e-9) continue;
+      const [cx, cy] = centre(k);
+      pill(cx, cy - cell * 0.42, `${fraction(water)} in`, 'rgba(36,50,74,.82)', '#fff', true);
+    }
+    for (const k of nodesOf(edges)) if (mixedAt(flow.parts, colours, k) && !edges.some(([a, b]) => b === k && mixedAt(flow.parts, colours, a))) { const [cx, cy] = centre(k); pill(cx, cy - cell * 0.42, 'mixed!', '#F0524F', '#fff', true, '#A92B28'); }
     const tip = drawing && drawing.cells[drawing.cells.length - 1];
     for (const k of nodesOf(edges)) {
-      if (k === gate || houses.has(k) || k === tip || outCount(k, edges) > 0) continue;
+      if (springs.has(k) || houses.has(k) || k === tip || outCount(k, edges) > 0) continue;
       const lost = flow.water.get(k) || 0;
       if (lost < 1e-9) continue;
       const [cx, cy] = centre(k);
-      ctx.fillStyle = 'rgba(63,134,245,.45)';
-      ctx.beginPath(); ctx.ellipse(cx, cy, cell * 0.3, cell * 0.2, 0, 0, 7); ctx.fill();
-      pill(cx, cy - cell * 0.32, `${fraction(lost)} lost`, '#F0524F', '#fff');
+      if (!tunnels.some(([, t]) => t === k)) {
+        ctx.fillStyle = 'rgba(63,134,245,.45)';
+        ctx.beginPath(); ctx.ellipse(cx, cy, cell * 0.3, cell * 0.2, 0, 0, 7); ctx.fill();
+      }
+      pill(cx, cy - cell * 0.32, `${fraction(lost)} lost`, '#F0524F', '#fff', true, '#A92B28');
     }
   }
 
-  const [gx, gy] = centre(gate);
   const ripple = (t * 0.0008) % 1;
-  ctx.strokeStyle = `rgba(63,134,245,${0.5 * (1 - ripple)})`;
-  ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.arc(gx, gy, cell * (0.34 + 0.16 * ripple), 0, 7); ctx.stroke();
-  ctx.fillStyle = '#3F86F5';
-  ctx.beginPath(); ctx.arc(gx, gy, cell * 0.34, 0, 7); ctx.fill();
-  ctx.fillStyle = '#fff';
-  ctx.font = `800 ${Math.round(cell * 0.3)}px ui-rounded, system-ui, sans-serif`;
-  ctx.fillText('1', gx, gy + 1);
+  for (const [k, { amount, c, drain }] of springs) {
+    const [gx, gy] = centre(k);
+    ctx.strokeStyle = `rgba(${{ red: '240,82,79', brown: '94,81,32' }[c] || '63,134,245'},${0.5 * (1 - ripple)})`;
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(gx, gy, cell * (0.34 + 0.16 * ripple), 0, 7); ctx.stroke();
+    if (drain) {
+      const [hx, hy] = centre(drain);
+      ctx.lineCap = 'butt';
+      for (const [w, col] of [[0.3, EDGE.brown], [0.16, WATER.brown]]) {
+        ctx.strokeStyle = col; ctx.lineWidth = cell * w;
+        ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(gx, gy); ctx.stroke();
+      }
+      ctx.lineCap = 'round';
+    }
+    ctx.fillStyle = WATER[c]; ctx.strokeStyle = EDGE[c]; ctx.lineWidth = cell * 0.05;
+    ctx.beginPath(); ctx.arc(gx, gy, cell * 0.32, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff';
+    ctx.font = `800 ${Math.round(cell * 0.3)}px ui-rounded, system-ui, sans-serif`;
+    ctx.fillText(fraction(amount), gx, gy + 1);
+    if (drain) pill(gx, gy + cell * 0.42, 'drain', '#2E2710', '#D8C98A');
+  }
+
+  for (const [x, y, n, d] of level.thin || []) {
+    const [cx, cy] = centre(key(x, y));
+    const over = thinOver(key(x, y), n / d);
+    pill(cx, cy - cell * 0.34, over ? `too much, max ${n}/${d}` : `max ${n}/${d}`, over ? '#F0524F' : '#FFC233', over ? '#fff' : '#24324A', false, over ? '#A92B28' : '#B9871A');
+  }
+
+  for (const [a, b] of roads) {
+    const [ax, ay] = centre(a), [bx, by] = centre(b);
+    if (ax !== bx || Math.abs(ay - by) < cell * 1.5) continue;
+    const my = (ay + by) / 2, half = cell * 0.5;
+    const seg = (width, colour) => { ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.beginPath(); ctx.moveTo(ax, my - half); ctx.lineTo(ax, my + half); ctx.stroke(); };
+    ctx.setLineDash([]);
+    ctx.lineCap = 'butt';
+    seg(cell * 0.54, '#2F394E');
+    seg(cell * 0.4, '#8592AA');
+    const f = flow ? flow.along(a, b) : 0;
+    if (f > 1e-9) {
+      seg(cell * (0.07 + 0.24 * Math.min(f, 1.2)), waterColour(a, b));
+      ctx.setLineDash([cell * 0.1, cell * 0.233]);
+      ctx.lineDashOffset = -t * 0.001 * cell * 1.2;
+      seg(cell * 0.04, 'rgba(255,255,255,.75)');
+      ctx.setLineDash([]);
+    }
+    ctx.lineCap = 'round';
+  }
+
+  tunnels.forEach(([a, b], i) => {
+    [[a, 'in'], [b, 'out']].forEach(([k, label]) => {
+      const [cx, cy] = centre(k);
+      const on = flow ? colours.filter((c) => flow.parts[c].water.get(k) > 1e-9) : [];
+      const arch = (r, top, bottom) => { ctx.beginPath(); ctx.moveTo(cx - r, bottom); ctx.lineTo(cx - r, top + r); ctx.arc(cx, top + r, r, Math.PI, 0); ctx.lineTo(cx + r, bottom); ctx.closePath(); };
+      const w = cell * 0.036;
+      ctx.lineJoin = 'round'; ctx.lineWidth = w;
+      ctx.fillStyle = '#4C5870'; ctx.strokeStyle = '#2F394E';
+      arch(cell * 0.3, cy - cell * 0.32, cy + cell * 0.26); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = on.length ? (on.includes('brown') ? WATER.brown : on.length > 1 ? '#9B59D0' : WATER[on[0]]) : '#2F394E'; ctx.strokeStyle = '#1B2233';
+      arch(cell * 0.18, cy - cell * 0.2, cy + cell * 0.26); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#8592AA'; ctx.strokeStyle = '#2F394E';
+      ctx.beginPath(); ctx.roundRect(cx - cell * 0.36, cy + cell * 0.24, cell * 0.72, cell * 0.08, cell * 0.04); ctx.fill(); ctx.stroke();
+      pill(cx, cy + cell * 0.38, `${label} ${i + 1}`, '#4C5870', '#fff', false, '#2F394E');
+    });
+  });
+  for (const [x, y, c] of level.filters || []) {
+    const [cx, cy] = centre(key(x, y));
+    pill(cx, cy, `only ${c}`, WATER[c], '#fff', false, EDGE[c]);
+  }
+
+  for (const [x, y, c] of level.painters || []) {
+    const [cx, cy] = centre(key(x, y));
+    pill(cx, cy, `paint ${c}`, WATER[c], '#fff', false, EDGE[c]);
+  }
+
+  const arrow = { E: '→', W: '←', S: '↓', N: '↑' };
+  for (const [x, y, w] of level.tilts || []) {
+    const [cx, cy] = centre(key(x, y));
+    pill(cx, cy, Object.entries(w).map(([d, n]) => `${arrow[d]}${n}`).join(' '), '#FFC233', '#24324A', false, '#B9871A');
+  }
+  for (const k of nodesOf(edges)) if (outCount(k, edges) >= 3) {
+    const [cx, cy] = centre(k);
+    pill(cx, cy, '÷3', '#FFC233', '#24324A', false, '#B9871A');
+  }
 
   for (const [k, h] of houses) {
     const [cx, cy] = centre(k), s = cell * 0.36;
-    const got = flow ? flow.water.get(k) || 0 : 0;
-    const right = Math.abs(got - h.n / h.d) < 1e-7;
+    const right = houseRight(k, h);
+    const plant = h.wants.every((w) => w.c === 'brown');
+    const kinds = [...new Set(h.wants.map((w) => w.c))];
+    const edge = EDGE[kinds.length > 1 ? 'mix' : kinds[0]];
+    const roofs = kinds.map((c) => (c === 'mix' ? '#9B59D0' : WATER[c]));
+    ctx.lineJoin = 'round'; ctx.lineWidth = s * 0.12; ctx.strokeStyle = edge;
+    if (plant) {
+      ctx.fillStyle = edge;
+      ctx.fillRect(cx - s * 0.77, cy - s * 1.25, s * 0.33, s * 0.8);
+    }
     ctx.fillStyle = '#fff';
-    ctx.beginPath(); ctx.roundRect(cx - s, cy - s * 0.55, s * 2, s * 1.45, s * 0.2); ctx.fill();
-    ctx.fillStyle = right ? '#4CC26E' : '#F0524F';
-    ctx.beginPath(); ctx.moveTo(cx - s * 1.15, cy - s * 0.45); ctx.lineTo(cx, cy - s * 1.25); ctx.lineTo(cx + s * 1.15, cy - s * 0.45); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#24324A';
-    ctx.font = `800 ${Math.round(cell * 0.26)}px ui-rounded, system-ui, sans-serif`;
-    ctx.fillText(`${h.n}/${h.d}`, cx, cy + s * 0.18);
-    if (!right) pill(cx, cy + s * 1.25, `has ${fraction(got)}`, 'rgba(36,50,74,.82)', '#fff');
+    ctx.beginPath(); ctx.roundRect(cx - s * 0.96, cy - s * 0.5, s * 1.92, s * 1.4, s * 0.2); ctx.fill(); ctx.stroke();
+    const roof = () => {
+      ctx.beginPath();
+      if (plant) { ctx.moveTo(cx - s, cy - s * 0.5); ctx.lineTo(cx - s, cy - s); ctx.lineTo(cx, cy - s * 0.5); ctx.lineTo(cx, cy - s); ctx.lineTo(cx + s, cy - s * 0.5); }
+      else { ctx.moveTo(cx - s * 1.15, cy - s * 0.45); ctx.lineTo(cx, cy - s * 1.25); ctx.lineTo(cx + s * 1.15, cy - s * 0.45); }
+      ctx.closePath();
+    };
+    ctx.save();
+    roof(); ctx.clip();
+    roofs.forEach((colour, i) => { ctx.fillStyle = colour; ctx.fillRect(cx - s * 1.2 + (i * s * 2.4) / roofs.length, cy - s * 1.3, (s * 2.4) / roofs.length + 1, s * 0.9); });
+    ctx.restore();
+    roof(); ctx.stroke();
+    if (right) {
+      ctx.fillStyle = '#4CC26E';
+      ctx.beginPath(); ctx.arc(cx + s * 0.95, cy - s * 0.75, s * 0.34, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = s * 0.14; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(cx + s * 0.8, cy - s * 0.75); ctx.lineTo(cx + s * 0.92, cy - s * 0.63); ctx.lineTo(cx + s * 1.12, cy - s * 0.88); ctx.stroke();
+    }
+    const lines = h.wants.length;
+    ctx.font = `800 ${Math.round(cell * (lines > 1 ? 0.2 : 0.26))}px ui-rounded, system-ui, sans-serif`;
+    h.wants.forEach((w, i) => {
+      ctx.fillStyle = w.c === 'mix' ? '#9B59D0' : colours.length > 1 ? INK[w.c] : '#24324A';
+      ctx.fillText(level.equal ? '=' : `${w.n}/${w.d}`, cx, cy + s * 0.18 + (i - (lines - 1) / 2) * cell * 0.2);
+    });
+    if (!right) {
+      if (colours.length === 1) pill(cx, cy + s * 1.25, `has ${fraction(got(k, colours[0]))}`, 'rgba(36,50,74,.82)', '#fff');
+      else if (mixWant(h)) pillParts(cx, cy + s * 1.25, [['has', '#fff'], [fraction(mixTotal(k)), '#C79BEA'], ...colours.filter((c) => got(k, c) < 1e-9).map((c) => [`no ${c}`, INK_LIGHT[c]])], 'rgba(36,50,74,.82)');
+      else pillParts(cx, cy + s * 1.25, [['has', '#fff'], ...colours.filter((c) => got(k, c) > 1e-9 || want(h, c) > 0).map((c) => [fraction(got(k, c)), INK_LIGHT[c]])], 'rgba(36,50,74,.82)');
+    }
   }
 
   requestAnimationFrame(draw);
 }
 
 load(Math.min(Math.max((parseInt(location.hash.slice(1)) || 1) - 1, 0), LEVELS.length - 1));
-card('Even Split', 'Water splits evenly wherever a road forks. Give every house exactly its share.', 'Play', () => {});
+card('Even Split', 'Water splits evenly wherever a pipe forks. Give every house exactly its share.', 'Play', () => {});
 requestAnimationFrame(draw);
 </script>
 </body>
