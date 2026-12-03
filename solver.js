@@ -34,6 +34,7 @@ function solveLevel(lv, maxRoads = 14, all = false) {
     }
   }
   const builtEdges = [...has].map((e) => [Math.floor(e / N), e % N]);
+  const fedByBuilt = new Set(builtEdges.map(([, b]) => b));
 
   const neighbours = Array.from({ length: N }, (_, i) => {
     const x = i % cols, y = Math.floor(i / cols);
@@ -85,7 +86,7 @@ function solveLevel(lv, maxRoads = 14, all = false) {
     let open = 0;
     for (let i = qi; i < queue.length; i++) if (!fixedOuts[queue[i]].length) open++;
     let missing = 0;
-    for (const n of houseIn.values()) if (!n) missing++;
+    for (const [h, n] of houseIn) if (!n && !fedByBuilt.has(h)) missing++;
     if (added.length + Math.max(open, missing) > budget) return;
     if (qi === queue.length) return leaf();
 
