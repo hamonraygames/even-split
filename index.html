@@ -213,12 +213,24 @@ function checkWin() {
     && !(level.thin || []).some(([x, y, n, d]) => thinOver(key(x, y), n / d));
   if (!ok) return;
   solved = true;
-  try { localStorage.setItem(`even-split-${levelIndex}`, '1'); localStorage.setItem(`even-split-stars-${levelIndex}`, Math.max(starsOf(levelIndex), stars())); } catch {}
+  try { localStorage.setItem(`even-split-${level.id}`, '1'); localStorage.setItem(`even-split-stars-${level.id}`, Math.max(starsOf(levelIndex), stars())); } catch {}
   const i = levelIndex, last = i === LEVELS.length - 1;
   setTimeout(() => solved && levelIndex === i && card('Even!', level.why, last ? 'Play again' : 'Next', () => (!last && locked(levelIndex + 1) ? el('levels').click() : load(last ? 0 : levelIndex + 1)), stars(), par()), 700);
 }
 
-const starsOf = (i) => { try { return +localStorage.getItem(`even-split-stars-${i}`) || (localStorage.getItem(`even-split-${i}`) ? 1 : 0); } catch { return 0; } };
+const starsOf = (i) => { try { const id = LEVELS[i].id; return +localStorage.getItem(`even-split-stars-${id}`) || (localStorage.getItem(`even-split-${id}`) ? 1 : 0); } catch { return 0; } };
+try {
+  if (!localStorage.getItem('even-split-by-id')) {
+    LEVELS.filter((lv) => lv.id !== 'waste').forEach(({ id }, i) => {
+      for (const k of ['', 'stars-']) {
+        const v = localStorage.getItem(`even-split-${k}${i}`);
+        if (v) localStorage.setItem(`even-split-${k}${id}`, v);
+        localStorage.removeItem(`even-split-${k}${i}`);
+      }
+    });
+    localStorage.setItem('even-split-by-id', '1');
+  }
+} catch {}
 const chapterStart = (i) => { while (i > 0 && !LEVELS[i].chapter) i--; return i; };
 const needed = (i) => Math.ceil(0.4 * 3 * chapterStart(i));
 const earnedBefore = (i) => LEVELS.slice(0, chapterStart(i)).reduce((t, _, j) => t + starsOf(j), 0);

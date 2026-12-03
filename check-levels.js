@@ -3,6 +3,8 @@ const { solveLevel, metrics } = require('./solver.js');
 const { LEVELS } = require('./levels.js');
 
 let failed = false;
+const ids = LEVELS.map((lv) => lv.id);
+if (ids.some((id, i) => !id || ids.indexOf(id) !== i)) { console.log('FAIL missing or duplicate level id'); failed = true; }
 LEVELS.forEach((lv, i) => {
   const best = lv.starBy ? undefined : lv.stars[0];
   const { roads, answers } = lv.starBy ? solveLevel(lv, 16) : solveLevel(lv, best);
