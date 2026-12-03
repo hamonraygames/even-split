@@ -27,12 +27,14 @@
   #picker { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; max-height: 56vh; overflow-y: auto; padding-bottom: 6px; margin-bottom: 14px; }
   #picker h3 { grid-column: 1 / -1; margin: 6px 0 0; text-align: left; font-size: 13px; letter-spacing: .05em; text-transform: uppercase; color: #6B778C; }
   #picker button { min-height: 52px; height: auto; padding: 6px; font-size: 15px; line-height: 1.15; }
+  #cardRetry { display: none; margin-top: 12px; background: #E9EEF5; box-shadow: 0 6px 0 #C6D2E3; color: #24324A; }
   #close { background: #E9EEF5; box-shadow: 0 6px 0 #C6D2E3; color: #24324A; }
   #picker button small { display: flex; justify-content: center; gap: 2px; margin-top: 2px; }
   #picker button small svg { width: 16px; height: 16px; stroke-width: 3.5; stroke-linejoin: round; }
-  #picker button small svg.on { fill: url(#gold); stroke: url(#gold); filter: drop-shadow(0 1px 0 #D9930A); }
+  #picker button small svg.on { fill: url(#gold); stroke: #E0900C; filter: none; }
   #picker button small svg.off { fill: rgba(36,50,74,.18); stroke: rgba(36,50,74,.18); }
   #picker button.locked { background: #E9EEF5; box-shadow: 0 6px 0 #C6D2E3; color: #A3AEC2; }
+  #picker button.gold { background: #FFEDB0; box-shadow: 0 6px 0 #E3B93E; color: #24324A; }
   #picker button.done { background: #DDF3E3; box-shadow: 0 6px 0 #A9D9B7; color: #24324A; }
   #cardStars { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 0 0 8px; }
   #cardStars svg { width: 64px; height: 64px; stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; }
@@ -54,7 +56,7 @@
 <div id="info"></div>
 <div id="hint" class="hud"><span></span></div>
 <div id="menu" class="overlay"><div class="card"><h1>Levels</h1><div id="picker"></div><button id="close">Back</button></div></div>
-<div id="card" class="overlay"><div class="card"><div id="cardStars"></div><h1 id="cardTitle"></h1><p id="cardText"></p><div id="cardStats"></div><button id="cardBtn"></button></div></div>
+<div id="card" class="overlay"><div class="card"><div id="cardStars"></div><h1 id="cardTitle"></h1><p id="cardText"></p><div id="cardStats"></div><button id="cardBtn"></button><button id="cardRetry">Retry</button></div></div>
 <script src="flow.js"></script>
 <script src="levels.js"></script>
 <script>
@@ -158,6 +160,8 @@ function startAt(k) {
   drawing = { cells: [k], edges: [], done: false, before: nodesOf(edges) };
 }
 
+const builtEnd = (k) => !houses.has(k) && built.some(([, b]) => b === k) && !tunnels.some(([, b]) => b === k);
+
 function stepTo(k) {
   const { cells, edges } = drawing;
   const last = cells[cells.length - 1];
@@ -173,6 +177,7 @@ function stepTo(k) {
   const all = allEdges();
   if (all.some(([a, b]) => (a === last && b === k) || (a === k && b === last))) return false;
   if (roadsLeft() <= 0) { say('Out of pipe. Undo to get some back'); return false; }
+  if (builtEnd(k) && outCount(k, all) === 0) { say('Water flows out of that end, not into it'); return false; }
   const joins = houses.has(k) || drawing.before.has(k) || cells.includes(k);
   edges.push([last, k]);
   cells.push(k);
@@ -265,6 +270,8 @@ function card(title, text, btn, onClick, earned, stats = '') {
   el('cardStars').innerHTML = [1, 2, 3].map((i) => `<svg viewBox="0 0 24 24" class="${i <= earned ? 'on' : 'off'}">${STAR}</svg>`).join('');
   el('cardTitle').textContent = title;
   el('cardText').textContent = text;
+  el('cardRetry').style.display = earned && earned < 3 ? 'block' : 'none';
+  el('cardRetry').onclick = () => { el('card').style.display = 'none'; load(levelIndex); };
   el('cardBtn').textContent = btn;
   el('cardBtn').onclick = () => { el('card').style.display = 'none'; onClick(); };
   el('card').style.display = 'flex';
@@ -284,7 +291,7 @@ el('levels').onclick = () => {
     const b = document.createElement('button');
     const n = starsOf(i);
     b.innerHTML = `${i + 1}. ${lv.name}${n ? `<small>${[1, 2, 3].map((k) => `<svg viewBox="0 0 24 24" class="${k <= n ? 'on' : 'off'}">${STAR}</svg>`).join('')}</small>` : ''}`;
-    if (n) b.className = 'done';
+    if (n) b.className = n === 3 ? 'gold' : 'done';
     if (locked(i)) { b.disabled = true; b.className = 'locked'; }
     b.onclick = () => { el('menu').style.display = 'none'; el('card').style.display = 'none'; load(i); };
     el('picker').appendChild(b);
@@ -426,9 +433,22 @@ function draw(t) {
   const edges = allEdges();
   const roads = edges.filter((e) => !isTunnel(e));
   for (const [a, b] of roads) line(a, b, cell * 0.46, '#4C5870');
+  for (const [a, b] of built.filter((e) => !isTunnel(e))) line(a, b, cell * 0.46, '#2B3447');
   for (const [a, b] of roads) line(a, b, cell * 0.38, '#8592AA');
-  for (const [a, b] of built.filter((e) => !isTunnel(e))) line(a, b, cell * 0.46, '#8A5530');
-  for (const [a, b] of built.filter((e) => !isTunnel(e))) line(a, b, cell * 0.36, '#D39A66');
+  for (const [a, b] of built.filter((e) => !isTunnel(e))) {
+    if (flow && flow.along(a, b) > 1e-9) continue;
+    line(a, b, cell * 0.2, '#6C7891');
+    const [ax, ay] = centre(a), [bx, by] = centre(b);
+    const t = houses.has(b) ? 0.45 : 0.86, r = cell * 0.09;
+    const d = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / d, uy = (by - ay) / d;
+    const px = ax + (bx - ax) * t, py = ay + (by - ay) * t;
+    ctx.strokeStyle = '#2B3447'; ctx.lineWidth = cell * 0.05; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(px - ux * r - uy * r, py - uy * r + ux * r);
+    ctx.lineTo(px + ux * r, py + uy * r);
+    ctx.lineTo(px - ux * r + uy * r, py - uy * r - ux * r);
+    ctx.stroke();
+  }
 
   if (flow) {
     for (const [a, b] of roads) {
