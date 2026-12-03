@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Even Split icons</title>
+<style>
+  body { margin: 0; padding: 24px; background: #CFE8B5; font-family: ui-rounded, system-ui, sans-serif; color: #24324A; }
+  h1 { margin: 0 0 4px; } h2 { margin: 28px 0 8px; font-size: 18px; }
+  p { margin: 0 0 10px; color: #4C5870; font-weight: 600; }
+  .row { display: flex; flex-wrap: wrap; gap: 14px; }
+  .card { width: 118px; padding: 10px; border-radius: 18px; background: #E6F2D6; text-align: center; box-shadow: 0 4px 0 #A9C98E; }
+  .card svg { width: 100px; height: 100px; }
+  .card { cursor: pointer; border: 4px solid transparent; }
+  .card.sel { border-color: #3F86F5; background: #fff; }
+  #bar { position: sticky; bottom: 0; margin: 24px -24px -24px; padding: 12px 24px; background: #24324A; color: #fff; font-weight: 700; display: flex; gap: 12px; align-items: center; }
+  #bar span { flex: 1; font-size: 14px; }
+  #bar button { border: 0; border-radius: 12px; padding: 8px 14px; font: 800 14px ui-rounded, system-ui, sans-serif; background: #4CC26E; color: #fff; cursor: pointer; }
+  .card b { display: block; font-size: 13px; margin-top: 2px; }
+</style></head><body>
+<h1>Icon variations</h1><p>Each row is one icon. Pick a letter per row.</p>
+<script>
+const INK = '#24324A', SLATE = '#4C5870', LIGHT = '#8592AA', BROWN = '#5E5120', WHITE = '#fff';
+const C = { blue: '#3F86F5', red: '#F0524F', mix: '#9B59D0' };
+const NUM = (t, col) => `<text x="50" y="76" text-anchor="middle" font-size="22" font-weight="800" fill="${col}" font-family="ui-rounded,system-ui,sans-serif">${t}</text>`;
+const svg = (body) => `<svg viewBox="0 0 100 100" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`;
+
+let gid = 0;
+const avg = (a, b) => '#' + [1, 3, 5].map((i) => Math.round((parseInt(a.slice(i, i + 2), 16) + parseInt(b.slice(i, i + 2), 16)) / 2).toString(16).padStart(2, '0')).join('');
+const dark = (hex) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * 0.62).toString(16).padStart(2, '0')).join('');
+const paint = (cols) => {
+  if (cols.length === 1) return { defs: '', fill: cols[0], ink: cols[0], edge: dark(cols[0]) };
+  const id = `g${gid++}`;
+  return { defs: `<defs><linearGradient id="${id}" x1="0" x2="1" y1="0" y2="0"><stop offset=".5" stop-color="${cols[0]}"/><stop offset=".5" stop-color="${cols[1]}"/></linearGradient></defs>`, fill: `url(#${id})`, ink: INK, edge: '#5A2D82' };
+};
+const ROOF = 'M8 48 50 14 92 48Z', BODY = (x = 15) => `x="${x}" y="44" width="${100 - 2 * x}" height="44" rx="7"`;
+const house = {
+  A: (cols) => { const p = paint(cols); return svg(`${p.defs}<path d="${ROOF}" fill="${p.fill}"/><rect ${BODY(14)} fill="${WHITE}"/>${NUM('1/2', p.ink)}`); },
+  B: (cols) => { const p = paint(cols); return svg(`${p.defs}<rect ${BODY()} fill="${WHITE}" stroke="${SLATE}" stroke-width="4"/><path d="${ROOF}" fill="${p.fill}" stroke="${SLATE}" stroke-width="4"/>${NUM('1/2', p.ink)}`); },
+  C: (cols) => { const p = paint(cols); return svg(`${p.defs}<rect x="70" y="14" width="10" height="22" fill="${SLATE}"/><rect ${BODY()} fill="${WHITE}" stroke="${SLATE}" stroke-width="4"/><path d="${ROOF}" fill="${p.fill}" stroke="${SLATE}" stroke-width="4"/><rect x="42" y="64" width="16" height="24" rx="4" fill="${p.ink}"/>`); },
+  D: (cols) => { const p = paint(cols); return svg(`${p.defs}<rect ${BODY(14)} fill="${WHITE}" stroke="#C6D2E3" stroke-width="4"/><path d="M12 46 50 18 88 46" fill="none" stroke="${p.fill}" stroke-width="14"/>${NUM('1/2', p.ink)}`); },
+  E: (cols) => { const p = paint(cols); return svg(`${p.defs}<rect ${BODY(14)} fill="${WHITE}"/><path d="${ROOF}" fill="${p.fill}"/><path d="M8 48 50 14 92 48" fill="none" stroke="rgba(36,50,74,.35)" stroke-width="3"/><rect ${BODY(14)} fill="none" stroke="rgba(36,50,74,.35)" stroke-width="3"/>${NUM('1/2', p.ink)}`); },
+  F: (cols) => { const p = paint(cols); return svg(`${p.defs}<rect ${BODY()} fill="${WHITE}" stroke="${p.edge}" stroke-width="4"/><path d="${ROOF}" fill="${p.fill}" stroke="${p.edge}" stroke-width="4"/>${NUM('1/2', p.ink)}`); },
+  G: (cols) => { const p = paint(cols); return svg(`${p.defs}<rect ${BODY()} fill="${WHITE}" stroke="${p.edge}" stroke-width="4"/><path d="${ROOF}" fill="${p.fill}" stroke="${p.edge}" stroke-width="4"/><path d="M8 48H92" stroke="${p.edge}" stroke-width="4"/><rect x="42" y="64" width="16" height="24" rx="4" fill="${p.fill}" stroke="${p.edge}" stroke-width="3"/>`); },
+};
+const factory = {
+  A: () => svg(`<rect x="22" y="14" width="12" height="30" fill="${SLATE}"/><rect x="15" y="44" width="70" height="44" rx="7" fill="${WHITE}" stroke="${SLATE}" stroke-width="4"/><path d="M12 46V28L46 46V28L82 46Z" fill="${BROWN}" stroke="${SLATE}" stroke-width="4"/>${NUM('1/2', BROWN)}`),
+  B: () => svg(`<rect x="12" y="34" width="30" height="52" rx="12" fill="#6B7A94" stroke="${SLATE}" stroke-width="4"/><rect x="58" y="44" width="30" height="42" rx="12" fill="#6B7A94" stroke="${SLATE}" stroke-width="4"/><path d="M42 74h16" stroke="${SLATE}" stroke-width="8"/><path d="M42 74h16" stroke="${BROWN}" stroke-width="3"/><path d="M27 52c-6 8-6 14 0 18 6-4 6-10 0-18Z" fill="${BROWN}"/>`),
+  C: () => svg(`<rect x="62" y="12" width="12" height="32" fill="${SLATE}"/><rect x="58" y="10" width="20" height="7" rx="3" fill="${BROWN}"/><rect x="12" y="44" width="76" height="44" rx="7" fill="#6B7A94" stroke="${SLATE}" stroke-width="4"/><path d="M12 46V30L38 46V30L62 46Z" fill="${BROWN}" stroke="${SLATE}" stroke-width="4"/><rect x="20" y="58" width="14" height="12" rx="3" fill="#DCE8F7"/><rect x="43" y="58" width="14" height="12" rx="3" fill="#DCE8F7"/><rect x="66" y="58" width="14" height="12" rx="3" fill="#DCE8F7"/><path d="M50 74c-5 6-5 11 0 14 5-3 5-8 0-14Z" fill="#3F86F5"/>`),
+  E: () => svg(`<rect x="22" y="14" width="12" height="30" fill="#2E2710"/><rect x="15" y="44" width="70" height="44" rx="7" fill="${WHITE}" stroke="#2E2710" stroke-width="4"/><path d="M12 46V28L46 46V28L82 46Z" fill="${BROWN}" stroke="#2E2710" stroke-width="4"/>${NUM('1/2', BROWN)}`),
+  F: () => svg(`<rect x="62" y="12" width="12" height="32" fill="#2E2710"/><rect x="12" y="44" width="76" height="44" rx="7" fill="#6B7A94" stroke="#2E2710" stroke-width="4"/><path d="M12 46V30L38 46V30L62 46Z" fill="${BROWN}" stroke="#2E2710" stroke-width="4"/><rect x="20" y="58" width="14" height="12" rx="3" fill="#DCE8F7" stroke="#2E2710" stroke-width="2.500"/><rect x="43" y="58" width="14" height="12" rx="3" fill="#DCE8F7" stroke="#2E2710" stroke-width="2.500"/><rect x="66" y="58" width="14" height="12" rx="3" fill="#DCE8F7" stroke="#2E2710" stroke-width="2.500"/>`),
+  D: () => svg(`<rect x="15" y="44" width="70" height="44" rx="7" fill="${WHITE}" stroke="${SLATE}" stroke-width="4"/><path d="M8 48 50 14 92 48Z" fill="${BROWN}" stroke="${SLATE}" stroke-width="4"/><circle cx="50" cy="38" r="9" fill="none" stroke="#D2B088" stroke-width="4"/><circle cx="50" cy="38" r="3" fill="#D2B088"/>${NUM('1/2', BROWN)}`),
+};
+const spring = {
+  A: (c) => svg(`<circle cx="50" cy="50" r="30" fill="${c}"/><text x="50" y="59" text-anchor="middle" font-size="28" font-weight="800" fill="#fff" font-family="ui-rounded,system-ui,sans-serif">1</text>`),
+  B: (c) => svg(`<circle cx="50" cy="50" r="38" fill="none" stroke="${c}" stroke-opacity=".35" stroke-width="5"/><circle cx="50" cy="50" r="28" fill="${c}" stroke="${SLATE}" stroke-width="4"/><text x="50" y="59" text-anchor="middle" font-size="28" font-weight="800" fill="#fff" font-family="ui-rounded,system-ui,sans-serif">1</text>`),
+  C: (c) => svg(`<circle cx="50" cy="56" r="34" fill="${SLATE}"/><circle cx="50" cy="52" r="30" fill="#2F394E"/><circle cx="50" cy="52" r="24" fill="${c}"/><path d="M50 30c-9 12-9 20 0 24 9-4 9-12 0-24Z" fill="#fff" opacity=".85"/>`),
+};
+spring.D = (c) => svg(`<circle cx="50" cy="50" r="30" fill="${c}" stroke="${dark(c)}" stroke-width="5"/><text x="50" y="59" text-anchor="middle" font-size="28" font-weight="800" fill="#fff" font-family="ui-rounded,system-ui,sans-serif">1</text>`);
+const drain = {
+  A: () => svg(`<rect x="0" y="40" width="40" height="20" fill="${SLATE}"/><circle cx="58" cy="50" r="28" fill="${BROWN}"/><text x="58" y="59" text-anchor="middle" font-size="24" font-weight="800" fill="#fff" font-family="ui-rounded,system-ui,sans-serif">1/4</text>`),
+  B: () => svg(`<rect x="0" y="40" width="40" height="20" fill="${SLATE}"/><circle cx="58" cy="50" r="30" fill="${SLATE}"/><circle cx="58" cy="50" r="23" fill="${BROWN}"/><path d="M44 50h28M46 40h24M46 60h24" stroke="#2E2710" stroke-width="4"/>`),
+  C: () => svg(`<rect x="0" y="40" width="40" height="20" fill="${SLATE}"/><path d="M36 42h30a14 14 0 0 1 14 14v6" fill="none" stroke="${SLATE}" stroke-width="16"/><path d="M36 42h30a14 14 0 0 1 14 14v6" fill="none" stroke="${BROWN}" stroke-width="6"/><path d="M80 78c-6 8-6 14 0 16 6-2 6-8 0-16Z" fill="${BROWN}"/>`),
+};
+drain.D = () => svg(`<rect x="0" y="40" width="40" height="20" fill="#2E2710"/><circle cx="58" cy="50" r="28" fill="${BROWN}" stroke="#2E2710" stroke-width="5"/><text x="58" y="59" text-anchor="middle" font-size="24" font-weight="800" fill="#fff" font-family="ui-rounded,system-ui,sans-serif">1/4</text>`);
+const tunnel = {
+  A: () => svg(`<circle cx="50" cy="50" r="32" fill="${SLATE}"/><circle cx="50" cy="50" r="22" fill="#2F394E"/>`),
+  B: () => svg(`<path d="M14 80V50a36 36 0 0 1 72 0v30Z" fill="${SLATE}"/><path d="M28 80V52a22 22 0 0 1 44 0v28Z" fill="#2F394E"/><rect x="8" y="78" width="84" height="8" rx="4" fill="${LIGHT}"/>`),
+  C: () => svg(`<circle cx="50" cy="50" r="34" fill="${SLATE}"/><circle cx="50" cy="50" r="26" fill="${LIGHT}"/><path d="M34 50h30M54 38l12 12-12 12" fill="none" stroke="${SLATE}" stroke-width="6"/>`),
+};
+const bridge = {
+  A: () => svg(`<rect x="18" y="18" width="64" height="64" rx="10" fill="rgba(36,50,74,.1)"/><rect x="22" y="18" width="8" height="64" fill="#2F394E"/><rect x="70" y="18" width="8" height="64" fill="#2F394E"/><rect x="30" y="18" width="40" height="64" fill="${LIGHT}"/>`),
+  B: () => svg(`<rect x="16" y="24" width="68" height="52" rx="8" fill="#B58A5A" stroke="#6E4B26" stroke-width="4"/><path d="M16 40h68M16 56h68" stroke="#6E4B26" stroke-width="3"/><rect x="16" y="20" width="68" height="8" rx="4" fill="#6E4B26"/><rect x="16" y="72" width="68" height="8" rx="4" fill="#6E4B26"/>`),
+  C: () => svg(`<path d="M10 78V52a40 40 0 0 1 80 0v26Z" fill="${SLATE}"/><path d="M26 78V56a24 24 0 0 1 48 0v22Z" fill="${LIGHT}"/><rect x="10" y="30" width="80" height="12" rx="6" fill="${LIGHT}" stroke="${SLATE}" stroke-width="4"/>`),
+};
+const pills = {
+  A: () => svg(`<rect x="8" y="34" width="84" height="32" rx="16" fill="#FFC233"/><text x="50" y="57" text-anchor="middle" font-size="19" font-weight="800" fill="${INK}" font-family="ui-rounded,system-ui,sans-serif">÷3</text>`),
+  B: () => svg(`<rect x="8" y="34" width="84" height="32" rx="16" fill="#FFC233" stroke="${SLATE}" stroke-width="4"/><path d="M20 50h14M28 42l8 8-8 8" fill="none" stroke="${INK}" stroke-width="4"/><text x="64" y="57" text-anchor="middle" font-size="19" font-weight="800" fill="${INK}" font-family="ui-rounded,system-ui,sans-serif">÷3</text>`),
+};
+
+pills.C = () => svg(`<rect x="8" y="34" width="84" height="32" rx="16" fill="#FFC233" stroke="#B9871A" stroke-width="4"/><text x="50" y="57" text-anchor="middle" font-size="19" font-weight="800" fill="${INK}" font-family="ui-rounded,system-ui,sans-serif">÷3</text>`);
+pills.D = () => svg(`<rect x="8" y="34" width="84" height="32" rx="16" fill="#FFC233" stroke="#B9871A" stroke-width="4"/><path d="M20 50h14M28 42l8 8-8 8" fill="none" stroke="#7A5A0E" stroke-width="4"/><text x="64" y="57" text-anchor="middle" font-size="19" font-weight="800" fill="${INK}" font-family="ui-rounded,system-ui,sans-serif">÷3</text>`);
+
+const hud = (inner) => `<svg viewBox="-2 -2 28 28" stroke-linejoin="round" stroke-linecap="round">${inner}</svg>`;
+const T = (x, y, t, size, col) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="800" fill="${col}" font-family="ui-rounded,system-ui,sans-serif">${t}</text>`;
+const pillSvg = (bg, edge, t, fg) => svg(`<rect x="6" y="32" width="88" height="36" rx="18" fill="${bg}"${edge ? ` stroke="${edge}" stroke-width="4"` : ''}/>${T(50, 57, t, 19, fg)}`);
+const STARP = 'M12 4.5l2.2 4.7 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5-3.7-3.4 5-.6z';
+const starSvg = (fill, edge, shadow, border) => `<svg viewBox="-1 -1 26 26" stroke-linejoin="round" stroke-linecap="round"><defs><linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE680"/><stop offset="1" stop-color="#FFB400"/></linearGradient><linearGradient id="sv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEF2F8"/><stop offset="1" stop-color="#CBD5E3"/></linearGradient></defs>${shadow ? `<path d="${STARP}" transform="translate(0 1.4)" fill="${shadow}" stroke="${shadow}" stroke-width="3.2"/>` : ''}${border ? `<path d="${STARP}" fill="${border}" stroke="${border}" stroke-width="4.6"/>` : ''}<path d="${STARP}" fill="${fill}" stroke="${edge}" stroke-width="${border ? 2.6 : 3.2}"/></svg>`;
+
+const pipeIcon = {
+  A: () => hud(`<rect x="2" y="7" width="20" height="10" rx="2.5" fill="#6B778C"/><rect x="1.5" y="5" width="5" height="14" rx="2.5" fill="#4C5870"/><rect x="17.5" y="5" width="5" height="14" rx="2.5" fill="#4C5870"/><rect x="6" y="9.5" width="12" height="5" fill="#3F86F5"/><rect x="6" y="9.5" width="12" height="1.6" fill="#7DB2FF"/>`),
+  B: () => hud(`<rect x="2.5" y="7" width="19" height="10" rx="3" fill="#8592AA" stroke="#4C5870" stroke-width="1.6"/><rect x="1.2" y="4.5" width="5" height="15" rx="2.5" fill="#4C5870"/><rect x="17.8" y="4.5" width="5" height="15" rx="2.5" fill="#4C5870"/><rect x="6" y="10" width="12" height="4" rx="2" fill="#3F86F5"/>`),
+  C: () => hud(`<path d="M3 12h18" stroke="#4C5870" stroke-width="9"/><path d="M3 12h18" stroke="#8592AA" stroke-width="6"/><path d="M5 12h14" stroke="#3F86F5" stroke-width="3"/><circle cx="3" cy="12" r="3.2" fill="#4C5870"/><circle cx="21" cy="12" r="3.2" fill="#4C5870"/>`),
+};
+const forkIcon = {
+  A: () => hud(`<path d="M12 22v-8M12 14 5 4M12 14l7-10" stroke="#4C5870" stroke-width="5.5" fill="none"/><path d="M12 21v-7M12 14 6 5M12 14l6-9" stroke="#3F86F5" stroke-width="2.6" fill="none"/>`),
+  B: () => hud(`<path d="M12 22v-8M12 14 5 4M12 14l7-10" stroke="#4C5870" stroke-width="6" fill="none"/><path d="M12 22v-8M12 14 5 4M12 14l7-10" stroke="#8592AA" stroke-width="4" fill="none"/><path d="M12 21v-7M12 14 6 5M12 14l6-9" stroke="#3F86F5" stroke-width="1.8" fill="none"/>`),
+  C: () => hud(`<path d="M12 22v-8M12 14 5 5M12 14l7-9" stroke="#4C5870" stroke-width="5.5" fill="none"/><path d="M12 21v-7M12 14 6 6M12 14l6-8" stroke="#3F86F5" stroke-width="2.6" fill="none"/><circle cx="5" cy="5" r="2.4" fill="#3F86F5" stroke="#4C5870" stroke-width="1.4"/><circle cx="19" cy="5" r="2.4" fill="#3F86F5" stroke="#4C5870" stroke-width="1.4"/>`),
+};
+const tripleIcon = {
+  A: () => hud(`<path d="M12 22v-8M12 14 3.5 8M12 14V3.5M12 14l8.5-6" stroke="#4C5870" stroke-width="5.5" fill="none"/><path d="M12 21v-7M12 14 4.5 8.8M12 14V4.5M12 14l7.5-5.2" stroke="#9B59D0" stroke-width="2.6" fill="none"/><circle cx="3.5" cy="8" r="2.2" fill="#9B59D0" stroke="#4C5870" stroke-width="1.4"/><circle cx="12" cy="3.5" r="2.2" fill="#9B59D0" stroke="#4C5870" stroke-width="1.4"/><circle cx="20.5" cy="8" r="2.2" fill="#9B59D0" stroke="#4C5870" stroke-width="1.4"/>`),
+  B: () => hud(`<path d="M12 22v-8M12 14 4 8M12 14V4M12 14l8-6" stroke="#4C5870" stroke-width="6" fill="none"/><path d="M12 22v-8M12 14 4 8M12 14V4M12 14l8-6" stroke="#8592AA" stroke-width="4" fill="none"/><path d="M12 21v-7M12 14 5 8.7M12 14V5M12 14l7-5.3" stroke="#9B59D0" stroke-width="1.8" fill="none"/>`),
+};
+const starOn = {
+  A: () => starSvg('url(#gd)', 'url(#gd)'),
+  B: () => starSvg('url(#gd)', 'url(#gd)', null, '#D9930A'),
+  D: () => starSvg('url(#gd)', 'url(#gd)', '#D9930A', '#B87800'),
+  C: () => starSvg('url(#gd)', 'url(#gd)', '#D9930A'),
+};
+const starOff = {
+  A: () => starSvg('url(#sv)', 'url(#sv)'),
+  B: () => starSvg('url(#sv)', 'url(#sv)', null, '#A9B7CC'),
+  E: () => starSvg('url(#sv)', 'url(#sv)', '#A9B7CC', '#8C9BB3'),
+  C: () => starSvg('url(#sv)', 'url(#sv)', '#A9B7CC'),
+  D: () => starSvg('none', '#A9B7CC'),
+};
+const check = {
+  A: () => svg(`<circle cx="50" cy="50" r="30" fill="#4CC26E"/><path d="M36 51l10 10 19-22" fill="none" stroke="#fff" stroke-width="9"/>`),
+  B: () => svg(`<circle cx="50" cy="50" r="30" fill="#4CC26E" stroke="#2D8A4A" stroke-width="5"/><path d="M36 51l10 10 19-22" fill="none" stroke="#fff" stroke-width="9"/>`),
+  C: () => svg(`<path d="M30 52l14 14 28-32" fill="none" stroke="#2D8A4A" stroke-width="18"/><path d="M30 52l14 14 28-32" fill="none" stroke="#4CC26E" stroke-width="11"/>`),
+};
+const rock = {
+  A: () => svg(`<circle cx="50" cy="50" r="36" fill="#9AA7A0"/>`),
+  B: () => svg(`<circle cx="50" cy="50" r="34" fill="#9AA7A0" stroke="#6B7A74" stroke-width="5"/>`),
+  C: () => svg(`<path d="M16 72C12 46 28 22 52 22s34 22 32 50Z" fill="#9AA7A0" stroke="#6B7A74" stroke-width="5"/><path d="M40 34l8 16-6 14M62 40l-6 12" fill="none" stroke="#6B7A74" stroke-width="3.5"/>`),
+  D: () => svg(`<circle cx="50" cy="52" r="34" fill="#6B7A74"/><circle cx="50" cy="48" r="34" fill="#9AA7A0"/><circle cx="38" cy="36" r="8" fill="#B8C3BC"/>`),
+};
+const chip = {
+  A: () => svg(`<rect x="4" y="30" width="92" height="40" rx="20" fill="#fff"/><rect x="4" y="34" width="92" height="40" rx="20" fill="#C6D2E3" opacity=".7"/><rect x="4" y="30" width="92" height="40" rx="20" fill="#fff"/><g transform="translate(10 33) scale(1.3)"><svg viewBox="0 0 24 24" width="24" height="24">${pipeIcon.A().replace(/<svg[^>]*>|<\/svg>/g, '')}</svg></g>${T(66, 58, '9', 22, INK)}<text x="82" y="58" text-anchor="middle" font-size="13" font-weight="800" fill="#8592AA" font-family="ui-rounded,system-ui,sans-serif">/13</text>`),
+  B: () => svg(`<rect x="4" y="30" width="92" height="40" rx="20" fill="#FFE1E0"/><rect x="4" y="34" width="92" height="40" rx="20" fill="#E8A9A7" opacity=".8"/><rect x="4" y="30" width="92" height="40" rx="20" fill="#FFE1E0"/>${T(50, 58, '13 /13', 20, '#B02A27')}`),
+  C: () => svg(`<rect x="4" y="30" width="92" height="40" rx="20" fill="#fff" stroke="#C6D2E3" stroke-width="4"/>${T(50, 58, '9 /13', 20, INK)}`),
+};
+const tags = {
+  A: () => pillSvg('#3F86F5', null, 'only blue', '#fff'),
+  B: () => pillSvg('#3F86F5', '#245DB5', 'only blue', '#fff'),
+  C: () => svg(`<rect x="6" y="32" width="88" height="36" rx="18" fill="#3F86F5" stroke="#245DB5" stroke-width="4"/><path d="M16 42h16l-6 8v8l-4-2v-6Z" fill="#fff"/>${T(62, 57, 'blue', 18, '#fff')}`),
+};
+const painter = {
+  A: () => pillSvg('#F0524F', null, 'paint red', '#fff'),
+  B: () => pillSvg('#F0524F', '#A92B28', 'paint red', '#fff'),
+  C: () => svg(`<rect x="6" y="32" width="88" height="36" rx="18" fill="#F0524F" stroke="#A92B28" stroke-width="4"/><path d="M18 58l6-14 6 4-6 14Z" fill="#fff"/>${T(62, 57, 'red', 18, '#fff')}`),
+};
+const flow = {
+  A: () => pillSvg('#fff', null, '1/2', INK),
+  B: () => pillSvg('#fff', '#8592AA', '1/2', INK),
+  C: () => pillSvg('#fff', '#C6D2E3', '1/2', INK),
+};
+const info = {
+  A: () => pillSvg('rgba(36,50,74,.82)', null, 'has 0', '#fff'),
+  B: () => pillSvg('#2F394E', '#8592AA', 'has 0', '#fff'),
+  C: () => pillSvg('#fff', '#4C5870', 'has 0', INK),
+};
+const warn = {
+  A: () => pillSvg('#F0524F', null, 'mixed!', '#fff'),
+  B: () => pillSvg('#F0524F', '#A92B28', 'mixed!', '#fff'),
+};
+const cap = {
+  A: () => pillSvg('#FFC233', null, 'max 1/2', INK),
+  B: () => pillSvg('#FFC233', '#B9871A', 'max 1/2', INK),
+};
+
+
+tunnel.D = () => svg(`<circle cx="50" cy="50" r="33" fill="${SLATE}" stroke="#2F394E" stroke-width="5"/><circle cx="50" cy="50" r="21" fill="#2F394E" stroke="#1B2233" stroke-width="4"/>`);
+tunnel.E = () => svg(`<path d="M14 80V50a36 36 0 0 1 72 0v30Z" fill="${SLATE}" stroke="#2F394E" stroke-width="5"/><path d="M28 80V52a22 22 0 0 1 44 0v28Z" fill="#2F394E" stroke="#1B2233" stroke-width="4"/><rect x="8" y="78" width="84" height="8" rx="4" fill="${LIGHT}" stroke="#2F394E" stroke-width="3"/>`);
+bridge.D = () => svg(`<rect x="18" y="18" width="64" height="64" rx="10" fill="rgba(36,50,74,.1)" stroke="#2F394E" stroke-width="3"/><rect x="22" y="18" width="8" height="64" fill="#2F394E" stroke="#1B2233" stroke-width="2"/><rect x="70" y="18" width="8" height="64" fill="#2F394E" stroke="#1B2233" stroke-width="2"/><rect x="30" y="18" width="40" height="64" fill="${LIGHT}" stroke="#2F394E" stroke-width="3"/>`);
+bridge.E = () => svg(`<rect x="22" y="14" width="56" height="72" rx="8" fill="${LIGHT}" stroke="#2F394E" stroke-width="5"/><path d="M22 34h56M22 50h56M22 66h56" stroke="#2F394E" stroke-width="3"/>`);
+chip.D = () => svg(`<rect x="4" y="30" width="92" height="40" rx="20" fill="#fff" stroke="#8592AA" stroke-width="4"/><g transform="translate(12 35) scale(1.2)"><svg viewBox="0 0 24 24" width="24" height="24">${pipeIcon.B().replace(/<svg[^>]*>|<\/svg>/g, '')}</svg></g>${T(66, 58, '9', 22, INK)}<text x="82" y="58" text-anchor="middle" font-size="13" font-weight="800" fill="#8592AA" font-family="ui-rounded,system-ui,sans-serif">/13</text>`);
+chip.E = () => svg(`<rect x="4" y="30" width="92" height="40" rx="20" fill="#FFE1E0" stroke="#B02A27" stroke-width="4"/>${T(50, 58, '13 /13', 20, '#B02A27')}`);
+
+const rows = [
+  ['House (blue)', house, [[C.blue]]], ['House (red)', house, [[C.red]]], ['House (mix)', house, [[C.mix]]], ['House (blue + red hat)', house, [[C.blue, C.red]]],
+  ['Waste factory', factory, []], ['Spring (blue)', spring, [C.blue]], ['Spring (brown)', spring, ['#5E5120']],
+  ['Drain outlet', drain, []], ['Tunnel mouth', tunnel, []], ['Bridge', bridge, []], ['Tilt / split tag', pills, []],
+  ['Pipe count (resource)', pipeIcon, []], ['Fork (resource)', forkIcon, []], ['Triple fork (resource)', tripleIcon, []], ['Resource chip', chip, []],
+  ['Star earned', starOn, []], ['Star not earned', starOff, []], ['House satisfied tick', check, []], ['Rock', rock, []],
+  ['Filter tag', tags, []], ['Painter tag', painter, []], ['Flow label', flow, []], ['House status label', info, []], ['Mixed / lost warning', warn, []], ['Limit tag (thin pipe)', cap, []],
+];
+const picked = JSON.parse(localStorage.getItem('icon-picks') || '{}');
+const bar = document.createElement('div');
+bar.id = 'bar';
+bar.innerHTML = '<span></span><button>Copy</button>';
+const summary = () => {
+  const text = Object.entries(picked).map(([t, k]) => `${t}: ${k}`).join(' | ') || 'Click an icon in each row to choose it';
+  bar.firstChild.textContent = text;
+  localStorage.setItem('icon-picks', JSON.stringify(picked));
+  return text;
+};
+for (const [title, set, args] of rows) {
+  const row = document.createElement('div');
+  row.className = 'row';
+  row.innerHTML = Object.entries(set).map(([k, f]) => `<div class="card${picked[title] === k ? ' sel' : ''}" data-k="${k}">${f(...args)}<b>${k}</b></div>`).join('');
+  row.onclick = (e) => {
+    const card = e.target.closest('.card');
+    if (!card) return;
+    const was = card.classList.contains('sel');
+    row.querySelectorAll('.card').forEach((c) => c.classList.remove('sel'));
+    if (was) delete picked[title]; else { card.classList.add('sel'); picked[title] = card.dataset.k; }
+    summary();
+  };
+  document.body.insertAdjacentHTML('beforeend', `<h2>${title}</h2>`);
+  document.body.appendChild(row);
+}
+document.body.appendChild(bar);
+bar.querySelector('button').onclick = () => navigator.clipboard.writeText(summary());
+summary();
+</script></body></html>
