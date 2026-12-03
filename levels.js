@@ -6,7 +6,7 @@ const LEVELS = [
     why: 'Water flows along the pipes you draw.' },
   { id: 'halves', name: 'Halves', stars: [4, 7], cols: 4, rows: 4, gate: [0, 0], houses: [[1, 0, 1, 2], [1, 2, 1, 2]],
     rocks: [],
-    hint: 'Drag a pipe from the spring. Start a second pipe from the middle of the first.',
+    hint: 'Drag a pipe from the spring. Start a second pipe from the spring or from any pipe.',
     why: 'A fork splits the water evenly. Two ways, half each.' },
   { id: 'quarters', name: 'Quarters', stars: [4, 7], cols: 4, rows: 4, gate: [0, 0], houses: [[0, 2, 1, 4], [1, 1, 1, 4], [1, 0, 1, 2]],
     rocks: [],

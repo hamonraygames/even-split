@@ -150,14 +150,20 @@ function update() {
 
 function say(text) { el('hint').firstChild.textContent = text; }
 
+function startError(k) {
+  const edges = allEdges();
+  if (!springs.has(k) && (!nodesOf(edges).has(k) || houses.has(k))) return 'Start from the spring or a pipe';
+  const outs = outCount(k, edges);
+  if (outs === 1 && forksLeft(edges) <= 0) return 'No forks left';
+  if (outs >= 3 || (outs === 2 && triplesLeft(edges) <= 0)) return level.triples ? 'No triple forks left' : 'A pipe can split in two, never three';
+  return '';
+}
+
 function startAt(k) {
   if (solved) return;
-  const edges = allEdges();
-  if (!springs.has(k) && (!nodesOf(edges).has(k) || houses.has(k))) return say('Start from the spring or a pipe');
-  const outs = outCount(k, edges);
-  if (outs === 1 && forksLeft(edges) <= 0) return say('No forks left');
-  if (outs >= 3 || (outs === 2 && triplesLeft(edges) <= 0)) return say(level.triples ? 'No triple forks left' : 'A pipe can split in two, never three');
-  drawing = { cells: [k], edges: [], done: false, before: nodesOf(edges) };
+  const err = startError(k);
+  if (err) return say(err);
+  drawing = { cells: [k], edges: [], done: false, before: nodesOf(allEdges()) };
 }
 
 const builtEnd = (k) => !houses.has(k) && built.some(([, b]) => b === k) && !tunnels.some(([, b]) => b === k);
@@ -434,12 +440,16 @@ function draw(t) {
   const roads = edges.filter((e) => !isTunnel(e));
   for (const [a, b] of roads) line(a, b, cell * 0.46, '#4C5870');
   for (const [a, b] of built.filter((e) => !isTunnel(e))) line(a, b, cell * 0.46, '#2B3447');
+  const joints = solved || roadsLeft() <= 0 ? [] : [...nodesOf(edges)].filter((k) => !springs.has(k) && !tunnels.some(([a, b]) => a === k || b === k) && !startError(k));
+  const dot = (k, r, colour) => { const [cx, cy] = centre(k); ctx.fillStyle = colour; ctx.beginPath(); ctx.arc(cx, cy, cell * r, 0, 7); ctx.fill(); };
+  for (const k of joints) dot(k, 0.27, built.some((e) => e.includes(k)) ? '#2B3447' : '#4C5870');
   for (const [a, b] of roads) line(a, b, cell * 0.38, '#8592AA');
+  for (const k of joints) dot(k, 0.2, '#8592AA');
   for (const [a, b] of built.filter((e) => !isTunnel(e))) {
     if (flow && flow.along(a, b) > 1e-9) continue;
     line(a, b, cell * 0.2, '#6C7891');
     const [ax, ay] = centre(a), [bx, by] = centre(b);
-    const t = houses.has(b) ? 0.45 : 0.86, r = cell * 0.09;
+    const t = houses.has(b) ? 0.45 : 0.5, r = cell * 0.09;
     const d = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / d, uy = (by - ay) / d;
     const px = ax + (bx - ax) * t, py = ay + (by - ay) * t;
     ctx.strokeStyle = '#2B3447'; ctx.lineWidth = cell * 0.05; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -462,6 +472,7 @@ function draw(t) {
 
     for (const [a, b] of roads) {
       if (houses.has(b) || (springs.has(a) && outCount(a, edges) === 1)) continue;
+      if (flow.along(a, b) < 1e-9 && built.some(([x, y]) => x === a && y === b)) continue;
       if (!springs.has(a) && inCount(a, edges) === 1 && outCount(a, edges) === 1) continue;
       const [ax, ay] = centre(a), [bx, by] = centre(b);
       const t = Math.abs(ax - bx) + Math.abs(ay - by) > cell * 1.5 ? 0.25 : 0.5;
