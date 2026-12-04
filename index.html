@@ -4,7 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Even Split</title>
-<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-M86HSJ43');</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-EMT9KNQ57L"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-EMT9KNQ57L');
+</script>
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; touch-action: manipulation; background: #CFE8B5; font-family: ui-rounded, system-ui, sans-serif; -webkit-user-select: none; user-select: none; color: #24324A; }
   canvas { display: block; touch-action: none; }
@@ -51,7 +57,6 @@
 </style>
 </head>
 <body>
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-M86HSJ43" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <canvas id="c"></canvas>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE680"/><stop offset="1" stop-color="#FFB400"/></linearGradient><linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEF2F8"/><stop offset="1" stop-color="#CBD5E3"/></linearGradient></defs></svg>
 <div id="top" class="hud"><button id="levels">Levels</button><span id="name"></span><span><button id="undo">Undo</button> <button id="restart">Restart</button></span></div>
