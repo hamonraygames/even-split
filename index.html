@@ -25,6 +25,8 @@
   #info .chip.full { background: #FFE3E0; box-shadow: 0 4px 0 #E8A9A3; color: #B3261E; }
   #info .chip.full small { color: #D98780; }
   #info .chip svg { width: 32px; height: 32px; }
+  #hintBtn { pointer-events: auto; border: 0; padding: 4px 12px; font: inherit; font-size: 18px; font-weight: 900; }
+  #hintBtn.empty { color: #A3AEC2; }
   #hint { bottom: max(22px, env(safe-area-inset-bottom)); text-align: center; font-size: 15px; font-weight: 800; }
   #hint span { display: inline-block; max-width: 100%; padding: 6px 14px; border-radius: 14px; background: rgba(36,50,74,.82); color: #fff; }
   .overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(36,50,74,.55); }
@@ -66,6 +68,9 @@
 <div id="card" class="overlay"><div class="card"><div id="cardStars"></div><h1 id="cardTitle"></h1><p id="cardText"></p><div id="cardStats"></div><button id="cardBtn"></button><button id="cardRetry">Retry</button></div></div>
 <script src="flow.js"></script>
 <script src="levels.js"></script>
+<script src="solver.js"></script>
+<script src="hint-answers.js"></script>
+<script src="hints.js"></script>
 <script>
 const canvas = document.getElementById('c'), ctx = canvas.getContext('2d');
 const el = (id) => document.getElementById(id);
@@ -152,7 +157,8 @@ function chips() {
 function update() {
   flow = solveColours(allEdges());
   el('name').textContent = `${levelIndex + 1}. ${level.name}`;
-  el('info').innerHTML = `<div class="chips">${chips().join('')}</div>`;
+  const empty = Hints.tokens() < Hints.cost(level) ? ' empty' : '';
+  el('info').innerHTML = `<div class="chips">${chips().join('')}<button id="hintBtn" class="chip${empty}">Hint<small>${Hints.tokens()}/${Hints.MAX}</small></button></div>`;
 }
 
 function say(text) { el('hint').firstChild.textContent = text; }
@@ -231,9 +237,12 @@ function checkWin() {
     && !(level.thin || []).some(([x, y, n, d]) => thinOver(key(x, y), n / d));
   if (!ok) return;
   solved = true;
+  const earned = stars() === 3 && starsOf(levelIndex) < 3 && Hints.tokens() < Hints.MAX;
+  if (earned) Hints.add(1);
+  update();
   try { localStorage.setItem(`even-split-${level.id}`, '1'); localStorage.setItem(`even-split-stars-${level.id}`, Math.max(starsOf(levelIndex), stars())); } catch {}
   const i = levelIndex, last = i === LEVELS.length - 1;
-  setTimeout(() => solved && levelIndex === i && card('Even!', level.why, last ? 'Play again' : 'Next', () => (!last && locked(levelIndex + 1) ? el('levels').click() : load(last ? 0 : levelIndex + 1)), stars(), par()), 700);
+  setTimeout(() => solved && levelIndex === i && card('Even!', level.why + (earned ? ' You earned a hint.' : ''), last ? 'Play again' : 'Next', () => (!last && locked(levelIndex + 1) ? el('levels').click() : load(last ? 0 : levelIndex + 1)), stars(), par()), 700);
 }
 
 const starsOf = (i) => { try { const id = LEVELS[i].id; return +localStorage.getItem(`even-split-stars-${id}`) || (localStorage.getItem(`even-split-${id}`) ? 1 : 0); } catch { return 0; } };
@@ -291,6 +300,7 @@ function card(title, text, btn, onClick, earned, stats = '') {
 }
 
 el('undo').onclick = () => { if (!solved) { strokes.pop(); update(); say(level.hint); } };
+el('info').onclick = (e) => { if (!e.target.closest('#hintBtn') || solved || drawing) return; say(Hints.take(level, strokes.flat().map(([a, b]) => `${a}>${b}`), nodesOf(built))); update(); };
 el('restart').onclick = () => load(levelIndex);
 el('close').onclick = () => { el('menu').style.display = 'none'; };
 el('levels').onclick = () => {
@@ -443,6 +453,7 @@ function draw(t) {
     ctx.beginPath(); ctx.roundRect(cx - cell * 0.42, cy - cell * 0.42, cell * 0.84, cell * 0.84, cell * 0.12); ctx.fill();
   }
 
+  for (const [a, b] of Hints.edges(level)) line(a, b, cell * 0.56, 'rgba(255,180,0,.55)');
   const edges = allEdges();
   const roads = edges.filter((e) => !isTunnel(e));
   for (const [a, b] of roads) line(a, b, cell * 0.46, '#4C5870');
