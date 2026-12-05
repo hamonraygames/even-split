@@ -26,7 +26,7 @@
   #info .chip.full small { color: #D98780; }
   #info .chip svg { width: 32px; height: 32px; }
   #hint { bottom: max(22px, env(safe-area-inset-bottom)); text-align: center; font-size: 15px; font-weight: 800; }
-  #hint span { display: inline-block; max-width: 100%; padding: 6px 14px; border-radius: 14px; background: rgba(36,50,74,.82); color: #fff; }
+  #hint span { display: inline-block; max-width: 100%; padding: 6px 14px; border-radius: 14px; background: var(--shade, rgba(36,50,74,.82)); color: #fff; }
   .overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(36,50,74,.55); }
   .card { width: min(86vw, 330px); padding: 22px 18px; border-radius: 28px; background: #fff; text-align: center; box-shadow: 0 8px 0 #C6D2E3; }
   .card h1 { margin: 0 0 6px; font-size: 30px; }
@@ -502,7 +502,7 @@ function draw(t) {
       const water = flow.water.get(k) || 0;
       if (outCount(k, edges) < 2 || water < 1 + 1e-9) continue;
       const [cx, cy] = centre(k);
-      pill(cx, cy - cell * 0.42, `${fraction(water)} in`, 'rgba(36,50,74,.82)', '#fff', true);
+      pill(cx, cy - cell * 0.42, `${fraction(water)} in`, THEME.shade, '#fff', true);
     }
     for (const k of nodesOf(edges)) if (mixedAt(flow.parts, colours, k) && !edges.some(([a, b]) => b === k && mixedAt(flow.parts, colours, a))) { const [cx, cy] = centre(k); pill(cx, cy - cell * 0.42, 'mixed!', '#F0524F', '#fff', true, '#A92B28'); }
     const tip = drawing && drawing.cells[drawing.cells.length - 1];
@@ -646,9 +646,9 @@ function draw(t) {
       ctx.fillText(level.equal ? '=' : `${w.n}/${w.d}`, cx, cy + s * 0.18 + (i - (lines - 1) / 2) * cell * 0.2);
     });
     if (!right) {
-      if (colours.length === 1) pill(cx, cy + s * 1.25, `has ${fraction(got(k, colours[0]))}`, 'rgba(36,50,74,.82)', '#fff');
-      else if (mixWant(h)) pillParts(cx, cy + s * 1.25, [['has', '#fff'], [fraction(mixTotal(k)), '#C79BEA'], ...colours.filter((c) => got(k, c) < 1e-9).map((c) => [`no ${c}`, INK_LIGHT[c]])], 'rgba(36,50,74,.82)');
-      else pillParts(cx, cy + s * 1.25, [['has', '#fff'], ...colours.filter((c) => got(k, c) > 1e-9 || want(h, c) > 0).map((c) => [fraction(got(k, c)), INK_LIGHT[c]])], 'rgba(36,50,74,.82)');
+      if (colours.length === 1) pill(cx, cy + s * 1.25, `has ${fraction(got(k, colours[0]))}`, THEME.shade, '#fff');
+      else if (mixWant(h)) pillParts(cx, cy + s * 1.25, [['has', '#fff'], [fraction(mixTotal(k)), '#C79BEA'], ...colours.filter((c) => got(k, c) < 1e-9).map((c) => [`no ${c}`, INK_LIGHT[c]])], THEME.shade);
+      else pillParts(cx, cy + s * 1.25, [['has', '#fff'], ...colours.filter((c) => got(k, c) > 1e-9 || want(h, c) > 0).map((c) => [fraction(got(k, c)), INK_LIGHT[c]])], THEME.shade);
     }
   }
 
