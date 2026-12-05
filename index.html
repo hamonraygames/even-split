@@ -447,7 +447,7 @@ function draw(t) {
   const roads = edges.filter((e) => !isTunnel(e));
   for (const [a, b] of roads) line(a, b, cell * 0.46, '#4C5870');
   for (const [a, b] of built.filter((e) => !isTunnel(e))) line(a, b, cell * 0.46, '#2B3447');
-  const joints = solved || roadsLeft() <= 0 ? [] : [...nodesOf(edges)].filter((k) => !springs.has(k) && !tunnels.some(([a, b]) => a === k || b === k) && !startError(k));
+  const joints = [...nodesOf(edges)].filter((k) => !springs.has(k) && !tunnels.some(([a, b]) => a === k || b === k) && !startError(k));
   const dot = (k, r, colour) => { const [cx, cy] = centre(k); ctx.fillStyle = colour; ctx.beginPath(); ctx.arc(cx, cy, cell * r, 0, 7); ctx.fill(); };
   for (const k of joints) dot(k, 0.27, built.some((e) => e.includes(k)) ? '#2B3447' : '#4C5870');
   for (const [a, b] of roads) line(a, b, cell * 0.38, '#8592AA');
