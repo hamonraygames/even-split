@@ -37,7 +37,7 @@
   #picker h3 { grid-column: 1 / -1; margin: 6px 0 0; text-align: left; font-size: 13px; letter-spacing: .05em; text-transform: uppercase; color: #6B778C; }
   #picker button { min-height: 52px; height: auto; padding: 6px; font-size: 15px; line-height: 1.15; }
   #cardRetry { display: none; margin-top: 12px; background: #E9EEF5; box-shadow: 0 6px 0 #C6D2E3; color: #24324A; }
-  #close, #shopClose { background: #E9EEF5; box-shadow: 0 6px 0 #C6D2E3; color: #24324A; }
+  #close, #shopClose, #moreClose { background: #E9EEF5; box-shadow: 0 6px 0 #C6D2E3; color: #24324A; }
   #picker button small { display: flex; justify-content: center; gap: 2px; margin-top: 2px; }
   #picker button small svg { width: 16px; height: 16px; stroke-width: 3.5; stroke-linejoin: round; }
   #picker button small svg.on { fill: url(#gold); stroke: #E0900C; filter: none; }
@@ -69,16 +69,17 @@
   #settingsRows label { display: flex; flex-direction: column; gap: 6px; }
   #settingsRows input { accent-color: #4CC26E; }
   #settingsRows button, #openSettings, #settingsBack { background: #E9EEF5; box-shadow: 0 6px 0 #C6D2E3; color: #24324A; }
-  #openSettings { margin-bottom: 14px; }
+  #openSettings, #levels { margin-bottom: 14px; }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE680"/><stop offset="1" stop-color="#FFB400"/></linearGradient><linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEF2F8"/><stop offset="1" stop-color="#CBD5E3"/></linearGradient></defs></svg>
-<div id="top" class="hud"><button id="levels">Levels</button><span id="name"></span><span><button id="undo">Undo</button> <button id="restart">Restart</button></span></div>
+<div id="top" class="hud"><button id="openMore">Menu</button><span id="name"></span><span><button id="undo">Undo</button> <button id="restart">Restart</button></span></div>
 <div id="info"></div>
 <div id="hint" class="hud"><span></span></div>
-<div id="menu" class="overlay"><div class="card"><h1>Levels</h1><div id="picker"></div><button id="openShop">Shop</button><button id="openSettings">Settings</button><button id="close">Back</button></div></div>
+<div id="menu" class="overlay"><div class="card"><h1>Levels</h1><div id="picker"></div><button id="close">Back</button></div></div>
+<div id="more" class="overlay"><div class="card"><h1>Menu</h1><button id="levels">Levels</button><button id="openShop">Shop</button><button id="openSettings">Settings</button><button id="moreClose">Back</button></div></div>
 <div id="settings" class="overlay"><div class="card"><h1>Settings</h1><div id="settingsRows"></div><button id="settingsBack">Back</button></div></div>
 <div id="shop" class="overlay"><div class="card"><h1>Shop</h1><p id="shopBalance"></p><div id="shopList"></div><button id="shopClose">Back</button></div></div>
 <div id="card" class="overlay"><div class="card"><div id="cardStars"></div><h1 id="cardTitle"></h1><p id="cardText"></p><div id="cardStats"></div><button id="cardBtn"></button><button id="cardRetry">Retry</button></div></div>
@@ -122,6 +123,7 @@ function load(i) {
   say(level.hint);
   resize();
   update();
+  heard = tally();
 }
 
 const isTunnel = ([a, b]) => tunnels.some(([x, y]) => x === a && y === b);
@@ -179,7 +181,39 @@ function update() {
   el('info').innerHTML = `<div class="chips">${chips().join('')}<button id="hintBtn" class="chip${empty}">Hint<small>${Hints.tokens()}/${Hints.MAX}</small></button></div>`;
 }
 
+const flows = (edges) => !trapped(edges) && !!solveColours(edges);
 function say(text) { el('hint').firstChild.textContent = text; }
+const refuse = (text) => { say(text); Sound.play('limit'); };
+
+// An invalid move is drawn with a no-entry sign and never added to the pipe.
+let flash;
+function block(k, why) {
+  drawing.bad = k;
+  drawing.why = why;
+  return false;
+}
+function warn() {
+  say(drawing.why);
+  Sound.play('invalid');
+}
+
+let heard;
+function tally() {
+  const edges = [...built, ...strokes.flat()];
+  return {
+    houses: [...houses].filter(([k, h]) => houseRight(k, h)).length,
+    joins: [...nodesOf(edges)].filter((k) => !houses.has(k) && inCount(k, edges) > 1).length,
+    spent: (roadsLeft() <= 0) + (!!level.forks && forksLeft(edges) <= 0),
+  };
+}
+
+function cheer() {
+  const now = tally();
+  if (now.houses > heard.houses) Sound.play('house', now.houses - 1);
+  else if (now.joins > heard.joins) Sound.play('join');
+  if (now.spent > heard.spent) Sound.play('limit');
+  heard = now;
+}
 
 function startError(k) {
   const edges = allEdges();
@@ -193,9 +227,9 @@ function startError(k) {
 function startAt(k) {
   if (solved) return;
   const err = startError(k);
-  if (err) return say(err);
+  drawing = { cells: [k], edges: [], done: false, before: nodesOf(allEdges()), error: err };
+  if (err) { block(k, err); return warn(); }
   Sound.play(outCount(k, allEdges()) ? 'fork' : 'pipe');
-  drawing = { cells: [k], edges: [], done: false, before: nodesOf(allEdges()) };
 }
 
 const builtEnd = (k) => !houses.has(k) && built.some(([, b]) => b === k) && !tunnels.some(([, b]) => b === k);
@@ -209,13 +243,16 @@ function stepTo(k) {
     drawing.done = false;
     return true;
   }
-  if (drawing.done) return false;
+  if (drawing.done) return block(k, 'The pipe ends where it joins');
   const [x, y] = cellOf(k);
-  if (x < 0 || y < 0 || x >= level.cols || y >= level.rows || rocks.has(k) || springs.has(k) || bridges.has(k)) return false;
+  if (x < 0 || y < 0 || x >= level.cols || y >= level.rows) return block(k, 'That is off the map');
+  if (rocks.has(k)) return block(k, 'Rocks are in the way');
+  if (springs.has(k)) return block(k, 'Water cannot flow into a spring');
+  if (bridges.has(k)) return block(k, 'A pipe goes straight over a bridge');
   const all = allEdges();
-  if (all.some(([a, b]) => (a === last && b === k) || (a === k && b === last))) return false;
-  if (roadsLeft() <= 0) { say('Out of pipe. Undo to get some back'); return false; }
-  if (builtEnd(k) && outCount(k, all) === 0) { say('Water flows out of that end, not into it'); return false; }
+  if (all.some(([a, b]) => (a === last && b === k) || (a === k && b === last))) return block(k, 'There is already a pipe there');
+  if (roadsLeft() <= 0) return block(k, 'Out of pipe. Undo to get some back');
+  if (builtEnd(k) && outCount(k, all) === 0) return block(k, 'Water flows out of that end, not into it');
   const joins = houses.has(k) || drawing.before.has(k) || cells.includes(k);
   edges.push([last, k]);
   cells.push(k);
@@ -225,7 +262,13 @@ function stepTo(k) {
 }
 
 function dragTo(k) {
+  const was = drawing.bad;
+  drawing.bad = null;
   let guard = 50;
+  if (drawing.error) {
+    block(k, drawing.error);
+    guard = 0;
+  }
   while (guard-- > 0) {
     const [lx, ly] = cellOf(drawing.cells[drawing.cells.length - 1]);
     const [tx, ty] = cellOf(k);
@@ -236,18 +279,25 @@ function dragTo(k) {
     if (bridges.has(next)) { const [nx, ny] = cellOf(next); next = key(2 * nx - lx, 2 * ny - ly); }
     if (!stepTo(next)) break;
   }
+  if (drawing.bad && drawing.bad !== was && !(drawing.error && was)) warn();
+  else if (was && !drawing.bad) say(level.hint);
   update();
 }
 
 function finish() {
   const d = drawing;
   drawing = null;
+  if (d.bad) flash = { ...d, until: performance.now() + 700 };
   if (d.edges.length) {
     const next = [...built, ...strokes.flat(), ...d.edges];
-    if (trapped(next) || !solveColours(next)) say('That water would go round forever');
+    if (!flows(next)) {
+      refuse('That water would go round forever');
+      flash = { cells: d.cells, bad: d.cells[d.cells.length - 1], until: performance.now() + 700 };
+    }
     else strokes.push(d.edges);
   }
   update();
+  cheer();
   checkWin();
 }
 
@@ -325,10 +375,13 @@ function card(title, text, btn, onClick, earned, stats = '') {
   for (let i = 0; i < earned; i++) Sound.play('star', i);
 }
 
-el('undo').onclick = () => { if (!solved) { Sound.play('undo'); strokes.pop(); update(); say(level.hint); } };
+el('undo').onclick = () => { if (!solved) { Sound.play('undo'); strokes.pop(); update(); heard = tally(); say(level.hint); } };
+el('openMore').onclick = () => { el('more').style.display = 'flex'; };
+el('levels').addEventListener('click', () => { el('more').style.display = 'none'; });
+el('moreClose').onclick = () => { el('more').style.display = 'none'; };
 el('openSettings').onclick = openSettings;
 el('settingsBack').onclick = () => { el('settings').style.display = 'none'; };
-el('info').onclick = (e) => { if (!e.target.closest('#hintBtn') || solved || drawing) return; say(Hints.take(level, strokes.flat().map(([a, b]) => `${a}>${b}`), nodesOf(built))); update(); };
+el('info').onclick = (e) => { if (!e.target.closest('#hintBtn') || solved || drawing) return; say(Hints.take(level, strokes.flat().map(([a, b]) => `${a}>${b}`), nodesOf(built), (e) => flows([...built, ...strokes.flat(), e.split('>')]))); update(); };
 el('restart').onclick = () => load(levelIndex);
 el('close').onclick = () => { el('menu').style.display = 'none'; };
 el('openShop').onclick = () => Shop.open();
@@ -395,6 +448,20 @@ function line(a, b, width, colour) {
   ctx.lineCap = 'round';
 }
 
+function arrows(x1, y1, x2, y2, w, t) {
+  const len = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / len, uy = (y2 - y1) / len;
+  const gap = cell * 0.5, r = Math.min(cell * 0.04, w * 0.28), l = r * 0.2;
+  ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = cell * 0.025; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath();
+  for (let d = (t * 0.001 * cell * 0.4) % gap; d < len; d += gap) {
+    const px = x1 + ux * d, py = y1 + uy * d;
+    ctx.moveTo(px - ux * l - uy * r, py - uy * l + ux * r);
+    ctx.lineTo(px + ux * l, py + uy * l);
+    ctx.lineTo(px - ux * l + uy * r, py - uy * l - ux * r);
+  }
+  ctx.stroke();
+}
+
 let taken = [];
 const hit = (r, q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1];
 function spot(x, y, w, h, flex) {
@@ -422,6 +489,53 @@ function pill(x, y, text, bg, fg, flex = false, edge = null) {
   if (edge) { ctx.strokeStyle = edge; ctx.lineWidth = cell * 0.035; ctx.stroke(); }
   ctx.fillStyle = fg;
   ctx.fillText(text, x, y + 1);
+}
+
+const circle = (x, y, r) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); };
+const polygon = (x, y, r, points) => { ctx.beginPath(); points.forEach(([px, py], i) => ctx[i ? 'lineTo' : 'moveTo'](x + px * r, y + py * r)); ctx.closePath(); };
+const SHAPES = {
+  pump: (x, y, r, t) => {
+    circle(x, y, r); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.35)';
+    for (let i = 0; i < 3; i++) { const a = t * 0.004 + i * 2.1; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, r * 0.85, a, a + 0.9); ctx.fill(); }
+  },
+  mill: (x, y, r, t) => {
+    for (let i = 0; i < 8; i++) { const a = t * 0.0008 + i * Math.PI / 4; circle(x + Math.cos(a) * r, y + Math.sin(a) * r, r * 0.22); ctx.fill(); ctx.stroke(); }
+    circle(x, y, r * 0.9); ctx.fill(); ctx.stroke();
+  },
+  filter: (x, y, r) => {
+    circle(x, y, r * 1.1); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.moveTo(x, y - r * 0.85); ctx.lineTo(x + r * 0.34, y - r * 0.3); ctx.arc(x, y - r * 0.3, r * 0.34, 0, Math.PI); ctx.closePath(); ctx.fill();
+  },
+  painter: (x, y, r) => {
+    ctx.beginPath(); ctx.arc(x, y - r * 0.35, r * 0.75, Math.PI, 0); ctx.stroke();
+    polygon(x, y, r, [[-0.95, -0.4], [0.95, -0.4], [0.7, 1], [-0.7, 1]]); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.fillRect(x - r * 0.85, y - r * 0.32, r * 1.7, r * 0.2); circle(x + r * 0.3, y + r * 0.05, r * 0.2); ctx.fill();
+  },
+  tilt: (x, y, r) => { polygon(x, y, r * 1.2, [[0, -1], [1, 0], [0, 1], [-1, 0]]); ctx.fill(); ctx.stroke(); },
+  triple: (x, y, r) => {
+    for (const [dx, dy] of [[0, -1], [-0.87, 0.5], [0.87, 0.5]]) { circle(x + dx * r, y + dy * r, r * 0.35); ctx.fill(); ctx.stroke(); }
+    circle(x, y, r * 0.75); ctx.fill(); ctx.stroke();
+  },
+  clamp: (x, y, r) => {
+    for (const side of [-1, 1]) { circle(x + side * r * 1.25, y, r * 0.3); ctx.fill(); ctx.stroke(); }
+    ctx.beginPath(); ctx.roundRect(x - r * 1.2, y - r * 0.55, r * 2.4, r * 1.1, r * 0.2); ctx.fill(); ctx.stroke();
+  },
+  drain: (x, y, r) => {
+    circle(x, y, r); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); for (const i of [-0.45, 0, 0.45]) { ctx.moveTo(x + i * r, y - r * 0.65); ctx.lineTo(x + i * r, y + r * 0.65); } ctx.stroke();
+  },
+};
+
+function tile(shape, x, y, fill, edge, text = '', t = 0, ink = '#fff', r = cell * 0.27) {
+  ctx.fillStyle = fill; ctx.strokeStyle = edge; ctx.lineWidth = cell * 0.045; ctx.lineJoin = 'round';
+  SHAPES[shape](x, y, r, t);
+  if (!text) return;
+  ctx.font = `800 ${Math.round(cell * (text.length > 4 ? 0.15 : 0.21))}px ui-rounded, system-ui, sans-serif`;
+  ctx.strokeStyle = ink === '#fff' ? edge : '#fff'; ctx.lineWidth = cell * 0.05;
+  ctx.strokeText(text, x, y + 1);
+  ctx.fillStyle = ink; ctx.fillText(text, x, y + 1);
 }
 
 const WATER = { blue: '#3F86F5', red: '#F0524F', brown: '#5E5120' };
@@ -452,7 +566,7 @@ function draw(t) {
   for (const k of houses.keys()) { const [cx, cy] = centre(k), q = cell * 0.36; taken.push([cx - q * 1.2, cy - q * 1.4, cx + q * 1.2, cy + q * 1.9]); }
   for (const k of springs.keys()) { const [cx, cy] = centre(k); taken.push([cx - cell * 0.48, cy - cell * 0.48, cx + cell * 0.48, cy + cell * 0.48]); }
   for (const [a, b] of tunnels) for (const k of [a, b]) { const [cx, cy] = centre(k); taken.push([cx - cell * 0.32, cy - cell * 0.32, cx + cell * 0.32, cy + cell * 0.55]); }
-  for (const [x, y] of [...(level.filters || []), ...(level.painters || []), ...(level.tilts || []), ...(level.pumps || []), ...(level.mills || [])]) { const [cx, cy] = centre(key(x, y)); taken.push([cx - cell * 0.45, cy - cell * 0.17, cx + cell * 0.45, cy + cell * 0.17]); }
+  for (const [x, y] of [...(level.filters || []), ...(level.painters || []), ...(level.tilts || []), ...(level.pumps || []), ...(level.mills || [])]) { const [cx, cy] = centre(key(x, y)); taken.push([cx - cell * 0.36, cy - cell * 0.32, cx + cell * 0.36, cy + cell * 0.32]); }
   if (level.gem) { const [cx, cy] = centre(key(...level.gem)); taken.push([cx - cell * 0.17, cy - cell * 0.17, cx + cell * 0.17, cy + cell * 0.17]); }
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -498,15 +612,29 @@ function draw(t) {
     if (flow && flow.along(a, b) > 1e-9) continue;
     line(a, b, cell * 0.2, THEME.builtPipe);
     const [ax, ay] = centre(a), [bx, by] = centre(b);
-    const t = houses.has(b) ? 0.45 : 0.5, r = cell * 0.09;
+    const t = houses.has(b) ? 0.45 : 0.5, r = cell * 0.05;
     const d = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / d, uy = (by - ay) / d;
     const px = ax + (bx - ax) * t, py = ay + (by - ay) * t;
-    ctx.strokeStyle = THEME.built; ctx.lineWidth = cell * 0.05; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = THEME.built; ctx.lineWidth = cell * 0.025; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.globalAlpha = 0.35;
     ctx.beginPath();
     ctx.moveTo(px - ux * r - uy * r, py - uy * r + ux * r);
     ctx.lineTo(px + ux * r, py + uy * r);
     ctx.lineTo(px - ux * r + uy * r, py - uy * r - ux * r);
     ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  // A diamond where built pipes point at each other, or away from each other.
+  const fixed = built.filter((e) => !isTunnel(e));
+  for (const k of new Set(fixed.flat())) {
+    const into = inCount(k, fixed), out = outCount(k, fixed);
+    if (springs.has(k) || houses.has(k) || into + out < 2 || (into && out)) continue;
+    if (flow && fixed.some(([a, b]) => (a === k || b === k) && flow.along(a, b) > 1e-9)) continue;
+    const [cx, cy] = centre(k);
+    ctx.fillStyle = THEME.built;
+    polygon(cx, cy, cell * 0.09, [[0, -1], [1, 0], [0, 1], [-1, 0]]);
+    ctx.fill();
   }
 
   if (flow) {
@@ -514,10 +642,13 @@ function draw(t) {
       const f = flow.along(a, b);
       if (f > 1e-9) line(a, b, cell * (0.07 + 0.24 * Math.min(f, 1.2)), waterColour(a, b));
     }
-    ctx.setLineDash([cell * 0.1, cell * 0.233]);
-    ctx.lineDashOffset = -t * 0.001 * cell * 0.4;
-    for (const [a, b] of roads) if (flow.along(a, b) > 1e-9) line(a, b, cell * 0.04, 'rgba(255,255,255,.75)');
-    ctx.setLineDash([]);
+    for (const [a, b] of roads) {
+      const f = flow.along(a, b);
+      if (f <= 1e-9) continue;
+      const [ax, ay] = centre(a), [bx, by] = centre(b), d = Math.hypot(bx - ax, by - ay);
+      const end = houses.has(b) ? Math.max(d - cell * 0.36 * 0.96, 0) / d : 1;
+      arrows(ax, ay, ax + (bx - ax) * end, ay + (by - ay) * end, cell * (0.07 + 0.24 * Math.min(f, 1.2)), t);
+    }
 
     for (const [a, b] of roads) {
       if (houses.has(b) || (springs.has(a) && outCount(a, edges) === 1)) continue;
@@ -559,7 +690,7 @@ function draw(t) {
   }
 
   const ripple = (t * 0.0008) % 1;
-  for (const [k, { amount, c, drain }] of springs) {
+  for (const [k, { amount, c, drain, share }] of springs) {
     const [gx, gy] = centre(k);
     ctx.strokeStyle = `rgba(${{ red: '240,82,79', brown: '94,81,32' }[c] || '63,134,245'},${0.5 * (1 - ripple)})`;
     ctx.lineWidth = 3;
@@ -578,13 +709,13 @@ function draw(t) {
     ctx.fillStyle = '#fff';
     ctx.font = `800 ${Math.round(cell * 0.3)}px ui-rounded, system-ui, sans-serif`;
     ctx.fillText(fraction(amount), gx, gy + 1);
-    if (drain) pill(gx, gy + cell * 0.42, 'drain', '#2E2710', '#D8C98A');
+    if (drain) tile('drain', gx, gy, '#D8C98A', '#2E2710', fraction(share), 0, '#2E2710');
   }
 
   for (const [x, y, n, d] of level.thin || []) {
     const [cx, cy] = centre(key(x, y));
     const over = thinOver(key(x, y), n / d);
-    pill(cx, cy - cell * 0.34, over ? `too much, max ${n}/${d}` : `max ${n}/${d}`, over ? '#F0524F' : '#FFC233', over ? '#fff' : '#24324A', false, over ? '#A92B28' : '#B9871A');
+    tile('clamp', cx, cy - cell * 0.34, over ? '#F0524F' : '#FFC233', over ? '#A92B28' : '#B9871A', `max ${n}/${d}`, 0, over ? '#fff' : '#24324A', cell * 0.24);
   }
 
   for (const [a, b] of roads) {
@@ -599,10 +730,7 @@ function draw(t) {
     const f = flow ? flow.along(a, b) : 0;
     if (f > 1e-9) {
       seg(cell * (0.07 + 0.24 * Math.min(f, 1.2)), waterColour(a, b));
-      ctx.setLineDash([cell * 0.1, cell * 0.233]);
-      ctx.lineDashOffset = -t * 0.001 * cell * 0.4;
-      seg(cell * 0.04, 'rgba(255,255,255,.75)');
-      ctx.setLineDash([]);
+      arrows(ax, by > ay ? my - half : my + half, ax, by > ay ? my + half : my - half, cell * (0.07 + 0.24 * Math.min(f, 1.2)), t);
     }
     ctx.lineCap = 'round';
   }
@@ -625,34 +753,18 @@ function draw(t) {
   });
   for (const [x, y, c] of level.filters || []) {
     const [cx, cy] = centre(key(x, y));
-    pill(cx, cy, `only ${c}`, WATER[c], '#fff', false, EDGE[c]);
+    tile('filter', cx, cy, WATER[c], EDGE[c]);
+    ctx.fillStyle = '#fff'; ctx.font = `800 ${Math.round(cell * 0.15)}px ui-rounded, system-ui, sans-serif`; ctx.fillText('only', cx, cy + cell * 0.13);
   }
-
-  for (const [x, y, c] of level.painters || []) {
-    const [cx, cy] = centre(key(x, y));
-    pill(cx, cy, `paint ${c}`, WATER[c], '#fff', false, EDGE[c]);
-  }
-
-  for (const [x, y, p] of level.pumps || []) {
-    const [cx, cy] = centre(key(x, y));
-    pill(cx, cy, `pump ×${p}`, '#4CC26E', '#fff', false, '#2F9450');
-  }
-
+  for (const [x, y, c] of level.painters || []) tile('painter', ...centre(key(x, y)), WATER[c], EDGE[c]);
+  for (const [x, y, p] of level.pumps || []) tile('pump', ...centre(key(x, y)), '#4CC26E', '#2F9450', `×${p}`, t);
   for (const [x, y, n, d] of level.mills || []) {
-    const [cx, cy] = centre(key(x, y));
     const dry = flow && flow.parts.blue.dry.has(key(x, y)) && got(key(x, y), 'blue') > 1e-9;
-    pill(cx, cy, dry ? `needs ${n}/${d}` : `mill −${n}/${d}`, dry ? '#F0524F' : '#A0703A', '#fff', false, dry ? '#A92B28' : '#6E4A22');
+    tile('mill', ...centre(key(x, y)), dry ? '#F0524F' : '#A0703A', dry ? '#A92B28' : '#6E4A22', `−${n}/${d}`, dry ? 0 : t);
   }
-
   const arrow = { E: '→', W: '←', S: '↓', N: '↑' };
-  for (const [x, y, w] of level.tilts || []) {
-    const [cx, cy] = centre(key(x, y));
-    pill(cx, cy, Object.entries(w).map(([d, n]) => `${arrow[d]}${n}`).join(' '), '#FFC233', '#24324A', false, '#B9871A');
-  }
-  for (const k of nodesOf(edges)) if (outCount(k, edges) >= 3) {
-    const [cx, cy] = centre(k);
-    pill(cx, cy, '÷3', '#FFC233', '#24324A', false, '#B9871A');
-  }
+  for (const [x, y, w] of level.tilts || []) tile('tilt', ...centre(key(x, y)), '#FFC233', '#B9871A', Object.entries(w).map(([d, n]) => `${arrow[d]}${n}`).join(' '), 0, '#24324A');
+  for (const k of nodesOf(edges)) if (outCount(k, edges) >= 3) tile('triple', ...centre(k), '#FFC233', '#B9871A', '÷3', 0, '#24324A');
 
   for (const [k, h] of houses) {
     const [cx, cy] = centre(k), s = cell * 0.36;
@@ -702,7 +814,19 @@ function draw(t) {
     }
   }
 
+  const wrong = drawing?.bad ? drawing : !drawing && flash && performance.now() < flash.until ? flash : null;
+  if (wrong) noEntry(centre(wrong.cells[wrong.cells.length - 1]), centre(wrong.bad));
+
   requestAnimationFrame(draw);
+}
+
+function noEntry([ax, ay], [bx, by]) {
+  ctx.strokeStyle = 'rgba(240,82,79,.55)'; ctx.lineWidth = cell * 0.3; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+  const r = cell * 0.22, d = r * Math.SQRT1_2;
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#D93A37'; ctx.lineWidth = cell * 0.08;
+  circle(bx, by, r); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(bx - d, by - d); ctx.lineTo(bx + d, by + d); ctx.stroke();
 }
 
 load(parseInt(location.hash.slice(1)) ? Math.min(Math.max(parseInt(location.hash.slice(1)) - 1, 0), LEVELS.length - 1) : Math.max(LEVELS.findIndex((_, i) => !starsOf(i) && !locked(i)), 0));
