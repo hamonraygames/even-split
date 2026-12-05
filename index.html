@@ -217,7 +217,8 @@ function finish() {
   const d = drawing;
   drawing = null;
   if (d.edges.length) {
-    if (trapped([...built, ...strokes.flat(), ...d.edges])) say('That water would go round forever');
+    const next = [...built, ...strokes.flat(), ...d.edges];
+    if (trapped(next) || !solveColours(next)) say('That water would go round forever');
     else strokes.push(d.edges);
   }
   update();
@@ -412,7 +413,7 @@ function draw(t) {
   for (const k of houses.keys()) { const [cx, cy] = centre(k), q = cell * 0.36; taken.push([cx - q * 1.2, cy - q * 1.4, cx + q * 1.2, cy + q * 1.9]); }
   for (const k of springs.keys()) { const [cx, cy] = centre(k); taken.push([cx - cell * 0.48, cy - cell * 0.48, cx + cell * 0.48, cy + cell * 0.48]); }
   for (const [a, b] of tunnels) for (const k of [a, b]) { const [cx, cy] = centre(k); taken.push([cx - cell * 0.32, cy - cell * 0.32, cx + cell * 0.32, cy + cell * 0.55]); }
-  for (const [x, y] of [...(level.filters || []), ...(level.painters || []), ...(level.tilts || [])]) { const [cx, cy] = centre(key(x, y)); taken.push([cx - cell * 0.45, cy - cell * 0.17, cx + cell * 0.45, cy + cell * 0.17]); }
+  for (const [x, y] of [...(level.filters || []), ...(level.painters || []), ...(level.tilts || []), ...(level.pumps || [])]) { const [cx, cy] = centre(key(x, y)); taken.push([cx - cell * 0.45, cy - cell * 0.17, cx + cell * 0.45, cy + cell * 0.17]); }
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineCap = 'round';
@@ -583,6 +584,11 @@ function draw(t) {
     pill(cx, cy, `paint ${c}`, WATER[c], '#fff', false, EDGE[c]);
   }
 
+  for (const [x, y, p] of level.pumps || []) {
+    const [cx, cy] = centre(key(x, y));
+    pill(cx, cy, `pump ×${p}`, '#4CC26E', '#fff', false, '#2F9450');
+  }
+
   const arrow = { E: '→', W: '←', S: '↓', N: '↑' };
   for (const [x, y, w] of level.tilts || []) {
     const [cx, cy] = centre(key(x, y));
@@ -632,7 +638,7 @@ function draw(t) {
     ctx.font = `800 ${Math.round(cell * (lines > 1 ? 0.2 : 0.26))}px ui-rounded, system-ui, sans-serif`;
     h.wants.forEach((w, i) => {
       ctx.fillStyle = w.c === 'mix' ? '#9B59D0' : colours.length > 1 ? INK[w.c] : '#24324A';
-      ctx.fillText(level.equal ? '=' : `${w.n}/${w.d}`, cx, cy + s * 0.18 + (i - (lines - 1) / 2) * cell * 0.2);
+      ctx.fillText(level.equal ? '=' : w.d === 1 ? `${w.n}` : `${w.n}/${w.d}`, cx, cy + s * 0.18 + (i - (lines - 1) / 2) * cell * 0.2);
     });
     if (!right) {
       if (colours.length === 1) pill(cx, cy + s * 1.25, `has ${fraction(got(k, colours[0]))}`, 'rgba(36,50,74,.82)', '#fff');

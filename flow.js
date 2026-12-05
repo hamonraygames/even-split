@@ -44,11 +44,13 @@ function filterKeep(filters = [], colour) {
 }
 
 // painters: [[x, y, 'red']] recolours every colour arriving at that cell to the given colour.
+// pumps: [[x, y, 2]] multiply the water leaving that cell.
 function solveColourFlows(edges, sourcesBy, colours, weight, lv) {
   const painters = lv.painters || [];
+  const pump = new Map((lv.pumps || []).map(([x, y, p]) => [`${x},${y}`, p]));
   const keepFor = (c) => {
     const f = filterKeep(lv.filters, c), at = new Map(painters.map(([x, y, p]) => [`${x},${y}`, p]));
-    return (a) => (at.has(a) && at.get(a) !== c ? 0 : f(a));
+    return (a) => (at.has(a) && at.get(a) !== c ? 0 : f(a) * (pump.get(a) ?? 1));
   };
   const inject = Object.fromEntries(colours.map((c) => [c, {}]));
   let parts;
@@ -56,7 +58,7 @@ function solveColourFlows(edges, sourcesBy, colours, weight, lv) {
     parts = {};
     for (const c of colours) {
       parts[c] = solveFlow(edges, { ...sourcesBy[c], ...inject[c] }, weight, keepFor(c));
-      if (!parts[c]) return null;
+      if (!parts[c] || [...parts[c].water.values()].some((w) => w < -1e-9)) return null;
     }
     let delta = 0;
     for (const [x, y, p] of painters) {
