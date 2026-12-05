@@ -22,8 +22,16 @@ LEVELS.forEach((lv, i) => {
   }
   hints[lv.id] = answers;
   if (!problem && HINT_ANSWERS[lv.id] && JSON.stringify(HINT_ANSWERS[lv.id]) !== JSON.stringify(answers)) problem = 'hint answers are stale, run node check-levels.js --hints';
+  let gem = '';
+  if (!problem && lv.gem) {
+    const tile = lv.gem.join(',');
+    const best3 = solveLevel(lv, lv.stars[0], true).answers;
+    const through = best3.filter((a) => a.some((e) => e.split('>').includes(tile))).length;
+    if (lv.starBy || !through) problem = `no three-star answer passes the gem at ${tile}`;
+    else gem = `, gem on ${through}/${best3.length}`;
+  }
   failed ||= !!problem;
-  console.log(`${problem ? 'FAIL' : 'ok  '} ${i + 1}. ${lv.name}: ${roads} road, ${answers.length} answer(s) ${problem}`);
+  console.log(`${problem ? 'FAIL' : 'ok  '} ${i + 1}. ${lv.name}: ${roads} road, ${answers.length} answer(s)${gem} ${problem}`);
 });
 if (process.argv.includes('--hints')) fs.writeFileSync('hint-answers.js', `// Cheapest answers per level, written by \`node check-levels.js --hints\`.\nconst HINT_ANSWERS = {\n${Object.entries(hints).map(([id, a]) => `  '${id}': ${JSON.stringify(a)},`).join('\n')}\n};\n\nif (typeof module !== 'undefined') module.exports = { HINT_ANSWERS };\n`);
 process.exit(failed ? 1 : 0);
