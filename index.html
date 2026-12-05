@@ -12,11 +12,11 @@
   gtag('config', 'G-EMT9KNQ57L');
 </script>
 <style>
-  html, body { margin: 0; height: 100%; overflow: hidden; touch-action: manipulation; background: #CFE8B5; font-family: ui-rounded, system-ui, sans-serif; -webkit-user-select: none; user-select: none; color: #24324A; }
+  html, body { margin: 0; height: 100%; overflow: hidden; touch-action: manipulation; background: var(--bg, #CFE8B5); font-family: ui-rounded, system-ui, sans-serif; -webkit-user-select: none; user-select: none; color: var(--text, #24324A); }
   canvas { display: block; touch-action: none; }
   .hud { position: fixed; left: 14px; right: 14px; pointer-events: none; }
   #top { top: max(12px, env(safe-area-inset-top)); display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 18px; font-weight: 800; }
-  #name { flex: 1; min-width: 0; text-align: center; font-size: 15px; line-height: 1.1; color: #24324A; }
+  #name { flex: 1; min-width: 0; text-align: center; font-size: 15px; line-height: 1.1; color: var(--text, #24324A); }
   #top button { pointer-events: auto; height: 36px; padding: 0 14px; border: 0; border-radius: 18px; background: #fff; box-shadow: 0 3px 0 rgba(36,50,74,.25); color: #24324A; font: inherit; font-size: 15px; }
   #info { position: fixed; top: max(56px, calc(env(safe-area-inset-top) + 44px)); left: 0; right: 0; text-align: center; font-weight: 800; pointer-events: none; }
   #info .chips { display: flex; justify-content: center; align-items: stretch; gap: 8px; margin-top: 6px; }
@@ -66,6 +66,7 @@
 <div id="card" class="overlay"><div class="card"><div id="cardStars"></div><h1 id="cardTitle"></h1><p id="cardText"></p><div id="cardStats"></div><button id="cardBtn"></button><button id="cardRetry">Retry</button></div></div>
 <script src="flow.js"></script>
 <script src="levels.js"></script>
+<script src="shop.js"></script>
 <script>
 const canvas = document.getElementById('c'), ctx = canvas.getContext('2d');
 const el = (id) => document.getElementById(id);
@@ -417,7 +418,7 @@ function draw(t) {
   ctx.textBaseline = 'middle';
   ctx.lineCap = 'round';
 
-  ctx.fillStyle = 'rgba(36,50,74,.12)';
+  ctx.fillStyle = THEME.dot;
   for (let x = 0; x < level.cols; x++) for (let y = 0; y < level.rows; y++) {
     const [cx, cy] = centre(key(x, y));
     ctx.beginPath(); ctx.arc(cx, cy, cell * 0.05, 0, 7); ctx.fill();
@@ -439,27 +440,27 @@ function draw(t) {
 
   for (const k of bridges) {
     const [cx, cy] = centre(k);
-    ctx.fillStyle = 'rgba(36,50,74,.1)';
+    ctx.fillStyle = THEME.dot;
     ctx.beginPath(); ctx.roundRect(cx - cell * 0.42, cy - cell * 0.42, cell * 0.84, cell * 0.84, cell * 0.12); ctx.fill();
   }
 
   const edges = allEdges();
   const roads = edges.filter((e) => !isTunnel(e));
-  for (const [a, b] of roads) line(a, b, cell * 0.46, '#4C5870');
-  for (const [a, b] of built.filter((e) => !isTunnel(e))) line(a, b, cell * 0.46, '#2B3447');
+  for (const [a, b] of roads) line(a, b, cell * 0.46, THEME.pipeEdge);
+  for (const [a, b] of built.filter((e) => !isTunnel(e))) line(a, b, cell * 0.46, THEME.built);
   const joints = solved || roadsLeft() <= 0 ? [] : [...nodesOf(edges)].filter((k) => !springs.has(k) && !tunnels.some(([a, b]) => a === k || b === k) && !startError(k));
   const dot = (k, r, colour) => { const [cx, cy] = centre(k); ctx.fillStyle = colour; ctx.beginPath(); ctx.arc(cx, cy, cell * r, 0, 7); ctx.fill(); };
-  for (const k of joints) dot(k, 0.27, built.some((e) => e.includes(k)) ? '#2B3447' : '#4C5870');
-  for (const [a, b] of roads) line(a, b, cell * 0.38, '#8592AA');
-  for (const k of joints) dot(k, 0.2, '#8592AA');
+  for (const k of joints) dot(k, 0.27, built.some((e) => e.includes(k)) ? THEME.built : THEME.pipeEdge);
+  for (const [a, b] of roads) line(a, b, cell * 0.38, THEME.pipe);
+  for (const k of joints) dot(k, 0.2, THEME.pipe);
   for (const [a, b] of built.filter((e) => !isTunnel(e))) {
     if (flow && flow.along(a, b) > 1e-9) continue;
-    line(a, b, cell * 0.2, '#6C7891');
+    line(a, b, cell * 0.2, THEME.builtPipe);
     const [ax, ay] = centre(a), [bx, by] = centre(b);
     const t = houses.has(b) ? 0.45 : 0.5, r = cell * 0.09;
     const d = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / d, uy = (by - ay) / d;
     const px = ax + (bx - ax) * t, py = ay + (by - ay) * t;
-    ctx.strokeStyle = '#2B3447'; ctx.lineWidth = cell * 0.05; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = THEME.built; ctx.lineWidth = cell * 0.05; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.beginPath();
     ctx.moveTo(px - ux * r - uy * r, py - uy * r + ux * r);
     ctx.lineTo(px + ux * r, py + uy * r);
@@ -544,8 +545,8 @@ function draw(t) {
     const seg = (width, colour) => { ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.beginPath(); ctx.moveTo(ax, my - half); ctx.lineTo(ax, my + half); ctx.stroke(); };
     ctx.setLineDash([]);
     ctx.lineCap = 'butt';
-    seg(cell * 0.54, '#2F394E');
-    seg(cell * 0.4, '#8592AA');
+    seg(cell * 0.54, THEME.built);
+    seg(cell * 0.4, THEME.pipe);
     const f = flow ? flow.along(a, b) : 0;
     if (f > 1e-9) {
       seg(cell * (0.07 + 0.24 * Math.min(f, 1.2)), waterColour(a, b));
@@ -605,7 +606,7 @@ function draw(t) {
       ctx.fillStyle = edge;
       ctx.fillRect(cx - s * 0.77, cy - s * 1.25, s * 0.33, s * 0.8);
     }
-    ctx.fillStyle = '#fff';
+    ctx.fillStyle = THEME.house;
     ctx.beginPath(); ctx.roundRect(cx - s * 0.96, cy - s * 0.5, s * 1.92, s * 1.4, s * 0.2); ctx.fill(); ctx.stroke();
     const roof = () => {
       ctx.beginPath();
@@ -631,7 +632,7 @@ function draw(t) {
     const lines = h.wants.length;
     ctx.font = `800 ${Math.round(cell * (lines > 1 ? 0.2 : 0.26))}px ui-rounded, system-ui, sans-serif`;
     h.wants.forEach((w, i) => {
-      ctx.fillStyle = w.c === 'mix' ? '#9B59D0' : colours.length > 1 ? INK[w.c] : '#24324A';
+      ctx.fillStyle = w.c === 'mix' ? '#9B59D0' : colours.length > 1 ? INK[w.c] : THEME.houseInk;
       ctx.fillText(level.equal ? '=' : `${w.n}/${w.d}`, cx, cy + s * 0.18 + (i - (lines - 1) / 2) * cell * 0.2);
     });
     if (!right) {
