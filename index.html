@@ -40,6 +40,8 @@
   #picker button small svg { width: 16px; height: 16px; stroke-width: 3.5; stroke-linejoin: round; }
   #picker button small svg.on { fill: url(#gold); stroke: #E0900C; filter: none; }
   #picker button small svg.off { fill: rgba(36,50,74,.18); stroke: rgba(36,50,74,.18); }
+  #picker .gem { color: rgba(36,50,74,.25); }
+  #picker .gem.on { color: #E0900C; }
   #picker button.locked { background: #E9EEF5; box-shadow: 0 6px 0 #C6D2E3; color: #A3AEC2; }
   #picker button.gold { background: #FFEDB0; box-shadow: 0 6px 0 #E3B93E; color: #24324A; }
   #picker button.done { background: #DDF3E3; box-shadow: 0 6px 0 #A9D9B7; color: #24324A; }
@@ -241,8 +243,10 @@ function checkWin() {
   if (!ok) return;
   solved = true;
   try { localStorage.setItem(`even-split-${level.id}`, '1'); localStorage.setItem(`even-split-stars-${level.id}`, Math.max(starsOf(levelIndex), stars())); } catch {}
+  const gem = level.gem && allEdges().flat().includes(key(...level.gem));
+  if (gem) try { localStorage.setItem(`even-split-gem-${level.id}`, '1'); } catch {}
   const i = levelIndex, last = i === LEVELS.length - 1;
-  setTimeout(() => solved && levelIndex === i && card('Even!', level.why, last ? 'Play again' : 'Next', () => (!last && locked(levelIndex + 1) ? el('levels').click() : load(last ? 0 : levelIndex + 1)), stars(), par()), 700);
+  setTimeout(() => solved && levelIndex === i && card('Even!', gem ? `${level.why} ◆ Gem collected!` : level.why, last ? 'Play again' : 'Next', () => (!last && locked(levelIndex + 1) ? el('levels').click() : load(last ? 0 : levelIndex + 1)), stars(), par()), 700);
 }
 
 const starsOf = (i) => { try { const id = LEVELS[i].id; return +localStorage.getItem(`even-split-stars-${id}`) || (localStorage.getItem(`even-split-${id}`) ? 1 : 0); } catch { return 0; } };
@@ -314,7 +318,7 @@ el('levels').onclick = () => {
     }
     const b = document.createElement('button');
     const n = starsOf(i);
-    b.innerHTML = `${i + 1}. ${lv.name}${n ? `<small>${[1, 2, 3].map((k) => `<svg viewBox="0 0 24 24" class="${k <= n ? 'on' : 'off'}">${STAR}</svg>`).join('')}</small>` : ''}`;
+    b.innerHTML = `${i + 1}. ${lv.name}${lv.gem ? ` <span class="gem${Shop.hasGem(i) ? ' on' : ''}">◆</span>` : ''}${n ? `<small>${[1, 2, 3].map((k) => `<svg viewBox="0 0 24 24" class="${k <= n ? 'on' : 'off'}">${STAR}</svg>`).join('')}</small>` : ''}`;
     if (n) b.className = n === 3 ? 'gold' : 'done';
     if (locked(i)) { b.disabled = true; b.className = 'locked'; }
     b.onclick = () => { el('menu').style.display = 'none'; el('card').style.display = 'none'; load(i); };
@@ -424,6 +428,7 @@ function draw(t) {
   for (const k of springs.keys()) { const [cx, cy] = centre(k); taken.push([cx - cell * 0.48, cy - cell * 0.48, cx + cell * 0.48, cy + cell * 0.48]); }
   for (const [a, b] of tunnels) for (const k of [a, b]) { const [cx, cy] = centre(k); taken.push([cx - cell * 0.32, cy - cell * 0.32, cx + cell * 0.32, cy + cell * 0.55]); }
   for (const [x, y] of [...(level.filters || []), ...(level.painters || []), ...(level.tilts || [])]) { const [cx, cy] = centre(key(x, y)); taken.push([cx - cell * 0.45, cy - cell * 0.17, cx + cell * 0.45, cy + cell * 0.17]); }
+  if (level.gem) { const [cx, cy] = centre(key(...level.gem)); taken.push([cx - cell * 0.17, cy - cell * 0.17, cx + cell * 0.17, cy + cell * 0.17]); }
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineCap = 'round';
@@ -517,6 +522,14 @@ function draw(t) {
       }
       pill(cx, cy - cell * 0.32, `${fraction(lost)} lost`, '#F0524F', '#fff', true, '#A92B28');
     }
+  }
+
+  if (level.gem) {
+    const [cx, cy] = centre(key(...level.gem)), r = cell * 0.17;
+    ctx.globalAlpha = Shop.hasGem(levelIndex) ? 0.5 : 1;
+    ctx.fillStyle = '#FFC233'; ctx.strokeStyle = '#B9871A'; ctx.lineWidth = cell * 0.04; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(cx, cy - r); ctx.lineTo(cx + r * 0.8, cy); ctx.lineTo(cx, cy + r); ctx.lineTo(cx - r * 0.8, cy); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.globalAlpha = 1;
   }
 
   const ripple = (t * 0.0008) % 1;
