@@ -54,6 +54,11 @@
   #cardStats span { flex: 1; padding: 8px 6px; border-radius: 16px; background: #F1F5FA; font-size: 12px; font-weight: 800; color: #6B778C; text-transform: uppercase; letter-spacing: .04em; }
   #cardStats b { display: block; font-size: 26px; line-height: 1.1; color: #24324A; letter-spacing: 0; }
   .card button { width: 100%; height: 54px; border: 0; border-radius: 20px; background: #4CC26E; box-shadow: 0 6px 0 #2F9450; color: #fff; font: inherit; font-size: 21px; font-weight: 800; }
+  #settingsRows { display: flex; flex-direction: column; gap: 14px; margin-bottom: 14px; font-size: 16px; font-weight: 800; }
+  #settingsRows label { display: flex; flex-direction: column; gap: 6px; }
+  #settingsRows input { accent-color: #4CC26E; }
+  #settingsRows button, #openSettings, #settingsBack { background: #E9EEF5; box-shadow: 0 6px 0 #C6D2E3; color: #24324A; }
+  #openSettings { margin-bottom: 14px; }
 </style>
 </head>
 <body>
@@ -62,10 +67,12 @@
 <div id="top" class="hud"><button id="levels">Levels</button><span id="name"></span><span><button id="undo">Undo</button> <button id="restart">Restart</button></span></div>
 <div id="info"></div>
 <div id="hint" class="hud"><span></span></div>
-<div id="menu" class="overlay"><div class="card"><h1>Levels</h1><div id="picker"></div><button id="close">Back</button></div></div>
+<div id="menu" class="overlay"><div class="card"><h1>Levels</h1><div id="picker"></div><button id="openSettings">Settings</button><button id="close">Back</button></div></div>
+<div id="settings" class="overlay"><div class="card"><h1>Settings</h1><div id="settingsRows"></div><button id="settingsBack">Back</button></div></div>
 <div id="card" class="overlay"><div class="card"><div id="cardStars"></div><h1 id="cardTitle"></h1><p id="cardText"></p><div id="cardStats"></div><button id="cardBtn"></button><button id="cardRetry">Retry</button></div></div>
 <script src="flow.js"></script>
 <script src="levels.js"></script>
+<script src="audio.js"></script>
 <script>
 const canvas = document.getElementById('c'), ctx = canvas.getContext('2d');
 const el = (id) => document.getElementById(id);
@@ -170,6 +177,7 @@ function startAt(k) {
   if (solved) return;
   const err = startError(k);
   if (err) return say(err);
+  Sound.play(outCount(k, allEdges()) ? 'fork' : 'pipe');
   drawing = { cells: [k], edges: [], done: false, before: nodesOf(allEdges()) };
 }
 
@@ -195,6 +203,7 @@ function stepTo(k) {
   edges.push([last, k]);
   cells.push(k);
   drawing.done = joins;
+  Sound.play('step', cells.length);
   return true;
 }
 
@@ -231,6 +240,7 @@ function checkWin() {
     && !(level.thin || []).some(([x, y, n, d]) => thinOver(key(x, y), n / d));
   if (!ok) return;
   solved = true;
+  Sound.play('win');
   try { localStorage.setItem(`even-split-${level.id}`, '1'); localStorage.setItem(`even-split-stars-${level.id}`, Math.max(starsOf(levelIndex), stars())); } catch {}
   const i = levelIndex, last = i === LEVELS.length - 1;
   setTimeout(() => solved && levelIndex === i && card('Even!', level.why, last ? 'Play again' : 'Next', () => (!last && locked(levelIndex + 1) ? el('levels').click() : load(last ? 0 : levelIndex + 1)), stars(), par()), 700);
@@ -288,9 +298,12 @@ function card(title, text, btn, onClick, earned, stats = '') {
   el('cardBtn').textContent = btn;
   el('cardBtn').onclick = () => { el('card').style.display = 'none'; onClick(); };
   el('card').style.display = 'flex';
+  for (let i = 0; i < earned; i++) Sound.play('star', i);
 }
 
-el('undo').onclick = () => { if (!solved) { strokes.pop(); update(); say(level.hint); } };
+el('undo').onclick = () => { if (!solved) { Sound.play('undo'); strokes.pop(); update(); say(level.hint); } };
+el('openSettings').onclick = openSettings;
+el('settingsBack').onclick = () => { el('settings').style.display = 'none'; };
 el('restart').onclick = () => load(levelIndex);
 el('close').onclick = () => { el('menu').style.display = 'none'; };
 el('levels').onclick = () => {
