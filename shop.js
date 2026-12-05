@@ -7,3 +7,60 @@ const THEMES = [
   { id: 'gold', name: 'Gold', gems: 5, bg: '#FFF1C2', text: '#5A4300', dot: 'rgba(90,67,0,.15)', pipeEdge: '#B8860B', pipe: '#F0C75A', built: '#6B4E00', builtPipe: '#C9A13A', house: '#FFFDF3', houseInk: '#5A4300' },
 ];
 const THEME = { ...THEMES[0] };
+const HINT_PRICE = 5;
+
+const Shop = (() => {
+  let state = { owned: ['meadow'], equipped: 'meadow', spent: 0 };
+  try { state = { ...state, ...JSON.parse(localStorage.getItem('even-split-shop')) }; } catch {}
+  const save = () => { try { localStorage.setItem('even-split-shop', JSON.stringify(state)); } catch {} };
+
+  const earned = () => LEVELS.reduce((t, _, i) => t + starsOf(i), 0);
+  const balance = () => earned() - state.spent;
+  const hasGem = (i) => { try { return !!localStorage.getItem(`even-split-gem-${LEVELS[i].id}`); } catch { return false; } };
+  const gems = () => LEVELS.filter((_, i) => hasGem(i)).length;
+  const owns = (t) => state.owned.includes(t.id) || (t.gems && gems() >= t.gems);
+
+  function equip(id) {
+    Object.assign(THEME, THEMES.find((t) => t.id === id) || THEMES[0]);
+    document.documentElement.style.setProperty('--bg', THEME.bg);
+    document.documentElement.style.setProperty('--text', THEME.text);
+  }
+
+  function spend(n) {
+    if (balance() < n) return false;
+    state.spent += n;
+    save();
+    return true;
+  }
+
+  function row(label, btn, onClick, disabled) {
+    const r = document.createElement('div');
+    r.className = 'shopRow';
+    r.innerHTML = `<span>${label}</span><button${disabled ? ' disabled' : ''}>${btn}</button>`;
+    r.querySelector('button').onclick = () => { onClick(); render(); };
+    return r;
+  }
+
+  function render() {
+    document.getElementById('shopBalance').textContent = `★ ${balance()} to spend · ◆ ${gems()} gems`;
+    const list = document.getElementById('shopList');
+    list.innerHTML = '';
+    for (const t of THEMES) {
+      const label = `<i style="background:${t.bg};border-color:${t.pipeEdge}"></i>${t.name}`;
+      if (state.equipped === t.id) list.appendChild(row(label, 'On', () => {}, true));
+      else if (owns(t)) list.appendChild(row(label, 'Use', () => { state.equipped = t.id; save(); equip(t.id); }));
+      else if (t.gems) list.appendChild(row(label, `◆ ${t.gems}`, () => {}, true));
+      else list.appendChild(row(label, `★ ${t.price}`, () => { if (spend(t.price)) { state.owned.push(t.id); save(); } }, balance() < t.price));
+    }
+    // Hint tokens: only when the hints feature (window.Hints) is present.
+    if (window.Hints) list.appendChild(row(`Hint token (have ${Hints.tokens()})`, `★ ${HINT_PRICE}`, () => { if (spend(HINT_PRICE)) Hints.add(1); }, balance() < HINT_PRICE));
+  }
+
+  function open() {
+    render();
+    document.getElementById('shop').style.display = 'flex';
+  }
+
+  equip(state.equipped);
+  return { open, hasGem, gems };
+})();

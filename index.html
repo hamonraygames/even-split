@@ -35,7 +35,7 @@
   #picker h3 { grid-column: 1 / -1; margin: 6px 0 0; text-align: left; font-size: 13px; letter-spacing: .05em; text-transform: uppercase; color: #6B778C; }
   #picker button { min-height: 52px; height: auto; padding: 6px; font-size: 15px; line-height: 1.15; }
   #cardRetry { display: none; margin-top: 12px; background: #E9EEF5; box-shadow: 0 6px 0 #C6D2E3; color: #24324A; }
-  #close { background: #E9EEF5; box-shadow: 0 6px 0 #C6D2E3; color: #24324A; }
+  #close, #shopClose { background: #E9EEF5; box-shadow: 0 6px 0 #C6D2E3; color: #24324A; }
   #picker button small { display: flex; justify-content: center; gap: 2px; margin-top: 2px; }
   #picker button small svg { width: 16px; height: 16px; stroke-width: 3.5; stroke-linejoin: round; }
   #picker button small svg.on { fill: url(#gold); stroke: #E0900C; filter: none; }
@@ -53,6 +53,13 @@
   #cardStats { display: flex; justify-content: center; gap: 10px; margin: 0 0 16px; }
   #cardStats span { flex: 1; padding: 8px 6px; border-radius: 16px; background: #F1F5FA; font-size: 12px; font-weight: 800; color: #6B778C; text-transform: uppercase; letter-spacing: .04em; }
   #cardStats b { display: block; font-size: 26px; line-height: 1.1; color: #24324A; letter-spacing: 0; }
+  #shopList { margin-bottom: 14px; }
+  .shopRow { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; text-align: left; font-size: 17px; font-weight: 800; }
+  .shopRow span { flex: 1; display: flex; align-items: center; gap: 10px; }
+  .shopRow i { width: 26px; height: 26px; border-radius: 9px; border: 4px solid; }
+  .card .shopRow button { width: 84px; height: 42px; font-size: 16px; }
+  .card .shopRow button:disabled { background: #E9EEF5; box-shadow: 0 6px 0 #C6D2E3; color: #8A96AB; }
+  #openShop { margin-bottom: 14px; background: #FFC233; box-shadow: 0 6px 0 #B9871A; color: #24324A; }
   .card button { width: 100%; height: 54px; border: 0; border-radius: 20px; background: #4CC26E; box-shadow: 0 6px 0 #2F9450; color: #fff; font: inherit; font-size: 21px; font-weight: 800; }
 </style>
 </head>
@@ -62,7 +69,8 @@
 <div id="top" class="hud"><button id="levels">Levels</button><span id="name"></span><span><button id="undo">Undo</button> <button id="restart">Restart</button></span></div>
 <div id="info"></div>
 <div id="hint" class="hud"><span></span></div>
-<div id="menu" class="overlay"><div class="card"><h1>Levels</h1><div id="picker"></div><button id="close">Back</button></div></div>
+<div id="menu" class="overlay"><div class="card"><h1>Levels</h1><div id="picker"></div><button id="openShop">Shop</button><button id="close">Back</button></div></div>
+<div id="shop" class="overlay"><div class="card"><h1>Shop</h1><p id="shopBalance"></p><div id="shopList"></div><button id="shopClose">Back</button></div></div>
 <div id="card" class="overlay"><div class="card"><div id="cardStars"></div><h1 id="cardTitle"></h1><p id="cardText"></p><div id="cardStats"></div><button id="cardBtn"></button><button id="cardRetry">Retry</button></div></div>
 <script src="flow.js"></script>
 <script src="levels.js"></script>
@@ -294,6 +302,8 @@ function card(title, text, btn, onClick, earned, stats = '') {
 el('undo').onclick = () => { if (!solved) { strokes.pop(); update(); say(level.hint); } };
 el('restart').onclick = () => load(levelIndex);
 el('close').onclick = () => { el('menu').style.display = 'none'; };
+el('openShop').onclick = () => Shop.open();
+el('shopClose').onclick = () => { el('shop').style.display = 'none'; };
 el('levels').onclick = () => {
   el('picker').innerHTML = '';
   LEVELS.forEach((lv, i) => {
