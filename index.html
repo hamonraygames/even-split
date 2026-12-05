@@ -235,7 +235,7 @@ function checkWin() {
   solved = true;
   try { localStorage.setItem(`even-split-${level.id}`, '1'); localStorage.setItem(`even-split-stars-${level.id}`, Math.max(starsOf(levelIndex), stars())); } catch {}
   const i = levelIndex, last = i === LEVELS.length - 1;
-  setTimeout(() => solved && levelIndex === i && card('Even!', level.why, last ? 'Play again' : 'Next', () => (!last && locked(levelIndex + 1) ? el('levels').click() : load(last ? 0 : levelIndex + 1)), stars(), par()), 700);
+  setTimeout(() => solved && levelIndex === i && card(level.finale ? 'Chapter complete!' : 'Even!', level.finale || level.why, last ? 'Play again' : 'Next', () => (!last && locked(levelIndex + 1) ? el('levels').click() : load(last ? 0 : levelIndex + 1)), stars(), par()), 700);
 }
 
 const starsOf = (i) => { try { const id = LEVELS[i].id; return +localStorage.getItem(`even-split-stars-${id}`) || (localStorage.getItem(`even-split-${id}`) ? 1 : 0); } catch { return 0; } };
