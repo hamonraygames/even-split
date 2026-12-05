@@ -63,6 +63,18 @@ function solveMills(edges, sources, weight, keep, mills = []) {
   return null;
 }
 
+// A mill's fifth entry is its colour, blue by default. 'mix' drinks half of n/d in blue and half in red.
+function millsFor(mills = [], colour) {
+  return mills.flatMap(([x, y, n, d, c = 'blue']) => {
+    if (c === colour) return [[x, y, n, d]];
+    return c === 'mix' && (colour === 'blue' || colour === 'red') ? [[x, y, n, 2 * d]] : [];
+  });
+}
+
+function dryMills(parts) {
+  return new Set(Object.values(parts).flatMap((p) => [...p.dry]));
+}
+
 // painters: [[x, y, 'red']] recolours every colour arriving at that cell to the given colour.
 // pumps: [[x, y, 2]] multiply the water leaving that cell.
 function solveColourFlows(edges, sourcesBy, colours, weight, lv) {
@@ -77,7 +89,7 @@ function solveColourFlows(edges, sourcesBy, colours, weight, lv) {
   for (let round = 0; round < (painters.length ? 400 : 1); round++) {
     parts = {};
     for (const c of colours) {
-      parts[c] = solveMills(edges, { ...sourcesBy[c], ...inject[c] }, weight, keepFor(c), c === 'blue' ? lv.mills : []);
+      parts[c] = solveMills(edges, { ...sourcesBy[c], ...inject[c] }, weight, keepFor(c), millsFor(lv.mills, c));
       if (!parts[c]) return null;
     }
     let delta = 0;
@@ -122,4 +134,4 @@ function mixedAt(parts, colours, k) {
   return at('brown') > 1e-9 && colours.some((c) => c !== 'brown' && at(c) > 1e-9);
 }
 
-if (typeof module !== 'undefined') module.exports = { mixedAt, solveFlow, solveColourFlows, tiltWeight, filterKeep, trapped, fraction };
+if (typeof module !== 'undefined') module.exports = { mixedAt, dryMills, solveFlow, solveColourFlows, tiltWeight, filterKeep, trapped, fraction };

@@ -329,7 +329,7 @@ function checkWin() {
   const ok = [...houses].every(([k, h]) => houseRight(k, h))
     && ![...(flow.parts.brown ? flow.parts.brown.water.keys() : [])].some((k) => mixedAt(flow.parts, colours, k))
     && !(level.thin || []).some(([x, y, n, d]) => thinOver(key(x, y), n / d))
-    && !(flow.parts.blue && flow.parts.blue.dry.size);
+    && !dryMills(flow.parts).size;
   if (!ok) return;
   if ([...nodesOf(allEdges())].some((k) => spills(k, allEdges()))) return say('Every house is right, but some water is spilling.');
   solved = true;
@@ -546,6 +546,7 @@ const SHAPES = {
     for (let i = 0; i < 8; i++) { const a = t * 0.0008 + i * Math.PI / 4; circle(x + Math.cos(a) * r, y + Math.sin(a) * r, r * 0.22); ctx.fill(); ctx.stroke(); }
     circle(x, y, r * 0.9); ctx.fill(); ctx.stroke();
   },
+  hub: (x, y, r) => { circle(x, y, r); ctx.fill(); ctx.stroke(); },
   filter: (x, y, r) => {
     circle(x, y, r * 1.1); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#fff';
@@ -581,7 +582,7 @@ function tile(shape, x, y, fill, edge, text = '', t = 0, ink = '#fff', r = cell 
   ctx.fillStyle = ink; ctx.fillText(text, x, y + 1);
 }
 
-const WATER = { blue: '#3F86F5', red: '#F0524F', brown: '#5E5120' };
+const WATER = { blue: '#3F86F5', red: '#F0524F', brown: '#5E5120', mix: '#9B59D0' };
 const EDGE = { blue: '#245DB5', red: '#A92B28', brown: '#2E2710', mix: '#5A2D82' };
 const INK = { blue: '#2F6FE0', red: '#D93A37', brown: '#4A3F14' };
 const INK_LIGHT = { blue: '#7DB2FF', red: '#FF8A87', brown: '#B5A55A' };
@@ -681,7 +682,7 @@ function draw(t) {
     ctx.fill();
   }
 
-  const ends = [];
+  const ends = [], dry = flow ? dryMills(flow.parts) : new Set();
   if (flow) {
     for (const [a, b] of roads) {
       const f = flow.along(a, b);
@@ -714,7 +715,7 @@ function draw(t) {
     for (const k of nodesOf(edges)) if (mixedAt(flow.parts, colours, k) && !edges.some(([a, b]) => b === k && mixedAt(flow.parts, colours, a))) { const [cx, cy] = centre(k); pill(cx, cy - cell * 0.42, 'mixed!', '#F0524F', '#fff', true, '#A92B28'); }
     const tip = drawing && drawing.cells[drawing.cells.length - 1];
     for (const k of nodesOf(edges)) {
-      if (springs.has(k) || houses.has(k) || k === tip || outCount(k, edges) > 0 || (flow.parts.blue && flow.parts.blue.dry.has(k))) continue;
+      if (springs.has(k) || houses.has(k) || k === tip || outCount(k, edges) > 0 || dry.has(k)) continue;
       const lost = flow.water.get(k) || 0;
       if (lost < 1e-9) continue;
       const [cx, cy] = centre(k);
@@ -806,10 +807,12 @@ function draw(t) {
   }
   for (const [x, y, c] of level.painters || []) tile('painter', ...centre(key(x, y)), WATER[c], EDGE[c]);
   for (const [x, y, p] of level.pumps || []) tile('pump', ...centre(key(x, y)), '#4CC26E', '#2F9450', `×${p}`, t);
-  for (const [x, y, n, d] of level.mills || []) {
-    const dry = flow && flow.parts.blue.dry.has(key(x, y)) && got(key(x, y), 'blue') > 1e-9;
-    tile('mill', ...centre(key(x, y)), dry ? '#F0524F' : '#A0703A', dry ? '#A92B28' : '#6E4A22', `−${n}/${d}`, dry ? 0 : t);
-    if (dry) { const [cx, cy] = centre(key(x, y)); pill(cx, cy + cell * 0.5, `needs ${n}/${d}`, '#F0524F', '#fff', true, '#A92B28'); }
+  for (const [x, y, n, d, c = 'blue'] of level.mills || []) {
+    const k = key(x, y), [cx, cy] = centre(k);
+    const short = dry.has(k) && edges.some(([a, b]) => b === k && flow.along(a, b) > 1e-9);
+    tile('mill', cx, cy, short ? '#F0524F' : '#A0703A', short ? '#A92B28' : '#6E4A22', '', short ? 0 : t);
+    tile('hub', cx, cy, WATER[c], EDGE[c], `−${n}/${d}`, 0, '#fff', cell * 0.19);
+    if (short) pill(cx, cy + cell * 0.5, `needs ${n}/${d}${colours.length > 1 ? ` ${c === 'mix' ? 'purple' : c}` : ''}`, '#F0524F', '#fff', true, '#A92B28');
   }
   const arrow = { E: '→', W: '←', S: '↓', N: '↑' };
   for (const [x, y, w] of level.tilts || []) tile('tilt', ...centre(key(x, y)), '#FF9A3D', '#B4601A', Object.entries(w).map(([d, n]) => `${arrow[d]}${n}`).join(' '), 0, '#24324A');
