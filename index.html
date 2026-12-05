@@ -473,7 +473,7 @@ function draw(t) {
       if (f > 1e-9) line(a, b, cell * (0.07 + 0.24 * Math.min(f, 1.2)), waterColour(a, b));
     }
     ctx.setLineDash([cell * 0.1, cell * 0.233]);
-    ctx.lineDashOffset = -t * 0.001 * cell * 1.2;
+    ctx.lineDashOffset = -t * 0.001 * cell * 0.4;
     for (const [a, b] of roads) if (flow.along(a, b) > 1e-9) line(a, b, cell * 0.04, 'rgba(255,255,255,.75)');
     ctx.setLineDash([]);
 
@@ -550,7 +550,7 @@ function draw(t) {
     if (f > 1e-9) {
       seg(cell * (0.07 + 0.24 * Math.min(f, 1.2)), waterColour(a, b));
       ctx.setLineDash([cell * 0.1, cell * 0.233]);
-      ctx.lineDashOffset = -t * 0.001 * cell * 1.2;
+      ctx.lineDashOffset = -t * 0.001 * cell * 0.4;
       seg(cell * 0.04, 'rgba(255,255,255,.75)');
       ctx.setLineDash([]);
     }
