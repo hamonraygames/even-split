@@ -107,13 +107,13 @@ function load(i) {
   levelIndex = i;
   level = LEVELS[i];
   springs = new Map((level.springs || [[...level.gate, 1, 1]]).map(([x, y, n, d, c]) => [key(x, y), { amount: n / d, c: c || 'blue' }]));
-  for (const [hx, hy, x, y, n, d] of level.drains || []) springs.set(key(x, y), { amount: 0, c: 'brown', drain: key(hx, hy), share: n / d });
+  for (const [hx, hy, x, y, , , c = 'brown'] of level.drains || []) springs.set(key(x, y), { amount: 0, c, drain: key(hx, hy) });
   colours = [...new Set([...springs.values()].map((s) => s.c))];
   weight = tiltWeight(level.tilts);
   bridges = new Set((level.bridges || []).map(([x, y]) => key(x, y)));
   houses = new Map();
   for (const [x, y, n, d, c] of level.houses) {
-    if (!houses.has(key(x, y))) houses.set(key(x, y), { wants: [] });
+    if (!houses.has(key(x, y))) houses.set(key(x, y), { wants: [], cleans: (level.drains || []).some(([hx, hy, , , , , c = 'brown']) => hx === x && hy === y && c !== 'brown') });
     houses.get(key(x, y)).wants.push({ n, d, c: c || 'blue' });
   }
   rocks = new Set(level.rocks.map(([x, y]) => key(x, y)));
@@ -144,17 +144,10 @@ const houseRight = (k, h) => (mixWant(h) ? colours.every((c) => got(k, c) > 1e-9
 function solveColours(edges) {
   const sourcesBy = Object.fromEntries(colours.map((c) => [c, {}]));
   for (const [k, s] of springs) if (!s.drain) sourcesBy[s.c][k] = s.amount;
-  let parts = solveColourFlows(edges, sourcesBy, colours, weight, level);
-  if (!parts) return null;
-  const drains = [...springs].filter(([, s]) => s.drain);
-  if (drains.length) {
-    for (const [k, s] of drains) {
-      s.amount = colours.filter((c) => c !== 'brown').reduce((t, c) => t + (parts[c].water.get(s.drain) || 0), 0) * s.share;
-      sourcesBy.brown[k] = s.amount;
-    }
-    parts = solveColourFlows(edges, sourcesBy, colours, weight, level);
-    if (!parts) return null;
-  }
+  const result = solveDrains(edges, sourcesBy, colours, weight, level);
+  if (!result) return null;
+  const { parts } = result;
+  (level.drains || []).forEach(([, , x, y], i) => { springs.get(key(x, y)).amount = result.amounts[i]; });
   const sum = (f) => colours.reduce((t, c) => t + f(parts[c]), 0);
   return { parts, water: { get: (k) => sum((p) => p.water.get(k) || 0) }, along: (a, b) => sum((p) => p.along(a, b)) };
 }
@@ -570,6 +563,11 @@ const SHAPES = {
     circle(x, y, r); ctx.fill(); ctx.stroke();
     ctx.beginPath(); for (const i of [-0.45, 0, 0.45]) { ctx.moveTo(x + i * r, y - r * 0.65); ctx.lineTo(x + i * r, y + r * 0.65); } ctx.stroke();
   },
+  drop: (x, y, r) => {
+    circle(x, y, r); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.moveTo(x, y - r * 0.7); ctx.quadraticCurveTo(x + r * 0.5, y, x + r * 0.42, y + r * 0.2); ctx.arc(x, y + r * 0.2, r * 0.42, 0, Math.PI); ctx.quadraticCurveTo(x - r * 0.5, y, x, y - r * 0.7); ctx.fill();
+  },
 };
 
 function tile(shape, x, y, fill, edge, text = '', t = 0, ink = '#fff', r = cell * 0.27) {
@@ -748,7 +746,7 @@ function draw(t) {
     if (drain) {
       const [hx, hy] = centre(drain);
       ctx.lineCap = 'butt';
-      for (const [w, col] of [[0.3, EDGE.brown], [0.16, WATER.brown]]) {
+      for (const [w, col] of [[0.3, EDGE[c]], [0.16, WATER[c]]]) {
         ctx.strokeStyle = col; ctx.lineWidth = cell * w;
         ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(gx, gy); ctx.stroke();
       }
@@ -821,10 +819,10 @@ function draw(t) {
   for (const [k, h] of houses) {
     const [cx, cy] = centre(k), s = cell * 0.36;
     const right = houseRight(k, h);
-    const plant = h.wants.every((w) => w.c === 'brown');
+    const plant = !h.cleans && h.wants.every((w) => w.c === 'brown');
     const kinds = [...new Set(h.wants.map((w) => w.c))];
     const edge = EDGE[kinds.length > 1 ? 'mix' : kinds[0]];
-    const roofs = kinds.map((c) => (c === 'mix' ? '#9B59D0' : WATER[c]));
+    const roofs = h.cleans ? [WATER.brown, WATER.blue] : kinds.map((c) => (c === 'mix' ? '#9B59D0' : WATER[c]));
     ctx.lineJoin = 'round'; ctx.lineWidth = s * 0.12; ctx.strokeStyle = edge;
     if (plant) {
       ctx.fillStyle = edge;
@@ -834,7 +832,8 @@ function draw(t) {
     ctx.beginPath(); ctx.roundRect(cx - s * 0.96, cy - s * 0.5, s * 1.92, s * 1.4, s * 0.2); ctx.fill(); ctx.stroke();
     const roof = () => {
       ctx.beginPath();
-      if (plant) { ctx.moveTo(cx - s, cy - s * 0.5); ctx.lineTo(cx - s, cy - s); ctx.lineTo(cx, cy - s * 0.5); ctx.lineTo(cx, cy - s); ctx.lineTo(cx + s, cy - s * 0.5); }
+      if (h.cleans) ctx.arc(cx, cy - s * 0.5, s * 0.8, Math.PI, 0);
+      else if (plant) { ctx.moveTo(cx - s, cy - s * 0.5); ctx.lineTo(cx - s, cy - s); ctx.lineTo(cx, cy - s * 0.5); ctx.lineTo(cx, cy - s); ctx.lineTo(cx + s, cy - s * 0.5); }
       else { ctx.moveTo(cx - s * 1.15, cy - s * 0.45); ctx.lineTo(cx, cy - s * 1.25); ctx.lineTo(cx + s * 1.15, cy - s * 0.45); }
       ctx.closePath();
     };
@@ -866,8 +865,9 @@ function draw(t) {
     }
   }
 
-  for (const [k, { drain }] of springs) {
-    if (drain) tile('drain', ...linkMiddle(drain, k), '#D8C98A', '#2E2710', '', 0, '', cell * 0.17);
+  for (const [k, { drain, c }] of springs) {
+    if (drain && c === 'brown') tile('drain', ...linkMiddle(drain, k), '#D8C98A', '#2E2710', '', 0, '', cell * 0.17);
+    else if (drain) tile('drop', ...linkMiddle(drain, k), '#3F86F5', '#245DB5', '', 0, '', cell * 0.17);
   }
 
   // Drawn last and never nudged, so shapes can't move or hide them.

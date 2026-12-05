@@ -104,6 +104,27 @@ function solveColourFlows(edges, sourcesBy, colours, weight, lv) {
   return parts;
 }
 
+// drains: [[hx, hy, x, y, n, d, c]] send n/d of the water reaching (hx, hy) out of (x, y) as colour c, brown by default.
+// A brown drain takes the clean water a house got; a clean drain is a treatment plant and takes brown.
+// Recycled water can change the amount that made it, so repeat until the amounts settle; if they never do, return null.
+function solveDrains(edges, sourcesBy, colours, weight, lv) {
+  const drains = lv.drains || [], amounts = drains.map(() => 0);
+  for (let round = 0; round < 400; round++) {
+    const src = Object.fromEntries(colours.map((c) => [c, { ...sourcesBy[c] }]));
+    drains.forEach(([, , x, y, , , c = 'brown'], i) => { src[c][`${x},${y}`] = amounts[i]; });
+    const parts = solveColourFlows(edges, src, colours, weight, lv);
+    if (!parts) return null;
+    let delta = 0;
+    drains.forEach(([hx, hy, , , n, d, c = 'brown'], i) => {
+      const next = colours.filter((o) => (o === 'brown') !== (c === 'brown')).reduce((t, o) => t + (parts[o].water.get(`${hx},${hy}`) || 0), 0) * n / d;
+      delta = Math.max(delta, Math.abs(next - amounts[i]));
+      amounts[i] = next;
+    });
+    if (delta < 1e-12) return { parts, amounts };
+  }
+  return null;
+}
+
 // True if some water can never leave: every cell must lead to a road end.
 function trapped(edges) {
   const outs = new Map(), back = new Map();
@@ -134,4 +155,4 @@ function mixedAt(parts, colours, k) {
   return at('brown') > 1e-9 && colours.some((c) => c !== 'brown' && at(c) > 1e-9);
 }
 
-if (typeof module !== 'undefined') module.exports = { mixedAt, dryMills, solveFlow, solveColourFlows, tiltWeight, filterKeep, trapped, fraction };
+if (typeof module !== 'undefined') module.exports = { mixedAt, dryMills, solveFlow, solveColourFlows, solveDrains, tiltWeight, filterKeep, trapped, fraction };

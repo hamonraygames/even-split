@@ -1,6 +1,6 @@
 // Finds every cheapest road network that solves a level. Cost = road tiles the player adds.
 // In the browser flow.js already defines these as globals.
-if (typeof module !== 'undefined') var { solveColourFlows, tiltWeight, dryMills } = require('./flow.js');
+if (typeof module !== 'undefined') var { solveDrains, tiltWeight, dryMills } = require('./flow.js');
 
 function solveLevel(lv, maxRoads = 14, all = false) {
   const { cols, rows } = lv;
@@ -9,7 +9,7 @@ function solveLevel(lv, maxRoads = 14, all = false) {
   const name = [];
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) name.push(`${x},${y}`);
   const springs = [...(lv.springs || [[...lv.gate, 1, 1]]).map(([x, y, n, d, c]) => [idx(x, y), n / d, c || 'blue']),
-    ...(lv.drains || []).map(([hx, hy, x, y, n, d]) => [idx(x, y), 0, 'brown', idx(hx, hy), n / d])];
+    ...(lv.drains || []).map(([, , x, y, , , c]) => [idx(x, y), 0, c || 'brown', true])];
   const colours = [...new Set(springs.map(([, , c]) => c))];
   const isSpring = new Set(springs.map(([i]) => i));
   const weight = tiltWeight(lv.tilts);
@@ -64,14 +64,8 @@ function solveLevel(lv, maxRoads = 14, all = false) {
   function leaf() {
     for (const n of houseIn.values()) if (!n) return;
     const edges = [...builtEdges, ...added].map(([a, b]) => [name[a], name[b]]);
-    const sourcesBy = Object.fromEntries(colours.map((c) => [c, Object.fromEntries(springs.filter(([, , sc, dh]) => sc === c && dh === undefined).map(([i, v]) => [name[i], v]))]));
-    let flows = solveColourFlows(edges, sourcesBy, colours, weight, lv);
-    if (!flows) return;
-    for (const [i, , , dh, share] of springs) {
-      if (dh === undefined) continue;
-      sourcesBy.brown[name[i]] = colours.filter((c) => c !== 'brown').reduce((t, c) => t + (flows[c].water.get(name[dh]) || 0), 0) * share;
-    }
-    if (lv.drains) flows = solveColourFlows(edges, sourcesBy, colours, weight, lv);
+    const sourcesBy = Object.fromEntries(colours.map((c) => [c, Object.fromEntries(springs.filter(([, , sc, drain]) => sc === c && !drain).map(([i, v]) => [name[i], v]))]));
+    const flows = solveDrains(edges, sourcesBy, colours, weight, lv)?.parts;
     if (!flows || dryMills(flows).size) return;
     const water = (k, c) => flows[c].water.get(k) || 0;
     for (const [k, cap] of thin) if (colours.reduce((t, c) => t + water(k, c), 0) > cap + 1e-9) return;
