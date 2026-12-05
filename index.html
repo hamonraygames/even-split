@@ -25,8 +25,9 @@
   #info .chip.full { background: #FFE3E0; box-shadow: 0 4px 0 #E8A9A3; color: #B3261E; }
   #info .chip.full small { color: #D98780; }
   #info .chip svg { width: 32px; height: 32px; }
-  #hintBtn { pointer-events: auto; border: 0; padding: 4px 12px; font: inherit; font-size: 18px; font-weight: 900; }
+  #hintBtn { pointer-events: auto; border: 0; font: inherit; font-size: 20px; font-weight: 900; }
   #hintBtn.empty { color: #A3AEC2; }
+  #hintBtn.empty svg { filter: grayscale(1); opacity: .5; }
   #hint { bottom: max(22px, env(safe-area-inset-bottom)); text-align: center; font-size: 15px; font-weight: 800; }
   #hint span { display: inline-block; max-width: 100%; padding: 6px 14px; border-radius: 14px; background: var(--shade, rgba(36,50,74,.82)); color: #fff; }
   .overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(36,50,74,.55); }
@@ -78,8 +79,8 @@
 <div id="top" class="hud"><button id="openMore">Menu</button><span id="name"></span><span><button id="undo">Undo</button> <button id="restart">Restart</button></span></div>
 <div id="info"></div>
 <div id="hint" class="hud"><span></span></div>
-<div id="menu" class="overlay"><div class="card"><h1>Levels</h1><div id="picker"></div><button id="close">Back</button></div></div>
 <div id="more" class="overlay"><div class="card"><h1>Menu</h1><button id="levels">Levels</button><button id="openShop">Shop</button><button id="openSettings">Settings</button><button id="moreClose">Back</button></div></div>
+<div id="menu" class="overlay"><div class="card"><h1>Levels</h1><div id="picker"></div><button id="close">Back</button></div></div>
 <div id="settings" class="overlay"><div class="card"><h1>Settings</h1><div id="settingsRows"></div><button id="settingsBack">Back</button></div></div>
 <div id="shop" class="overlay"><div class="card"><h1>Shop</h1><p id="shopBalance"></p><div id="shopList"></div><button id="shopClose">Back</button></div></div>
 <div id="card" class="overlay"><div class="card"><div id="cardStars"></div><h1 id="cardTitle"></h1><p id="cardText"></p><div id="cardStats"></div><button id="cardBtn"></button><button id="cardRetry">Retry</button></div></div>
@@ -161,6 +162,7 @@ const outCount = (k, edges) => edges.filter(([a]) => a === k).length;
 const inCount = (k, edges) => edges.filter(([, b]) => b === k).length;
 
 const ICONS = {
+  hint: '<path d="M12 2.500a7 7 0 0 0-4 12.700c.700.600 1 1.300 1 2.300h6c0-1 .300-1.700 1-2.300a7 7 0 0 0-4-12.700z" fill="#FFC233" stroke="#B9871A" stroke-width="1.600" stroke-linejoin="round"/><path d="M9.500 20h5M10.500 22.300h3" stroke="#4C5870" stroke-width="1.800" stroke-linecap="round"/><path d="M9 9a3.500 3.500 0 0 1 3-3" stroke="#fff" stroke-width="1.600" fill="none" stroke-linecap="round"/>',
   road: '<rect x="2" y="7" width="20" height="10" rx="2.500" fill="#6B778C"/><rect x="1.500" y="5" width="5" height="14" rx="2.500" fill="#4C5870"/><rect x="17.500" y="5" width="5" height="14" rx="2.500" fill="#4C5870"/><rect x="6" y="9.500" width="12" height="5" fill="#3F86F5"/><rect x="6" y="9.500" width="12" height="1.600" fill="#7DB2FF"/>',
   fork: '<path d="M12 22v-8M12 14 5 4M12 14l7-10" stroke="#4C5870" stroke-width="5.500" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 21v-7M12 14 6 5M12 14l6-9" stroke="#3F86F5" stroke-width="2.600" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
   triple: '<path d="M12 22v-8M12 14 3.500 8M12 14V3.500M12 14l8.500-6" stroke="#4C5870" stroke-width="5.500" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 21v-7M12 14 4.500 8.800M12 14V4.500M12 14l7.500-5.200" stroke="#9B59D0" stroke-width="2.600" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="3.500" cy="8" r="2.200" fill="#9B59D0" stroke="#4C5870" stroke-width="1.400"/><circle cx="12" cy="3.500" r="2.200" fill="#9B59D0" stroke="#4C5870" stroke-width="1.400"/><circle cx="20.500" cy="8" r="2.200" fill="#9B59D0" stroke="#4C5870" stroke-width="1.400"/>',
@@ -178,12 +180,11 @@ function update() {
   flow = solveColours(allEdges());
   el('name').textContent = `${levelIndex + 1}. ${level.name}`;
   const empty = Hints.tokens() < Hints.cost(level) ? ' empty' : '';
-  el('info').innerHTML = `<div class="chips">${chips().join('')}<button id="hintBtn" class="chip${empty}">Hint<small>${Hints.tokens()}/${Hints.MAX}</small></button></div>`;
+  el('info').innerHTML = `<div class="chips">${chips().join('')}<button id="hintBtn" class="chip${empty}" aria-label="Hint"><svg viewBox="0 0 24 24">${ICONS.hint}</svg>${Hints.tokens()}<small>/${Hints.MAX}</small></button></div>`;
 }
 
 const flows = (edges) => !trapped(edges) && !!solveColours(edges);
 function say(text) { el('hint').firstChild.textContent = text; }
-const refuse = (text) => { say(text); Sound.play('limit'); };
 
 // An invalid move is drawn with a no-entry sign and never added to the pipe.
 let flash;
@@ -202,7 +203,7 @@ function tally() {
   const edges = [...built, ...strokes.flat()];
   return {
     houses: [...houses].filter(([k, h]) => houseRight(k, h)).length,
-    joins: [...nodesOf(edges)].filter((k) => !houses.has(k) && inCount(k, edges) > 1).length,
+    joins: [...nodesOf(edges)].filter((k) => !houses.has(k) && edges.filter(([a, b]) => b === k && flow?.along(a, b) > 1e-9).length > 1).length,
     spent: (roadsLeft() <= 0) + (!!level.forks && forksLeft(edges) <= 0),
   };
 }
@@ -224,8 +225,10 @@ function startError(k) {
   return '';
 }
 
+const inside = (k) => { const [x, y] = cellOf(k); return x >= 0 && y >= 0 && x < level.cols && y < level.rows; };
+
 function startAt(k) {
-  if (solved) return;
+  if (solved || !inside(k)) return;
   const err = startError(k);
   drawing = { cells: [k], edges: [], done: false, before: nodesOf(allEdges()), error: err };
   if (err) { block(k, err); return warn(); }
@@ -233,6 +236,18 @@ function startAt(k) {
 }
 
 const builtEnd = (k) => !houses.has(k) && built.some(([, b]) => b === k) && !tunnels.some(([, b]) => b === k);
+
+// Why the pipe cannot go from a to b, or '' if it can.
+function refusal(a, b, edges) {
+  if (!inside(b)) return 'That is off the map';
+  if (rocks.has(b)) return 'Rocks are in the way';
+  if (springs.has(b)) return 'Water cannot flow into a spring';
+  if (bridges.has(b)) return 'A pipe goes straight over a bridge';
+  if (edges.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) return 'There is already a pipe there';
+  if (roadsLeft() <= 0) return 'Out of pipe. Undo to get some back';
+  if (builtEnd(b) && outCount(b, edges) === 0) return 'Water flows out of that end, not into it';
+  return '';
+}
 
 function stepTo(k) {
   const { cells, edges } = drawing;
@@ -243,16 +258,9 @@ function stepTo(k) {
     drawing.done = false;
     return true;
   }
-  if (drawing.done) return block(k, 'The pipe ends where it joins');
-  const [x, y] = cellOf(k);
-  if (x < 0 || y < 0 || x >= level.cols || y >= level.rows) return block(k, 'That is off the map');
-  if (rocks.has(k)) return block(k, 'Rocks are in the way');
-  if (springs.has(k)) return block(k, 'Water cannot flow into a spring');
-  if (bridges.has(k)) return block(k, 'A pipe goes straight over a bridge');
-  const all = allEdges();
-  if (all.some(([a, b]) => (a === last && b === k) || (a === k && b === last))) return block(k, 'There is already a pipe there');
-  if (roadsLeft() <= 0) return block(k, 'Out of pipe. Undo to get some back');
-  if (builtEnd(k) && outCount(k, all) === 0) return block(k, 'Water flows out of that end, not into it');
+  if (drawing.done) return false;
+  const why = refusal(last, k, allEdges());
+  if (why) return block(k, why);
   const joins = houses.has(k) || drawing.before.has(k) || cells.includes(k);
   edges.push([last, k]);
   cells.push(k);
@@ -261,7 +269,25 @@ function stepTo(k) {
   return true;
 }
 
-function dragTo(k) {
+// The next cell towards the finger, going round by the other axis if the longer one is blocked.
+function towards(tx, ty) {
+  const { cells } = drawing;
+  const last = cells[cells.length - 1];
+  const [lx, ly] = cellOf(last);
+  const hop = (sx, sy) => { const k = key(lx + sx, ly + sy); return bridges.has(k) ? key(lx + 2 * sx, ly + 2 * sy) : k; };
+  const dx = Math.sign(tx - lx), dy = Math.sign(ty - ly);
+  const [first, other] = [dx && hop(dx, 0), dy && hop(0, dy)];
+  const [a, b] = Math.abs(tx - lx) >= Math.abs(ty - ly) ? [first, other] : [other, first];
+  const back = cells[cells.length - 2];
+  const blocked = (k) => refusal(last, k, allEdges());
+  return a !== back && blocked(a) && b && (b === back || !blocked(b)) ? b : a;
+}
+
+const LOOP = 'That water would go round forever';
+
+function dragTo(cellUnderFinger) {
+  const [fx, fy] = cellOf(cellUnderFinger);
+  const k = key(Math.max(0, Math.min(level.cols - 1, fx)), Math.max(0, Math.min(level.rows - 1, fy)));
   const was = drawing.bad;
   drawing.bad = null;
   let guard = 50;
@@ -274,11 +300,9 @@ function dragTo(k) {
     const [tx, ty] = cellOf(k);
     if (lx === tx && ly === ty) break;
     if (bridges.has(k) && drawing.cells[drawing.cells.length - 2] === key(2 * tx - lx, 2 * ty - ly)) break;
-    const dx = tx - lx, dy = ty - ly;
-    let next = Math.abs(dx) >= Math.abs(dy) ? key(lx + Math.sign(dx), ly) : key(lx, ly + Math.sign(dy));
-    if (bridges.has(next)) { const [nx, ny] = cellOf(next); next = key(2 * nx - lx, 2 * ny - ly); }
-    if (!stepTo(next)) break;
+    if (!stepTo(towards(tx, ty))) break;
   }
+  if (drawing.done && trapped(allEdges())) block(drawing.cells[drawing.cells.length - 1], LOOP);
   if (drawing.bad && drawing.bad !== was && !(drawing.error && was)) warn();
   else if (was && !drawing.bad) say(level.hint);
   update();
@@ -288,18 +312,14 @@ function finish() {
   const d = drawing;
   drawing = null;
   if (d.bad) flash = { ...d, until: performance.now() + 700 };
-  if (d.edges.length) {
-    const next = [...built, ...strokes.flat(), ...d.edges];
-    if (!flows(next)) {
-      refuse('That water would go round forever');
-      flash = { cells: d.cells, bad: d.cells[d.cells.length - 1], until: performance.now() + 700 };
-    }
-    else strokes.push(d.edges);
-  }
+  if (d.edges.length && !trapped([...built, ...strokes.flat(), ...d.edges])) strokes.push(d.edges);
   update();
-  cheer();
+  if (!flow) say('The pumps would overflow like this. Give the water a way out.');
   checkWin();
+  if (!solved) cheer();
 }
+
+const spills = (k, edges) => !houses.has(k) && outCount(k, edges) === 0 && (flow.water.get(k) || 0) > 1e-9;
 
 function checkWin() {
   if (!flow) return;
@@ -308,6 +328,7 @@ function checkWin() {
     && !(level.thin || []).some(([x, y, n, d]) => thinOver(key(x, y), n / d))
     && !(flow.parts.blue && flow.parts.blue.dry.size);
   if (!ok) return;
+  if ([...nodesOf(allEdges())].some((k) => spills(k, allEdges()))) return say('Every house is right, but some water is spilling.');
   solved = true;
   Sound.play('win');
   const earned = stars() === 3 && starsOf(levelIndex) < 3 && Hints.tokens() < Hints.MAX;
@@ -377,11 +398,13 @@ function card(title, text, btn, onClick, earned, stats = '') {
 
 el('undo').onclick = () => { if (!solved) { Sound.play('undo'); strokes.pop(); update(); heard = tally(); say(level.hint); } };
 el('openMore').onclick = () => { el('more').style.display = 'flex'; };
-el('levels').addEventListener('click', () => { el('more').style.display = 'none'; });
 el('moreClose').onclick = () => { el('more').style.display = 'none'; };
 el('openSettings').onclick = openSettings;
 el('settingsBack').onclick = () => { el('settings').style.display = 'none'; };
-el('info').onclick = (e) => { if (!e.target.closest('#hintBtn') || solved || drawing) return; say(Hints.take(level, strokes.flat().map(([a, b]) => `${a}>${b}`), nodesOf(built), (e) => flows([...built, ...strokes.flat(), e.split('>')]))); update(); };
+el('info').onclick = (e) => { if (!e.target.closest('#hintBtn') || solved || drawing) return; say(Hints.take(level, strokes.flat().map(([a, b]) => `${a}>${b}`), (e) => {
+  const [a, b] = e.split('>'), now = [...built, ...strokes.flat()];
+  return !startError(a) && !refusal(a, b, now) && flows([...now, [a, b]]);
+})); update(); };
 el('restart').onclick = () => load(levelIndex);
 el('close').onclick = () => { el('menu').style.display = 'none'; };
 el('openShop').onclick = () => Shop.open();
@@ -399,7 +422,7 @@ el('levels').onclick = () => {
     b.innerHTML = `${i + 1}. ${lv.name}${lv.gem ? ` <span class="gem${Shop.hasGem(i) ? ' on' : ''}">◆</span>` : ''}${n ? `<small>${[1, 2, 3].map((k) => `<svg viewBox="0 0 24 24" class="${k <= n ? 'on' : 'off'}">${STAR}</svg>`).join('')}</small>` : ''}`;
     if (n) b.className = n === 3 ? 'gold' : 'done';
     if (locked(i)) { b.disabled = true; b.className = 'locked'; }
-    b.onclick = () => { el('menu').style.display = 'none'; el('card').style.display = 'none'; load(i); };
+    b.onclick = () => { el('more').style.display = 'none'; el('menu').style.display = 'none'; el('card').style.display = 'none'; load(i); };
     el('picker').appendChild(b);
   });
   el('menu').style.display = 'flex';
@@ -420,9 +443,9 @@ function resize() {
   canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (!level) return;
-  cell = Math.floor(Math.min((W - 28) / level.cols, (H - 150) / level.rows, 96));
+  cell = Math.floor(Math.min((W - 28) / level.cols, (H - 180) / level.rows, 96));
   ox = (W - cell * level.cols) / 2;
-  oy = 64 + (H - 150 - cell * level.rows) / 2;
+  oy = 110 + (H - 180 - cell * level.rows) / 2;
 }
 addEventListener('resize', resize);
 
@@ -448,9 +471,9 @@ function line(a, b, width, colour) {
   ctx.lineCap = 'round';
 }
 
-function arrows(x1, y1, x2, y2, w, t) {
+function arrows(x1, y1, x2, y2, t) {
   const len = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / len, uy = (y2 - y1) / len;
-  const gap = cell * 0.5, r = Math.min(cell * 0.04, w * 0.28), l = r * 0.2;
+  const gap = cell * 0.5, r = cell * 0.04, l = r * 0.7;
   ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = cell * 0.025; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   ctx.beginPath();
   for (let d = (t * 0.001 * cell * 0.4) % gap; d < len; d += gap) {
@@ -460,6 +483,12 @@ function arrows(x1, y1, x2, y2, w, t) {
     ctx.lineTo(px - ux * l + uy * r, py - uy * l - ux * r);
   }
   ctx.stroke();
+}
+
+// Middle of the visible link between a house and its drain.
+function linkMiddle(house, drain) {
+  const [ax, ay] = centre(house), [bx, by] = centre(drain);
+  return [(ax + bx) / 2, (ay + by) / 2];
 }
 
 let taken = [];
@@ -513,7 +542,7 @@ const SHAPES = {
     polygon(x, y, r, [[-0.95, -0.4], [0.95, -0.4], [0.7, 1], [-0.7, 1]]); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#fff'; ctx.fillRect(x - r * 0.85, y - r * 0.32, r * 1.7, r * 0.2); circle(x + r * 0.3, y + r * 0.05, r * 0.2); ctx.fill();
   },
-  tilt: (x, y, r) => { polygon(x, y, r * 1.2, [[0, -1], [1, 0], [0, 1], [-1, 0]]); ctx.fill(); ctx.stroke(); },
+  tilt: (x, y, r) => { ctx.beginPath(); ctx.roundRect(x - r, y - r, r * 2, r * 2, r * 0.35); ctx.fill(); ctx.stroke(); },
   triple: (x, y, r) => {
     for (const [dx, dy] of [[0, -1], [-0.87, 0.5], [0.87, 0.5]]) { circle(x + dx * r, y + dy * r, r * 0.35); ctx.fill(); ctx.stroke(); }
     circle(x, y, r * 0.75); ctx.fill(); ctx.stroke();
@@ -568,6 +597,7 @@ function draw(t) {
   for (const [a, b] of tunnels) for (const k of [a, b]) { const [cx, cy] = centre(k); taken.push([cx - cell * 0.32, cy - cell * 0.32, cx + cell * 0.32, cy + cell * 0.55]); }
   for (const [x, y] of [...(level.filters || []), ...(level.painters || []), ...(level.tilts || []), ...(level.pumps || []), ...(level.mills || [])]) { const [cx, cy] = centre(key(x, y)); taken.push([cx - cell * 0.36, cy - cell * 0.32, cx + cell * 0.36, cy + cell * 0.32]); }
   if (level.gem) { const [cx, cy] = centre(key(...level.gem)); taken.push([cx - cell * 0.17, cy - cell * 0.17, cx + cell * 0.17, cy + cell * 0.17]); }
+  for (const [k, { drain }] of springs) if (drain) { const [cx, cy] = linkMiddle(drain, k), q = cell * 0.17; taken.push([cx - q, cy - q, cx + q, cy + q]); }
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineCap = 'round';
@@ -647,7 +677,7 @@ function draw(t) {
       if (f <= 1e-9) continue;
       const [ax, ay] = centre(a), [bx, by] = centre(b), d = Math.hypot(bx - ax, by - ay);
       const end = houses.has(b) ? Math.max(d - cell * 0.36 * 0.96, 0) / d : 1;
-      arrows(ax, ay, ax + (bx - ax) * end, ay + (by - ay) * end, cell * (0.07 + 0.24 * Math.min(f, 1.2)), t);
+      arrows(ax, ay, ax + (bx - ax) * end, ay + (by - ay) * end, t);
     }
 
     for (const [a, b] of roads) {
@@ -690,7 +720,7 @@ function draw(t) {
   }
 
   const ripple = (t * 0.0008) % 1;
-  for (const [k, { amount, c, drain, share }] of springs) {
+  for (const [k, { amount, c, drain }] of springs) {
     const [gx, gy] = centre(k);
     ctx.strokeStyle = `rgba(${{ red: '240,82,79', brown: '94,81,32' }[c] || '63,134,245'},${0.5 * (1 - ripple)})`;
     ctx.lineWidth = 3;
@@ -709,13 +739,12 @@ function draw(t) {
     ctx.fillStyle = '#fff';
     ctx.font = `800 ${Math.round(cell * 0.3)}px ui-rounded, system-ui, sans-serif`;
     ctx.fillText(fraction(amount), gx, gy + 1);
-    if (drain) tile('drain', gx, gy, '#D8C98A', '#2E2710', fraction(share), 0, '#2E2710');
   }
 
   for (const [x, y, n, d] of level.thin || []) {
     const [cx, cy] = centre(key(x, y));
     const over = thinOver(key(x, y), n / d);
-    tile('clamp', cx, cy - cell * 0.34, over ? '#F0524F' : '#FFC233', over ? '#A92B28' : '#B9871A', `max ${n}/${d}`, 0, over ? '#fff' : '#24324A', cell * 0.24);
+    tile('clamp', cx, cy - cell * 0.34, over ? '#F0524F' : '#FFC233', over ? '#A92B28' : '#B9871A', `max ${n}/${d}`, 0, over ? '#fff' : '#24324A');
   }
 
   for (const [a, b] of roads) {
@@ -730,7 +759,7 @@ function draw(t) {
     const f = flow ? flow.along(a, b) : 0;
     if (f > 1e-9) {
       seg(cell * (0.07 + 0.24 * Math.min(f, 1.2)), waterColour(a, b));
-      arrows(ax, by > ay ? my - half : my + half, ax, by > ay ? my + half : my - half, cell * (0.07 + 0.24 * Math.min(f, 1.2)), t);
+      arrows(ax, by > ay ? my - half : my + half, ax, by > ay ? my + half : my - half, t);
     }
     ctx.lineCap = 'round';
   }
@@ -761,9 +790,10 @@ function draw(t) {
   for (const [x, y, n, d] of level.mills || []) {
     const dry = flow && flow.parts.blue.dry.has(key(x, y)) && got(key(x, y), 'blue') > 1e-9;
     tile('mill', ...centre(key(x, y)), dry ? '#F0524F' : '#A0703A', dry ? '#A92B28' : '#6E4A22', `−${n}/${d}`, dry ? 0 : t);
+    if (dry) { const [cx, cy] = centre(key(x, y)); pill(cx, cy + cell * 0.5, `needs ${n}/${d}`, '#F0524F', '#fff', true, '#A92B28'); }
   }
   const arrow = { E: '→', W: '←', S: '↓', N: '↑' };
-  for (const [x, y, w] of level.tilts || []) tile('tilt', ...centre(key(x, y)), '#FFC233', '#B9871A', Object.entries(w).map(([d, n]) => `${arrow[d]}${n}`).join(' '), 0, '#24324A');
+  for (const [x, y, w] of level.tilts || []) tile('tilt', ...centre(key(x, y)), '#FF9A3D', '#B4601A', Object.entries(w).map(([d, n]) => `${arrow[d]}${n}`).join(' '), 0, '#24324A');
   for (const k of nodesOf(edges)) if (outCount(k, edges) >= 3) tile('triple', ...centre(k), '#FFC233', '#B9871A', '÷3', 0, '#24324A');
 
   for (const [k, h] of houses) {
@@ -812,6 +842,10 @@ function draw(t) {
       else if (mixWant(h)) pillParts(cx, cy + s * 1.25, [['has', '#fff'], [fraction(mixTotal(k)), '#C79BEA'], ...colours.filter((c) => got(k, c) < 1e-9).map((c) => [`no ${c}`, INK_LIGHT[c]])], THEME.shade);
       else pillParts(cx, cy + s * 1.25, [['has', '#fff'], ...colours.filter((c) => got(k, c) > 1e-9 || want(h, c) > 0).map((c) => [fraction(got(k, c)), INK_LIGHT[c]])], THEME.shade);
     }
+  }
+
+  for (const [k, { drain }] of springs) {
+    if (drain) tile('drain', ...linkMiddle(drain, k), '#D8C98A', '#2E2710', '', 0, '', cell * 0.17);
   }
 
   const wrong = drawing?.bad ? drawing : !drawing && flash && performance.now() < flash.until ? flash : null;
