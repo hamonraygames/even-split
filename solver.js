@@ -72,7 +72,7 @@ function solveLevel(lv, maxRoads = 14, all = false) {
       sourcesBy.brown[name[i]] = colours.filter((c) => c !== 'brown').reduce((t, c) => t + (flows[c].water.get(name[dh]) || 0), 0) * share;
     }
     if (lv.drains) flows = solveColourFlows(edges, sourcesBy, colours, weight, lv);
-    if (!flows) return;
+    if (!flows || (flows.blue && flows.blue.dry.size)) return;
     const water = (k, c) => flows[c].water.get(k) || 0;
     for (const [k, cap] of thin) if (colours.reduce((t, c) => t + water(k, c), 0) > cap + 1e-9) return;
     for (const [h, wants] of target) {

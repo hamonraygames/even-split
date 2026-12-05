@@ -43,19 +43,41 @@ function filterKeep(filters = [], colour) {
   return (a) => (at.has(a) && at.get(a) !== colour ? 0 : 1);
 }
 
+// mills: [[x, y, n, d]] drink n/d of the water reaching them and pass the rest on. A dry mill (less than n/d) passes nothing.
+// Negative water means a pump loop that never settles, so it returns null.
+function solveMills(edges, sources, weight, keep, mills = []) {
+  const take = new Map(mills.map(([x, y, n, d]) => [`${x},${y}`, n / d]));
+  let dry = new Set();
+  for (let round = 0; round <= mills.length; round++) {
+    const src = { ...sources };
+    for (const [k, t] of take) if (!dry.has(k)) src[k] = (src[k] || 0) - t;
+    const f = solveFlow(edges, src, weight, (a) => (dry.has(a) ? 0 : keep(a)));
+    if (!f) return null;
+    const next = new Set([...take].filter(([k, t]) => (f.water.get(k) || 0) + (dry.has(k) ? 0 : t) < t - 1e-9).map(([k]) => k));
+    if (next.size === dry.size && [...next].every((k) => dry.has(k))) {
+      if ([...f.water.values()].some((w) => w < -1e-9)) return null;
+      return Object.assign(f, { dry });
+    }
+    dry = next;
+  }
+  return null;
+}
+
 // painters: [[x, y, 'red']] recolours every colour arriving at that cell to the given colour.
+// pumps: [[x, y, 2]] multiply the water leaving that cell.
 function solveColourFlows(edges, sourcesBy, colours, weight, lv) {
   const painters = lv.painters || [];
+  const pump = new Map((lv.pumps || []).map(([x, y, p]) => [`${x},${y}`, p]));
   const keepFor = (c) => {
     const f = filterKeep(lv.filters, c), at = new Map(painters.map(([x, y, p]) => [`${x},${y}`, p]));
-    return (a) => (at.has(a) && at.get(a) !== c ? 0 : f(a));
+    return (a) => (at.has(a) && at.get(a) !== c ? 0 : f(a) * (pump.get(a) ?? 1));
   };
   const inject = Object.fromEntries(colours.map((c) => [c, {}]));
   let parts;
   for (let round = 0; round < (painters.length ? 400 : 1); round++) {
     parts = {};
     for (const c of colours) {
-      parts[c] = solveFlow(edges, { ...sourcesBy[c], ...inject[c] }, weight, keepFor(c));
+      parts[c] = solveMills(edges, { ...sourcesBy[c], ...inject[c] }, weight, keepFor(c), c === 'blue' ? lv.mills : []);
       if (!parts[c]) return null;
     }
     let delta = 0;

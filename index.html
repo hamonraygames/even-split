@@ -243,7 +243,8 @@ function finish() {
   const d = drawing;
   drawing = null;
   if (d.edges.length) {
-    if (trapped([...built, ...strokes.flat(), ...d.edges])) say('That water would go round forever');
+    const next = [...built, ...strokes.flat(), ...d.edges];
+    if (trapped(next) || !solveColours(next)) say('That water would go round forever');
     else strokes.push(d.edges);
   }
   update();
@@ -254,7 +255,8 @@ function checkWin() {
   if (!flow) return;
   const ok = [...houses].every(([k, h]) => houseRight(k, h))
     && ![...(flow.parts.brown ? flow.parts.brown.water.keys() : [])].some((k) => mixedAt(flow.parts, colours, k))
-    && !(level.thin || []).some(([x, y, n, d]) => thinOver(key(x, y), n / d));
+    && !(level.thin || []).some(([x, y, n, d]) => thinOver(key(x, y), n / d))
+    && !(flow.parts.blue && flow.parts.blue.dry.size);
   if (!ok) return;
   solved = true;
   Sound.play('win');
@@ -265,7 +267,7 @@ function checkWin() {
   const gem = level.gem && allEdges().flat().includes(key(...level.gem));
   if (gem) try { localStorage.setItem(`even-split-gem-${level.id}`, '1'); } catch {}
   const i = levelIndex, last = i === LEVELS.length - 1;
-  setTimeout(() => solved && levelIndex === i && card('Even!', level.why + (gem ? ' ◆ Gem collected!' : '') + (earned ? ' You earned a hint.' : ''), last ? 'Play again' : 'Next', () => (!last && locked(levelIndex + 1) ? el('levels').click() : load(last ? 0 : levelIndex + 1)), stars(), par()), 700);
+  setTimeout(() => solved && levelIndex === i && card(level.finale ? 'Chapter complete!' : 'Even!', (level.finale || level.why) + (gem ? ' ◆ Gem collected!' : '') + (earned ? ' You earned a hint.' : ''), last ? 'Play again' : 'Next', () => (!last && locked(levelIndex + 1) ? el('levels').click() : load(last ? 0 : levelIndex + 1)), stars(), par()), 700);
 }
 
 const starsOf = (i) => { try { const id = LEVELS[i].id; return +localStorage.getItem(`even-split-stars-${id}`) || (localStorage.getItem(`even-split-${id}`) ? 1 : 0); } catch { return 0; } };
@@ -450,7 +452,7 @@ function draw(t) {
   for (const k of houses.keys()) { const [cx, cy] = centre(k), q = cell * 0.36; taken.push([cx - q * 1.2, cy - q * 1.4, cx + q * 1.2, cy + q * 1.9]); }
   for (const k of springs.keys()) { const [cx, cy] = centre(k); taken.push([cx - cell * 0.48, cy - cell * 0.48, cx + cell * 0.48, cy + cell * 0.48]); }
   for (const [a, b] of tunnels) for (const k of [a, b]) { const [cx, cy] = centre(k); taken.push([cx - cell * 0.32, cy - cell * 0.32, cx + cell * 0.32, cy + cell * 0.55]); }
-  for (const [x, y] of [...(level.filters || []), ...(level.painters || []), ...(level.tilts || [])]) { const [cx, cy] = centre(key(x, y)); taken.push([cx - cell * 0.45, cy - cell * 0.17, cx + cell * 0.45, cy + cell * 0.17]); }
+  for (const [x, y] of [...(level.filters || []), ...(level.painters || []), ...(level.tilts || []), ...(level.pumps || []), ...(level.mills || [])]) { const [cx, cy] = centre(key(x, y)); taken.push([cx - cell * 0.45, cy - cell * 0.17, cx + cell * 0.45, cy + cell * 0.17]); }
   if (level.gem) { const [cx, cy] = centre(key(...level.gem)); taken.push([cx - cell * 0.17, cy - cell * 0.17, cx + cell * 0.17, cy + cell * 0.17]); }
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -536,7 +538,7 @@ function draw(t) {
     for (const k of nodesOf(edges)) if (mixedAt(flow.parts, colours, k) && !edges.some(([a, b]) => b === k && mixedAt(flow.parts, colours, a))) { const [cx, cy] = centre(k); pill(cx, cy - cell * 0.42, 'mixed!', '#F0524F', '#fff', true, '#A92B28'); }
     const tip = drawing && drawing.cells[drawing.cells.length - 1];
     for (const k of nodesOf(edges)) {
-      if (springs.has(k) || houses.has(k) || k === tip || outCount(k, edges) > 0) continue;
+      if (springs.has(k) || houses.has(k) || k === tip || outCount(k, edges) > 0 || (flow.parts.blue && flow.parts.blue.dry.has(k))) continue;
       const lost = flow.water.get(k) || 0;
       if (lost < 1e-9) continue;
       const [cx, cy] = centre(k);
@@ -631,6 +633,17 @@ function draw(t) {
     pill(cx, cy, `paint ${c}`, WATER[c], '#fff', false, EDGE[c]);
   }
 
+  for (const [x, y, p] of level.pumps || []) {
+    const [cx, cy] = centre(key(x, y));
+    pill(cx, cy, `pump ×${p}`, '#4CC26E', '#fff', false, '#2F9450');
+  }
+
+  for (const [x, y, n, d] of level.mills || []) {
+    const [cx, cy] = centre(key(x, y));
+    const dry = flow && flow.parts.blue.dry.has(key(x, y)) && got(key(x, y), 'blue') > 1e-9;
+    pill(cx, cy, dry ? `needs ${n}/${d}` : `mill −${n}/${d}`, dry ? '#F0524F' : '#A0703A', '#fff', false, dry ? '#A92B28' : '#6E4A22');
+  }
+
   const arrow = { E: '→', W: '←', S: '↓', N: '↑' };
   for (const [x, y, w] of level.tilts || []) {
     const [cx, cy] = centre(key(x, y));
@@ -680,7 +693,7 @@ function draw(t) {
     ctx.font = `800 ${Math.round(cell * (lines > 1 ? 0.2 : 0.26))}px ui-rounded, system-ui, sans-serif`;
     h.wants.forEach((w, i) => {
       ctx.fillStyle = w.c === 'mix' ? '#9B59D0' : colours.length > 1 ? INK[w.c] : THEME.houseInk;
-      ctx.fillText(level.equal ? '=' : `${w.n}/${w.d}`, cx, cy + s * 0.18 + (i - (lines - 1) / 2) * cell * 0.2);
+      ctx.fillText(level.equal ? '=' : w.d === 1 ? `${w.n}` : `${w.n}/${w.d}`, cx, cy + s * 0.18 + (i - (lines - 1) / 2) * cell * 0.2);
     });
     if (!right) {
       if (colours.length === 1) pill(cx, cy + s * 1.25, `has ${fraction(got(k, colours[0]))}`, THEME.shade, '#fff');
