@@ -644,7 +644,7 @@ function draw(t) {
   requestAnimationFrame(draw);
 }
 
-load(Math.min(Math.max((parseInt(location.hash.slice(1)) || 1) - 1, 0), LEVELS.length - 1));
+load(parseInt(location.hash.slice(1)) ? Math.min(Math.max(parseInt(location.hash.slice(1)) - 1, 0), LEVELS.length - 1) : Math.max(LEVELS.findIndex((_, i) => !starsOf(i) && !locked(i)), 0));
 card('Even Split', 'Water splits evenly wherever a pipe forks. Give every house exactly its share.', 'Play', () => {});
 requestAnimationFrame(draw);
 </script>
