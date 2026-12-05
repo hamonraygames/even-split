@@ -1,5 +1,6 @@
 // Finds every cheapest road network that solves a level. Cost = road tiles the player adds.
-const { solveColourFlows, tiltWeight, mixedAt } = require('./flow.js');
+// In the browser flow.js already defines these as globals.
+if (typeof module !== 'undefined') var { solveColourFlows, tiltWeight } = require('./flow.js');
 
 function solveLevel(lv, maxRoads = 14, all = false) {
   const { cols, rows } = lv;
@@ -157,4 +158,4 @@ function metrics(lv, answer) {
   };
 }
 
-module.exports = { solveLevel, metrics };
+if (typeof module !== 'undefined') module.exports = { solveLevel, metrics };
