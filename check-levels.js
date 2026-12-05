@@ -17,7 +17,15 @@ LEVELS.forEach((lv, i) => {
     const all = solveLevel(lv, lv.roads, true).answers.map((a) => metrics(lv, a)[lv.starBy]);
     if (!all.length || Math.min(...all) !== lv.stars[0]) problem = `${lv.starBy} three-star line is ${lv.stars[0]} but the best answer is ${Math.min(...all)}`;
   }
+  let gem = '';
+  if (!problem && lv.gem) {
+    const tile = lv.gem.join(',');
+    const best3 = solveLevel(lv, lv.stars[0], true).answers;
+    const through = best3.filter((a) => a.some((e) => e.split('>').includes(tile))).length;
+    if (lv.starBy || !through) problem = `no three-star answer passes the gem at ${tile}`;
+    else gem = `, gem on ${through}/${best3.length}`;
+  }
   failed ||= !!problem;
-  console.log(`${problem ? 'FAIL' : 'ok  '} ${i + 1}. ${lv.name}: ${roads} road, ${answers.length} answer(s) ${problem}`);
+  console.log(`${problem ? 'FAIL' : 'ok  '} ${i + 1}. ${lv.name}: ${roads} road, ${answers.length} answer(s)${gem} ${problem}`);
 });
 process.exit(failed ? 1 : 0);
