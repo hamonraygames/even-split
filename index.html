@@ -345,9 +345,19 @@ function checkWin() {
 }
 
 const starsOf = (i) => { try { const id = LEVELS[i].id; return +localStorage.getItem(`even-split-stars-${id}`) || (localStorage.getItem(`even-split-${id}`) ? 1 : 0); } catch { return 0; } };
+// Level order when saves were stored by index; never changes.
+const INDEXED_IDS = (
+  'first-drop halves quarters unequal-shares three-quarters lost-water thirds sixths three-thirds fifths ' +
+  'mend-the-loop short-on-road tight-thirds leaky-thirds eighths old-road tight-sixths tight-fifths two-fifths ' +
+  'three-ways tilted-road ninths tipped-over two-springs middle-spring more-than-a-whole narrow-road few-forks ' +
+  'even-split five-shares over-and-under bridges-and-sevenths crossing-paths underground long-way-round ' +
+  'tunnel-loops two-colours sorting-colours purple-rain purple-house any-mix mixing-loops colour-gate sieve ' +
+  'repaint blue-to-red painters-choice painted-loops side-by-side keep-apart dirty-river used-water some-waste ' +
+  'two-producers mend-two-springs mend-the-colours mend-purple-rain'
+).split(' ');
 try {
   if (!localStorage.getItem('even-split-by-id')) {
-    LEVELS.filter((lv) => lv.id !== 'waste').forEach(({ id }, i) => {
+    INDEXED_IDS.forEach((id, i) => {
       for (const k of ['', 'stars-']) {
         const v = localStorage.getItem(`even-split-${k}${i}`);
         if (v) localStorage.setItem(`even-split-${k}${id}`, v);
