@@ -229,7 +229,8 @@ function checkWin() {
   if (!flow) return;
   const ok = [...houses].every(([k, h]) => houseRight(k, h))
     && ![...(flow.parts.brown ? flow.parts.brown.water.keys() : [])].some((k) => mixedAt(flow.parts, colours, k))
-    && !(level.thin || []).some(([x, y, n, d]) => thinOver(key(x, y), n / d));
+    && !(level.thin || []).some(([x, y, n, d]) => thinOver(key(x, y), n / d))
+    && !(flow.parts.blue && flow.parts.blue.dry.size);
   if (!ok) return;
   solved = true;
   try { localStorage.setItem(`even-split-${level.id}`, '1'); localStorage.setItem(`even-split-stars-${level.id}`, Math.max(starsOf(levelIndex), stars())); } catch {}
@@ -413,7 +414,7 @@ function draw(t) {
   for (const k of houses.keys()) { const [cx, cy] = centre(k), q = cell * 0.36; taken.push([cx - q * 1.2, cy - q * 1.4, cx + q * 1.2, cy + q * 1.9]); }
   for (const k of springs.keys()) { const [cx, cy] = centre(k); taken.push([cx - cell * 0.48, cy - cell * 0.48, cx + cell * 0.48, cy + cell * 0.48]); }
   for (const [a, b] of tunnels) for (const k of [a, b]) { const [cx, cy] = centre(k); taken.push([cx - cell * 0.32, cy - cell * 0.32, cx + cell * 0.32, cy + cell * 0.55]); }
-  for (const [x, y] of [...(level.filters || []), ...(level.painters || []), ...(level.tilts || []), ...(level.pumps || [])]) { const [cx, cy] = centre(key(x, y)); taken.push([cx - cell * 0.45, cy - cell * 0.17, cx + cell * 0.45, cy + cell * 0.17]); }
+  for (const [x, y] of [...(level.filters || []), ...(level.painters || []), ...(level.tilts || []), ...(level.pumps || []), ...(level.mills || [])]) { const [cx, cy] = centre(key(x, y)); taken.push([cx - cell * 0.45, cy - cell * 0.17, cx + cell * 0.45, cy + cell * 0.17]); }
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineCap = 'round';
@@ -497,7 +498,7 @@ function draw(t) {
     for (const k of nodesOf(edges)) if (mixedAt(flow.parts, colours, k) && !edges.some(([a, b]) => b === k && mixedAt(flow.parts, colours, a))) { const [cx, cy] = centre(k); pill(cx, cy - cell * 0.42, 'mixed!', '#F0524F', '#fff', true, '#A92B28'); }
     const tip = drawing && drawing.cells[drawing.cells.length - 1];
     for (const k of nodesOf(edges)) {
-      if (springs.has(k) || houses.has(k) || k === tip || outCount(k, edges) > 0) continue;
+      if (springs.has(k) || houses.has(k) || k === tip || outCount(k, edges) > 0 || (flow.parts.blue && flow.parts.blue.dry.has(k))) continue;
       const lost = flow.water.get(k) || 0;
       if (lost < 1e-9) continue;
       const [cx, cy] = centre(k);
@@ -587,6 +588,12 @@ function draw(t) {
   for (const [x, y, p] of level.pumps || []) {
     const [cx, cy] = centre(key(x, y));
     pill(cx, cy, `pump ×${p}`, '#4CC26E', '#fff', false, '#2F9450');
+  }
+
+  for (const [x, y, n, d] of level.mills || []) {
+    const [cx, cy] = centre(key(x, y));
+    const dry = flow && flow.parts.blue.dry.has(key(x, y)) && got(key(x, y), 'blue') > 1e-9;
+    pill(cx, cy, dry ? `needs ${n}/${d}` : `mill −${n}/${d}`, dry ? '#F0524F' : '#A0703A', '#fff', false, dry ? '#A92B28' : '#6E4A22');
   }
 
   const arrow = { E: '→', W: '←', S: '↓', N: '↑' };
