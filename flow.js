@@ -63,11 +63,16 @@ function solveMills(edges, sources, weight, keep, mills = []) {
   return null;
 }
 
+// 'mix' mills and houses mean purple, even in a level that also has yellow.
+function inPurple(c) {
+  return c === 'blue' || c === 'red';
+}
+
 // A mill's fifth entry is its colour, blue by default. 'mix' drinks half of n/d in blue and half in red.
 function millsFor(mills = [], colour) {
   return mills.flatMap(([x, y, n, d, c = 'blue']) => {
     if (c === colour) return [[x, y, n, d]];
-    return c === 'mix' && (colour === 'blue' || colour === 'red') ? [[x, y, n, 2 * d]] : [];
+    return c === 'mix' && inPurple(colour) ? [[x, y, n, 2 * d]] : [];
   });
 }
 
@@ -165,4 +170,4 @@ function anyMixed(parts, colours, lv) {
   return !!parts.brown && [...parts.brown.water.keys()].some((k) => mixedAt(parts, colours, k, lv));
 }
 
-if (typeof module !== 'undefined') module.exports = { isGarden, mixedAt, anyMixed, dryMills, solveFlow, solveColourFlows, solveDrains, tiltWeight, filterKeep, trapped, fraction };
+if (typeof module !== 'undefined') module.exports = { inPurple, isGarden, mixedAt, anyMixed, dryMills, solveFlow, solveColourFlows, solveDrains, tiltWeight, filterKeep, trapped, fraction };
