@@ -489,14 +489,14 @@ function linkMiddle(house, drain) {
   return [(ax + bx) / 2, by > ay ? ay + cell * 0.74 : (ay + by) / 2];
 }
 
-let taken = [];
-const hit = (r, q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1];
+let taken = [], late = [];
+const overlap = (r, q) => Math.max(0, Math.min(r[2], q[2]) - Math.max(r[0], q[0])) * Math.max(0, Math.min(r[3], q[3]) - Math.max(r[1], q[1]));
+const onScreen = (v, size, max) => Math.min(Math.max(v, size / 2 + 2), max - size / 2 - 2);
 function spot(x, y, w, h, flex) {
   const offsets = flex ? [[0, 0], [0, -0.42], [0, 0.42], [0.6, 0], [-0.6, 0], [0.6, -0.42], [-0.6, 0.42], [0.6, 0.42], [-0.6, -0.42], [0, -0.8], [0, 0.8], [0.6, -0.8], [-0.6, -0.8], [0.6, 0.8], [-0.6, 0.8], [0.75, 0], [-0.75, 0], [0, -1.15], [0, 1.15]] : [[0, 0]];
-  const overlap = (r, q) => Math.max(0, Math.min(r[2], q[2]) - Math.max(r[0], q[0])) * Math.max(0, Math.min(r[3], q[3]) - Math.max(r[1], q[1]));
   let best = [x, y], least = Infinity;
   offsets.some(([dx, dy], i) => {
-    const px = x + dx * cell, py = y + dy * cell, r = [px - w / 2 - 2, py - h / 2 - 2, px + w / 2 + 2, py + h / 2 + 2];
+    const px = onScreen(x + dx * cell, w, W), py = onScreen(y + dy * cell, h, H), r = [px - w / 2 - 2, py - h / 2 - 2, px + w / 2 + 2, py + h / 2 + 2];
     const area = taken.reduce((t, q) => t + overlap(r, q), 0), cost = area + i * 8;
     if (cost < least) { least = cost; best = [px, py]; }
     return !area;
@@ -597,30 +597,39 @@ function pillParts(x, y, parts, bg, flex = false) {
   ctx.textAlign = 'center';
 }
 
-function branchLabel(a, b, parts) {
-  const [ax, ay] = centre(a), [bx, by] = centre(b), d = Math.hypot(bx - ax, by - ay);
-  const size = Math.round(cell * 0.2), gap = size * 0.3;
-  ctx.font = `800 ${size}px ui-rounded, system-ui, sans-serif`;
-  const widths = parts.map(([text]) => ctx.measureText(text).width);
-  const w = widths.reduce((t, v) => t + v, 0) + gap * (parts.length - 1), h = size;
-  for (const t of [0.42, 0.57, 0.3, 0.7]) {
-    const x = ax + (bx - ax) * t, y = ay + (by - ay) * t, r = [x - w / 2 - 3, y - h / 2 - 2, x + w / 2 + 3, y + h / 2 + 2];
-    if (taken.some((q) => hit(r, q))) continue;
-    taken.push(r);
+function branchLabel(a, b, parts, force) {
+  const [ax, ay] = centre(a), [bx, by] = centre(b);
+  let best;
+  search: for (const k of [0.2, 0.17]) {
+    const size = Math.round(cell * k), gap = size * 0.3;
+    ctx.font = `800 ${size}px ui-rounded, system-ui, sans-serif`;
+    const widths = parts.map(([text]) => ctx.measureText(text).width);
+    const w = widths.reduce((t, v) => t + v, 0) + gap * (parts.length - 1);
+    for (const t of [0.42, 0.57, 0.3, 0.7, 0.2, 0.8]) {
+      const x = onScreen(ax + (bx - ax) * t, w, W), y = onScreen(ay + (by - ay) * t, size, H), r = [x - w / 2 - 3, y - size / 2 - 2, x + w / 2 + 3, y + size / 2 + 2];
+      const area = taken.reduce((sum, q) => sum + overlap(r, q), 0);
+      if (!best || area < best.area) best = { area, r, y, size, gap, widths };
+      if (!area) break search;
+    }
+  }
+  if (best.area && !force) return;
+  const { r, y, size, gap, widths } = best;
+  taken.push(r);
+  late.push(() => {
+    ctx.font = `800 ${size}px ui-rounded, system-ui, sans-serif`;
     ctx.textAlign = 'left'; ctx.lineJoin = 'round'; ctx.lineWidth = size * 0.35; ctx.strokeStyle = 'rgba(255,255,255,.9)';
     let px = r[0] + 3;
     parts.forEach(([text, colour], i) => { ctx.strokeText(text, px, y + 1); ctx.fillStyle = parts.length > 1 ? colour : '#24324A'; ctx.fillText(text, px, y + 1); px += widths[i] + gap; });
     ctx.textAlign = 'center';
-    return;
-  }
+  });
 }
 
 function draw(t) {
   ctx.clearRect(0, 0, W, H);
-  taken = [];
+  taken = []; late = [];
   for (const k of houses.keys()) { const [cx, cy] = centre(k), q = cell * 0.36; taken.push([cx - q * 1.2, cy - q * 1.4, cx + q * 1.2, cy + q * 1.9]); }
   for (const k of springs.keys()) { const [cx, cy] = centre(k); taken.push([cx - cell * 0.48, cy - cell * 0.48, cx + cell * 0.48, cy + cell * 0.48]); }
-  for (const [a, b] of tunnels) for (const k of [a, b]) { const [cx, cy] = centre(k); taken.push([cx - cell * 0.32, cy - cell * 0.32, cx + cell * 0.32, cy + cell * 0.55]); }
+  for (const [a, b] of tunnels) for (const k of [a, b]) { const [cx, cy] = centre(k); taken.push([cx - cell * 0.32, cy - cell * 0.32, cx + cell * 0.32, cy + cell * 0.7]); }
   for (const [x, y] of [...(level.filters || []), ...(level.painters || []), ...(level.separators || []), ...(level.tilts || []), ...(level.pumps || []), ...(level.mills || []), ...(level.weirs || []), ...(level.rain || [])]) { const [cx, cy] = centre(key(x, y)); taken.push([cx - cell * 0.36, cy - cell * 0.32, cx + cell * 0.36, cy + cell * 0.32]); }
   if (level.gem) { const [cx, cy] = centre(key(...level.gem)); taken.push([cx - cell * 0.17, cy - cell * 0.17, cx + cell * 0.17, cy + cell * 0.17]); }
   for (const [k, { drain }] of springs) if (drain) { const [cx, cy] = linkMiddle(drain, k), q = cell * 0.13; taken.push([cx - q, cy - q, cx + q, cy + q]); }
@@ -692,10 +701,10 @@ function draw(t) {
     }
 
     const labelled = new Set();
-    roads.filter(([a, b]) => !houses.has(b) && !(springs.has(a) && outCount(a, edges) === 1) && flow.along(a, b) > 1e-9
+    roads.filter(([a, b]) => !(springs.has(a) && outCount(a, edges) === 1) && flow.along(a, b) > 1e-9
       && (springs.has(a) || inCount(a, edges) > 1 || outCount(a, edges) > 1))
-      .sort((p, q) => flow.along(...q) - flow.along(...p))
-      .forEach(([a, b]) => !labelled.has(`${b}>${a}`) && labelled.add(`${a}>${b}`) && branchLabel(a, b, colours.filter((c) => flow.parts[c].along(a, b) > 1e-9).map((c) => [fraction(flow.parts[c].along(a, b)), INK[c]])));
+      .sort((p, q) => (outCount(q[0], edges) > 1) - (outCount(p[0], edges) > 1) || flow.along(...q) - flow.along(...p))
+      .forEach(([a, b]) => !labelled.has(`${b}>${a}`) && labelled.add(`${a}>${b}`) && branchLabel(a, b, colours.filter((c) => flow.parts[c].along(a, b) > 1e-9).map((c) => [fraction(flow.parts[c].along(a, b)), INK[c]]), outCount(a, edges) > 1));
     for (const k of nodesOf(edges)) {
       const water = flow.water.get(k) || 0;
       if (outCount(k, edges) < 2 || water < 1 + 1e-9) continue;
@@ -864,6 +873,7 @@ function draw(t) {
     }
   }
 
+  late.forEach((paint) => paint());
   for (const [k, { drain, c }] of springs) {
     if (drain && c === 'brown') tile('drain', ...linkMiddle(drain, k), '#D8C98A', '#2E2710', '', 0, '', cell * 0.13);
     else if (drain) tile('drop', ...linkMiddle(drain, k), WATER[c], EDGE[c], '', 0, '', cell * 0.13);
