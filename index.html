@@ -367,7 +367,8 @@ try {
 const chapterStart = (i) => { while (i > 0 && !LEVELS[i].chapter) i--; return i; };
 const needed = (i) => Math.ceil(0.4 * 3 * chapterStart(i));
 const earnedBefore = (i) => LEVELS.slice(0, chapterStart(i)).reduce((t, _, j) => t + starsOf(j), 0);
-const locked = (i) => !location.search.includes("unlock") && !starsOf(i) && !starsOf(chapterStart(i)) && earnedBefore(i) < needed(i);
+const started = (i) => LEVELS.some((_, j) => chapterStart(j) === chapterStart(i) && starsOf(j));
+const locked = (i) => !location.search.includes("unlock") && !started(i) && earnedBefore(i) < needed(i);
 const used = () => strokes.flat().length;
 const AIM = { roads: 'pipes', forks: 'forks', triples: 'triple forks', bridges: 'bridges' };
 function measure() {
