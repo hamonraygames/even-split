@@ -11,6 +11,7 @@
   gtag('js', new Date());
   gtag('config', 'G-EMT9KNQ57L');
 </script>
+<link rel="stylesheet" href="menu.css">
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; touch-action: manipulation; background: var(--bg, #CFE8B5); font-family: ui-rounded, system-ui, sans-serif; -webkit-user-select: none; user-select: none; color: var(--text, #24324A); }
   canvas { display: block; touch-action: none; }
@@ -37,21 +38,9 @@
   .card { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 340px; max-height: 100%; box-sizing: border-box; padding: 24px 22px 28px; border-radius: 28px; background: #fff; color: #24324A; text-align: center; box-shadow: 0 8px 0 #C6D2E3; }
   .card h1 { margin: 0; font-size: 28px; line-height: 1.2; }
   .card p { margin: 0; font-size: 16px; font-weight: 600; color: #6B778C; }
-  #picker, #shopList, #settingsRows { min-height: 0; overflow-y: auto; padding: 2px 2px 8px; }
-  #picker { display: grid; grid-template-columns: repeat(2, 1fr); grid-auto-rows: max-content; gap: 12px 10px; }
-  #picker h3 { grid-column: 1 / -1; margin: 6px 0 0; text-align: left; font-size: 13px; letter-spacing: .05em; text-transform: uppercase; color: #6B778C; }
-  #picker button { min-height: 56px; height: auto; padding: 6px; font-size: 15px; line-height: 1.15; }
+  #shopList, #settingsRows { min-height: 0; overflow-y: auto; padding: 2px 2px 8px; }
   #cardRetry { display: none; background: #E9EEF5; box-shadow: 0 6px 0 #C6D2E3; color: #24324A; }
   #close, #shopClose, #moreClose { background: #E9EEF5; box-shadow: 0 6px 0 #C6D2E3; color: #24324A; }
-  #picker button small { display: flex; justify-content: center; gap: 2px; margin-top: 2px; }
-  #picker button small svg { width: 16px; height: 16px; stroke-width: 3.5; stroke-linejoin: round; }
-  #picker button small svg.on { fill: url(#gold); stroke: #E0900C; filter: none; }
-  #picker button small svg.off { fill: rgba(36,50,74,.18); stroke: rgba(36,50,74,.18); }
-  #picker .gem { color: rgba(36,50,74,.25); }
-  #picker .gem.on { color: #E0900C; }
-  #picker button.locked { background: #E9EEF5; box-shadow: 0 6px 0 #C6D2E3; color: #A3AEC2; }
-  #picker button.gold { background: #FFEDB0; box-shadow: 0 6px 0 #E3B93E; color: #24324A; }
-  #picker button.done { background: #DDF3E3; box-shadow: 0 6px 0 #A9D9B7; color: #24324A; }
   #cardStars { display: flex; justify-content: center; align-items: center; gap: 8px; }
   #cardStars svg { width: 64px; height: 64px; stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; }
   #cardStars svg.off { fill: url(#silver); stroke: url(#silver); filter: drop-shadow(0 5px 0 #A9B7CC); }
@@ -84,7 +73,7 @@
 <div id="info"></div>
 <div id="hint" class="hud"><span></span></div>
 <div id="more" class="overlay"><div class="card"><h1>Menu</h1><button id="levels">Levels</button><button id="openShop">Shop</button><button id="openSettings">Settings</button><button id="moreClose">Back</button></div></div>
-<div id="menu" class="overlay"><div class="card"><h1>Levels</h1><div id="picker"></div><button id="close">Back</button></div></div>
+<div id="menu"><div id="menuTop"><button id="menuBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Levels</h1></div><div id="menuBody"></div></div>
 <div id="settings" class="overlay"><div class="card"><h1>Settings</h1><div id="settingsRows"></div><button id="settingsBack">Back</button></div></div>
 <div id="shop" class="overlay"><div class="card"><h1>Shop</h1><p id="shopBalance"></p><div id="shopList"></div><button id="shopClose">Back</button></div></div>
 <div id="card" class="overlay"><div class="card"><div id="cardStars"></div><h1 id="cardTitle"></h1><p id="cardText"></p><div id="cardStats"></div><button id="cardBtn"></button><button id="cardRetry">Retry</button></div></div>
@@ -99,6 +88,7 @@
 <script src="winscreen.js"></script>
 <script src="score.js"></script>
 <script src="share.js"></script>
+<script src="menu.js"></script>
 <script>
 const canvas = document.getElementById('c'), ctx = canvas.getContext('2d');
 const el = (id) => document.getElementById(id);
@@ -425,27 +415,9 @@ el('info').onclick = (e) => { if (!e.target.closest('#hintBtn') || solved || dra
   return !startError(a) && !refusal(a, b, now) && flows([...now, [a, b]]);
 })); update(); };
 el('restart').onclick = () => load(levelIndex);
-el('close').onclick = () => { el('menu').style.display = 'none'; };
 el('openShop').onclick = () => Shop.open();
 el('shopClose').onclick = () => { el('shop').style.display = 'none'; };
-el('levels').onclick = () => {
-  el('picker').innerHTML = '';
-  LEVELS.forEach((lv, i) => {
-    if (lv.chapter) {
-      const h = document.createElement('h3');
-      h.textContent = locked(i) ? `${lv.chapter} · needs ${needed(i)} ★ from ${LEVELS[prevStart(i)].chapter} (you have ${earnedBefore(i)})` : lv.chapter;
-      el('picker').appendChild(h);
-    }
-    const b = document.createElement('button');
-    const n = starsOf(i);
-    b.innerHTML = `${i + 1}. ${lv.name}${lv.gem ? ` <span class="gem${Shop.hasGem(i) ? ' on' : ''}">◆</span>` : ''}${n ? `<small>${[1, 2, 3].map((k) => `<svg viewBox="0 0 24 24" class="${k <= n ? 'on' : 'off'}">${STAR}</svg>`).join('')}</small>` : ''}`;
-    if (n) b.className = n === 3 ? 'gold' : 'done';
-    if (locked(i)) { b.disabled = true; b.className = 'locked'; }
-    b.onclick = () => { el('more').style.display = 'none'; el('menu').style.display = 'none'; el('card').style.display = 'none'; load(i); };
-    el('picker').appendChild(b);
-  });
-  el('menu').style.display = 'flex';
-};
+el('levels').onclick = Menu.open;
 
 function pointerCell(e) {
   return key(Math.floor((e.clientX - ox) / cell), Math.floor((e.clientY - oy) / cell));

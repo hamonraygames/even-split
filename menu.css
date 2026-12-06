@@ -1,0 +1,35 @@
+#menu { position: fixed; inset: 0; display: none; flex-direction: column; background: #EEF3F9; color: #24324A; z-index: 5; }
+#menuTop { display: flex; align-items: center; gap: 12px; padding: max(12px, env(safe-area-inset-top)) 16px 10px; }
+#menuTop h1 { margin: 0; font-size: 24px; }
+#menuBack { width: 42px; height: 42px; padding: 0; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 3px 0 #C6D2E3; }
+#menuBack svg { width: 22px; height: 22px; fill: none; stroke: #24324A; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+#menuBody { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 32px; }
+#menu .hero { padding: 18px; border-radius: 24px; background: #fff; box-shadow: 0 5px 0 #C6D2E3; }
+#menu .hero h2 { margin: 0 0 10px; font-size: 22px; }
+#menu .totals { display: flex; gap: 10px; margin-bottom: 14px; }
+#menu .totals span { flex: 1; padding: 8px; border-radius: 14px; background: #F1F5FA; font-size: 12px; font-weight: 800; color: #6B778C; text-transform: uppercase; }
+#menu .totals b { display: block; font-size: 22px; color: #24324A; }
+#menuContinue { width: 100%; height: 54px; border: 0; border-radius: 20px; background: #4CC26E; box-shadow: 0 6px 0 #2F9450; color: #fff; font: inherit; font-size: 20px; font-weight: 800; }
+#menu section { margin-top: 24px; }
+#menu section header { display: flex; justify-content: space-between; align-items: baseline; }
+#menu section h3 { margin: 0; font-size: 18px; }
+#menu section header span { font-size: 14px; font-weight: 800; color: #E0900C; }
+#menu .blurb { margin: 2px 0 8px; font-size: 14px; font-weight: 600; color: #6B778C; }
+#menu .bar { height: 5px; margin-bottom: 10px; border-radius: 3px; background: #D5DFEC; overflow: hidden; }
+#menu .bar i { display: block; height: 100%; background: #4CC26E; }
+#menu .need { margin: 0 0 10px; padding: 8px 12px; border-radius: 12px; background: #E9EEF5; font-size: 14px; font-weight: 800; color: #6B778C; }
+#menu .lvl { display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 8px; padding: 8px 12px 8px 8px; border: 0; border-radius: 18px; background: #fff; box-shadow: 0 4px 0 #C6D2E3; color: #24324A; font: inherit; text-align: left; }
+#menu .lvl.done { background: #DDF3E3; box-shadow: 0 4px 0 #A9D9B7; }
+#menu .lvl.current { outline: 3px solid #FFC233; background: #FFF8DF; }
+#menu .lvl.locked { background: #E9EEF5; box-shadow: 0 4px 0 #D5DFEC; color: #A3AEC2; }
+#menu .thumb { display: flex; flex: none; align-items: center; justify-content: center; width: 76px; height: 60px; border-radius: 12px; background: #DCE6F2; }
+#menu .thumb canvas { border-radius: 6px; }
+#menu .info { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+#menu .info b { font-size: 16px; }
+#menu .info small { font-size: 12px; font-weight: 800; letter-spacing: .04em; color: #6B778C; }
+#menu .info em { display: flex; gap: 2px; }
+#menu .info svg { width: 16px; height: 16px; stroke-width: 3.5; stroke-linejoin: round; }
+#menu .info svg.on { fill: url(#gold); stroke: #E0900C; }
+#menu .info svg.off { fill: rgba(36,50,74,.18); stroke: rgba(36,50,74,.18); }
+#menu .gem { color: #E0900C; font-size: 18px; }
+#menu .chev { font-size: 28px; color: #A3AEC2; }
