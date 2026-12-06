@@ -213,9 +213,18 @@ const { THEMES, Art } = (() => {
     ground(g, v) { if (v < 0.6) stroke(g, '#E8CC7A', 0.02, FAN); },
   };
 
+  const simple = {
+    wall: P('M-.96-.5H.96V.9H-.96Z'),
+    roof: P('M-1.12-.42L0-1.2L1.12-.42Z'),
+    wallTrim() {}, roofTrim() {},
+    rock(g) { both(g, '#B8C2CF', '#8895A7', 0.06, ring(0.4)); },
+    spring() {}, pipe() {}, ground() {},
+  };
+
   // bed is the ground a pipe lies on; cap is how pipes end and turn.
   const THEMES = [
-    { id: 'meadow', name: 'Meadow', price: 0, art: meadow, cap: 'round', bg: '#CFE8B5', bed: '#B9D69B', text: '#24324A', dot: 'rgba(36,50,74,.12)', pipeEdge: '#9A5B3C', pipe: '#DDAA86', built: '#5E3420', builtPipe: '#B07A5A', house: '#FFFBF0', houseInk: '#24324A', shade: 'rgba(36,50,74,.82)' },
+    { id: 'simple', name: 'Simple', price: 0, art: simple, cap: 'round', bg: '#F4F6FA', bed: '#F4F6FA', text: '#24324A', dot: 'rgba(36,50,74,.12)', pipeEdge: '#6B778C', pipe: '#C9D3E0', built: '#24324A', builtPipe: '#8A96AB', house: '#fff', houseInk: '#24324A', shade: 'rgba(36,50,74,.82)' },
+    { id: 'meadow', name: 'Meadow', gems: 2, art: meadow, cap: 'round', bg: '#CFE8B5', bed: '#B9D69B', text: '#24324A', dot: 'rgba(36,50,74,.12)', pipeEdge: '#9A5B3C', pipe: '#DDAA86', built: '#5E3420', builtPipe: '#B07A5A', house: '#FFFBF0', houseInk: '#24324A', shade: 'rgba(36,50,74,.82)' },
     { id: 'sunset', name: 'Sunset', price: 10, art: sunset, cap: 'round', bg: '#FFD3A5', bed: '#F3BE8C', text: '#4A2A3A', dot: 'rgba(74,42,58,.15)', pipeEdge: '#7A5230', pipe: '#B7A068', built: '#43261F', builtPipe: '#8A7448', house: '#FFF6EC', houseInk: '#4A2A3A', shade: 'rgba(74,42,58,.82)' },
     { id: 'night', name: 'Night', price: 25, art: night, cap: 'round', bg: '#1E2A44', bed: '#33446F', text: '#E9EEF5', dot: 'rgba(255,255,255,.14)', pipeEdge: '#8C9BD6', pipe: '#4A5878', built: '#070B14', builtPipe: '#36425C', house: '#46558A', houseInk: '#1E2A44', shade: '#3B4C73' },
     { id: 'candy', name: 'Candy', price: 45, art: candy, cap: 'round', bg: '#FFD6EC', bed: '#FFC0E0', text: '#5A2D5A', dot: 'rgba(90,45,90,.15)', pipeEdge: '#B05A9A', pipe: '#FFF5FA', built: '#7A3A70', builtPipe: '#D27FBA', house: '#fff', houseInk: '#5A2D5A', shade: 'rgba(90,45,90,.82)' },
