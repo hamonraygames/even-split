@@ -5,10 +5,11 @@ function solveFlow(edges, sources, weight = () => 1, keep = () => 1) {
   const index = new Map(nodes.map((k, i) => [k, i]));
   const outs = new Map(nodes.map((k) => [k, 0]));
   for (const [a, b] of edges) outs.set(a, outs.get(a) + weight(a, b));
+  const share = (a, b) => { const w = weight(a, b); return w && keep(a) * w / outs.get(a); };
 
   const n = nodes.length;
   const m = nodes.map((_, i) => { const row = new Array(n + 1).fill(0); row[i] = 1; return row; });
-  for (const [a, b] of edges) m[index.get(b)][index.get(a)] -= keep(a) * weight(a, b) / outs.get(a);
+  for (const [a, b] of edges) m[index.get(b)][index.get(a)] -= share(a, b);
   for (const [k, v] of Object.entries(sources)) m[index.get(k)][n] += v;
 
   for (let c = 0; c < n; c++) {
@@ -23,7 +24,12 @@ function solveFlow(edges, sources, weight = () => 1, keep = () => 1) {
     }
   }
   const water = new Map(nodes.map((k, i) => [k, m[i][n] / m[i][i]]));
-  return { water, outs, along: (a, b) => keep(a) * water.get(a) * weight(a, b) / outs.get(a) };
+  return { water, outs, along: (a, b) => water.get(a) * share(a, b) };
+}
+
+function side(a, b) {
+  const [ax, ay] = a.split(',').map(Number), [bx, by] = b.split(',').map(Number);
+  return bx > ax ? 'E' : bx < ax ? 'W' : by > ay ? 'S' : 'N';
 }
 
 // tilts: [[x, y, { E: 2 }]] makes the cell send twice as much east; unlisted roads weigh 1.
@@ -31,10 +37,23 @@ function tiltWeight(tilts = []) {
   const at = new Map(tilts.map(([x, y, w]) => [`${x},${y}`, w]));
   return (a, b) => {
     const w = at.get(a);
-    if (!w) return 1;
-    const [ax, ay] = a.split(',').map(Number), [bx, by] = b.split(',').map(Number);
-    return w[bx > ax ? 'E' : bx < ax ? 'W' : by > ay ? 'S' : 'N'] ?? 1;
+    return w ? w[side(a, b)] ?? 1 : 1;
   };
+}
+
+// separators: [[x, y, { red: 'E', blue: 'S' }]] send each colour out of its own side only.
+function separatorWeight(separators = [], colour, weight) {
+  const at = new Map(separators.map(([x, y, exits]) => [`${x},${y}`, exits]));
+  return (a, b) => (at.has(a) ? +(at.get(a)[colour] === side(a, b)) : weight(a, b));
+}
+
+// How much water is stuck in each separator: colours with no pipe out of their side, or no side at all.
+function separatorSpills(lv, edges, parts) {
+  return new Map((lv.separators || []).map(([x, y, exits]) => {
+    const k = `${x},${y}`;
+    const stuck = Object.keys(parts).filter((c) => !edges.some(([a, b]) => a === k && side(a, b) === exits[c]));
+    return [k, stuck.reduce((t, c) => t + (parts[c].water.get(k) || 0), 0)];
+  }).filter(([, w]) => w > 1e-9));
 }
 
 // filters: [[x, y, 'red']] lets only red water leave that cell; other colours stop there.
@@ -63,6 +82,23 @@ function solveMills(edges, sources, weight, keep, mills = []) {
   return null;
 }
 
+// 'mix' mills and houses mean purple, even in a level that also has yellow.
+function inPurple(c) {
+  return c === 'blue' || c === 'red';
+}
+
+// A mill's fifth entry is its colour, blue by default. 'mix' drinks half of n/d in blue and half in red.
+function millsFor(mills = [], colour) {
+  return mills.flatMap(([x, y, n, d, c = 'blue']) => {
+    if (c === colour) return [[x, y, n, d]];
+    return c === 'mix' && inPurple(colour) ? [[x, y, n, 2 * d]] : [];
+  });
+}
+
+function dryMills(parts) {
+  return new Set(Object.values(parts).flatMap((p) => [...p.dry]));
+}
+
 // painters: [[x, y, 'red']] recolours every colour arriving at that cell to the given colour.
 // pumps: [[x, y, 2]] multiply the water leaving that cell.
 function solveColourFlows(edges, sourcesBy, colours, weight, lv) {
@@ -77,7 +113,7 @@ function solveColourFlows(edges, sourcesBy, colours, weight, lv) {
   for (let round = 0; round < (painters.length ? 400 : 1); round++) {
     parts = {};
     for (const c of colours) {
-      parts[c] = solveMills(edges, { ...sourcesBy[c], ...inject[c] }, weight, keepFor(c), c === 'blue' ? lv.mills : []);
+      parts[c] = solveMills(edges, { ...sourcesBy[c], ...inject[c] }, separatorWeight(lv.separators, c, weight), keepFor(c), millsFor(lv.mills, c));
       if (!parts[c]) return null;
     }
     let delta = 0;
@@ -90,6 +126,27 @@ function solveColourFlows(edges, sourcesBy, colours, weight, lv) {
     if (delta < 1e-14) break;
   }
   return parts;
+}
+
+// drains: [[hx, hy, x, y, n, d, c]] send n/d of the water reaching (hx, hy) out of (x, y) as colour c, brown by default.
+// A brown drain takes the clean water a house got; a clean drain is a treatment plant and takes brown.
+// Recycled water can change the amount that made it, so repeat until the amounts settle; if they never do, return null.
+function solveDrains(edges, sourcesBy, colours, weight, lv) {
+  const drains = lv.drains || [], amounts = drains.map(() => 0);
+  for (let round = 0; round < 400; round++) {
+    const src = Object.fromEntries(colours.map((c) => [c, { ...sourcesBy[c] }]));
+    drains.forEach(([, , x, y, , , c = 'brown'], i) => { src[c][`${x},${y}`] = amounts[i]; });
+    const parts = solveColourFlows(edges, src, colours, weight, lv);
+    if (!parts) return null;
+    let delta = 0;
+    drains.forEach(([hx, hy, , , n, d, c = 'brown'], i) => {
+      const next = colours.filter((o) => (o === 'brown') !== (c === 'brown')).reduce((t, o) => t + (parts[o].water.get(`${hx},${hy}`) || 0), 0) * n / d;
+      delta = Math.max(delta, Math.abs(next - amounts[i]));
+      amounts[i] = next;
+    });
+    if (delta < 1e-12) return { parts, amounts };
+  }
+  return null;
 }
 
 // True if some water can never leave: every cell must lead to a road end.
@@ -116,10 +173,20 @@ function fraction(x) {
   return x.toFixed(3);
 }
 
-function mixedAt(parts, colours, k) {
-  if (!parts.brown) return false;
-  const at = (c) => parts[c].water.get(k) || 0;
-  return at('brown') > 1e-9 && colours.some((c) => c !== 'brown' && at(c) > 1e-9);
+// A garden wants clean and brown water, so it is the only place they may meet.
+function isGarden(lv, k) {
+  const wants = lv.houses.filter(([x, y]) => `${x},${y}` === k).map(([, , , , c]) => c || 'blue');
+  return wants.includes('brown') && wants.some((c) => c !== 'brown');
 }
 
-if (typeof module !== 'undefined') module.exports = { mixedAt, solveFlow, solveColourFlows, tiltWeight, filterKeep, trapped, fraction };
+function mixedAt(parts, colours, k, lv) {
+  if (!parts.brown) return false;
+  const at = (c) => parts[c].water.get(k) || 0;
+  return at('brown') > 1e-9 && colours.some((c) => c !== 'brown' && at(c) > 1e-9) && !isGarden(lv, k);
+}
+
+function anyMixed(parts, colours, lv) {
+  return !!parts.brown && [...parts.brown.water.keys()].some((k) => mixedAt(parts, colours, k, lv));
+}
+
+if (typeof module !== 'undefined') module.exports = { inPurple, isGarden, mixedAt, anyMixed, dryMills, solveFlow, solveColourFlows, solveDrains, tiltWeight, side, separatorSpills, filterKeep, trapped, fraction };

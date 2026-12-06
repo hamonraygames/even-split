@@ -1,6 +1,6 @@
 // Finds every cheapest road network that solves a level. Cost = road tiles the player adds.
 // In the browser flow.js already defines these as globals.
-if (typeof module !== 'undefined') var { solveColourFlows, tiltWeight } = require('./flow.js');
+if (typeof module !== 'undefined') var { solveDrains, tiltWeight, side, separatorSpills, dryMills, anyMixed, inPurple } = require('./flow.js');
 
 function solveLevel(lv, maxRoads = 14, all = false) {
   const { cols, rows } = lv;
@@ -9,7 +9,7 @@ function solveLevel(lv, maxRoads = 14, all = false) {
   const name = [];
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) name.push(`${x},${y}`);
   const springs = [...(lv.springs || [[...lv.gate, 1, 1]]).map(([x, y, n, d, c]) => [idx(x, y), n / d, c || 'blue']),
-    ...(lv.drains || []).map(([hx, hy, x, y, n, d]) => [idx(x, y), 0, 'brown', idx(hx, hy), n / d])];
+    ...(lv.drains || []).map(([, , x, y, , , c]) => [idx(x, y), 0, c || 'brown', true])];
   const colours = [...new Set(springs.map(([, , c]) => c))];
   const isSpring = new Set(springs.map(([i]) => i));
   const weight = tiltWeight(lv.tilts);
@@ -24,6 +24,7 @@ function solveLevel(lv, maxRoads = 14, all = false) {
   }
   const bridges = new Set((lv.bridges || []).map(([x, y]) => idx(x, y)));
   const blocked = new Set([...(lv.rocks || []).map(([x, y]) => idx(x, y)), ...bridges]);
+  const exits = new Map((lv.separators || []).map(([x, y, e]) => [idx(x, y), Object.values(e)]));
 
   const has = new Set();
   const fixedOuts = Array.from({ length: N }, () => []);
@@ -47,7 +48,7 @@ function solveLevel(lv, maxRoads = 14, all = false) {
       })
       .filter(([a, b]) => a >= 0 && b >= 0 && a < cols && b < rows)
       .map(([a, b]) => idx(a, b))
-      .filter((j) => !isSpring.has(j) && !blocked.has(j));
+      .filter((j) => !isSpring.has(j) && !blocked.has(j) && (!exits.has(i) || exits.get(i).includes(side(name[i], name[j]))));
   });
 
   let budget, found;
@@ -64,20 +65,14 @@ function solveLevel(lv, maxRoads = 14, all = false) {
   function leaf() {
     for (const n of houseIn.values()) if (!n) return;
     const edges = [...builtEdges, ...added].map(([a, b]) => [name[a], name[b]]);
-    const sourcesBy = Object.fromEntries(colours.map((c) => [c, Object.fromEntries(springs.filter(([, , sc, dh]) => sc === c && dh === undefined).map(([i, v]) => [name[i], v]))]));
-    let flows = solveColourFlows(edges, sourcesBy, colours, weight, lv);
-    if (!flows) return;
-    for (const [i, , , dh, share] of springs) {
-      if (dh === undefined) continue;
-      sourcesBy.brown[name[i]] = colours.filter((c) => c !== 'brown').reduce((t, c) => t + (flows[c].water.get(name[dh]) || 0), 0) * share;
-    }
-    if (lv.drains) flows = solveColourFlows(edges, sourcesBy, colours, weight, lv);
-    if (!flows || (flows.blue && flows.blue.dry.size)) return;
+    const sourcesBy = Object.fromEntries(colours.map((c) => [c, Object.fromEntries(springs.filter(([, , sc, drain]) => sc === c && !drain).map(([i, v]) => [name[i], v]))]));
+    const flows = solveDrains(edges, sourcesBy, colours, weight, lv)?.parts;
+    if (!flows || dryMills(flows).size || anyMixed(flows, colours, lv) || separatorSpills(lv, edges, flows).size) return;
     const water = (k, c) => flows[c].water.get(k) || 0;
     for (const [k, cap] of thin) if (colours.reduce((t, c) => t + water(k, c), 0) > cap + 1e-9) return;
     for (const [h, wants] of target) {
       if (wants.has('mix')) {
-        if (colours.some((c) => water(name[h], c) < 1e-9) || Math.abs(colours.reduce((t, c) => t + water(name[h], c), 0) - wants.get('mix')) > 1e-9) return;
+        if (colours.some((c) => (inPurple(c) ? water(name[h], c) < 1e-9 : water(name[h], c) > 1e-9)) || Math.abs(colours.reduce((t, c) => t + water(name[h], c), 0) - wants.get('mix')) > 1e-9) return;
       } else for (const c of colours) if (Math.abs(water(name[h], c) - (wants.get(c) || 0)) > 1e-9) return;
     }
     found.push(added.map(([a, b]) => `${name[a]}>${name[b]}`));
@@ -97,7 +92,7 @@ function solveLevel(lv, maxRoads = 14, all = false) {
     const options = neighbours[u].filter((v) => !has.has(u * N + v) && !has.has(v * N + u));
     const picks = [];
     if (fixed >= 1) picks.push([]);
-    const most = triples > triplesUsed ? 3 : 2;
+    const most = exits.has(u) ? 4 : triples > triplesUsed ? 3 : 2;
     const grow = (from, pick) => {
       for (let i = from; i < options.length; i++) {
         const next = [...pick, options[i]];
@@ -108,8 +103,8 @@ function solveLevel(lv, maxRoads = 14, all = false) {
 
     for (const pick of picks) {
       if (added.length + pick.length > budget) continue;
-      const triple = fixed + pick.length === 3;
-      const fork = fixed + pick.length >= 2;
+      const triple = !exits.has(u) && fixed + pick.length === 3;
+      const fork = !exits.has(u) && fixed + pick.length >= 2;
       if (forksUsed + fork > forks) continue;
       if (triple) triplesUsed++;
       if (fork) forksUsed++;
@@ -148,7 +143,8 @@ function metrics(lv, answer) {
   const pairs = [...(lv.built || []).flatMap((st) => { const c = st.split(' '); return c.slice(1).map((x, i) => [c[i], x]); }),
     ...(lv.tunnels || []).map(([ax, ay, bx, by]) => [`${ax},${ay}`, `${bx},${by}`]), ...answer.map((e) => e.split('>'))];
   const outs = {};
-  for (const [a] of pairs) outs[a] = (outs[a] || 0) + 1;
+  const separators = new Set((lv.separators || []).map(([x, y]) => `${x},${y}`));
+  for (const [a] of pairs) if (!separators.has(a)) outs[a] = (outs[a] || 0) + 1;
   const jump = (e) => { const [a, b] = e.split('>').map((c) => c.split(',').map(Number)); return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) === 2; };
   return {
     roads: answer.length,
