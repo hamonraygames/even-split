@@ -2,8 +2,8 @@ const Shop = (() => {
   let state = { owned: ['simple'], equipped: 'simple', spent: 0 };
   const saved = localStorage.getItem('even-split-shop');
   try { state = { ...state, ...JSON.parse(saved) }; } catch {}
-  // Saves from before Simple existed owned Meadow for free; keep it.
-  if (saved && !state.owned.includes('simple')) state.owned.push('simple', 'meadow');
+  // Old saves already own Meadow; just add Simple.
+  if (saved && !state.owned.includes('simple')) state.owned.push('simple');
   const save = () => { try { localStorage.setItem('even-split-shop', JSON.stringify(state)); } catch {} };
 
   const earned = () => LEVELS.reduce((t, _, i) => t + starsOf(i), 0);
