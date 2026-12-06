@@ -371,8 +371,9 @@ try {
   }
 } catch {}
 const chapterStart = (i) => { while (i > 0 && !LEVELS[i].chapter) i--; return i; };
-const needed = (i) => Math.ceil(0.4 * 3 * chapterStart(i));
-const earnedBefore = (i) => LEVELS.slice(0, chapterStart(i)).reduce((t, _, j) => t + starsOf(j), 0);
+const prevStart = (i) => chapterStart(Math.max(chapterStart(i) - 1, 0));
+const needed = (i) => Math.ceil(0.6 * 3 * (chapterStart(i) - prevStart(i)));
+const earnedBefore = (i) => LEVELS.slice(prevStart(i), chapterStart(i)).reduce((t, _, j) => t + starsOf(prevStart(i) + j), 0);
 const started = (i) => LEVELS.some((_, j) => chapterStart(j) === chapterStart(i) && starsOf(j));
 const locked = (i) => !location.search.includes("unlock") && !started(i) && earnedBefore(i) < needed(i);
 const used = () => strokes.flat().length;
@@ -432,7 +433,7 @@ el('levels').onclick = () => {
   LEVELS.forEach((lv, i) => {
     if (lv.chapter) {
       const h = document.createElement('h3');
-      h.textContent = locked(i) ? `${lv.chapter} · needs ${needed(i)} ★ (you have ${earnedBefore(i)})` : lv.chapter;
+      h.textContent = locked(i) ? `${lv.chapter} · needs ${needed(i)} ★ from ${LEVELS[prevStart(i)].chapter} (you have ${earnedBefore(i)})` : lv.chapter;
       el('picker').appendChild(h);
     }
     const b = document.createElement('button');
