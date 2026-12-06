@@ -495,10 +495,10 @@ function arrows(x1, y1, x2, y2, t) {
   ctx.stroke();
 }
 
-// Middle of the visible link between a house and its drain.
+// Middle of the link between a house and its drain, but below the house's "has" label.
 function linkMiddle(house, drain) {
   const [ax, ay] = centre(house), [bx, by] = centre(drain);
-  return [(ax + bx) / 2, (ay + by) / 2];
+  return [(ax + bx) / 2, by > ay ? ay + cell * 0.74 : (ay + by) / 2];
 }
 
 let taken = [];
@@ -613,7 +613,7 @@ function draw(t) {
   for (const [a, b] of tunnels) for (const k of [a, b]) { const [cx, cy] = centre(k); taken.push([cx - cell * 0.32, cy - cell * 0.32, cx + cell * 0.32, cy + cell * 0.55]); }
   for (const [x, y] of [...(level.filters || []), ...(level.painters || []), ...(level.separators || []), ...(level.tilts || []), ...(level.pumps || []), ...(level.mills || [])]) { const [cx, cy] = centre(key(x, y)); taken.push([cx - cell * 0.36, cy - cell * 0.32, cx + cell * 0.36, cy + cell * 0.32]); }
   if (level.gem) { const [cx, cy] = centre(key(...level.gem)); taken.push([cx - cell * 0.17, cy - cell * 0.17, cx + cell * 0.17, cy + cell * 0.17]); }
-  for (const [k, { drain }] of springs) if (drain) { const [cx, cy] = linkMiddle(drain, k), q = cell * 0.17; taken.push([cx - q, cy - q, cx + q, cy + q]); }
+  for (const [k, { drain }] of springs) if (drain) { const [cx, cy] = linkMiddle(drain, k), q = cell * 0.13; taken.push([cx - q, cy - q, cx + q, cy + q]); }
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineCap = 'round';
@@ -824,7 +824,7 @@ function draw(t) {
     for (const [c, d] of Object.entries(exits)) {
       const [dx, dy] = { E: [1, 0], W: [-1, 0], S: [0, 1], N: [0, -1] }[d];
       ctx.fillStyle = WATER[c]; ctx.strokeStyle = EDGE[c]; ctx.lineWidth = cell * 0.035;
-      polygon(cx, cy, r, [[dx * 1.5, dy * 1.5], [dx * 0.3 - dy * 0.75, dy * 0.3 + dx * 0.75], [dx * 0.3 + dy * 0.75, dy * 0.3 - dx * 0.75]]);
+      polygon(cx, cy, r, [[dx * 1.1, dy * 1.1], [dx * 0.5 - dy * 0.38, dy * 0.5 + dx * 0.38], [dx * 0.5 + dy * 0.38, dy * 0.5 - dx * 0.38]]);
       ctx.fill(); ctx.stroke();
     }
   }
@@ -884,8 +884,8 @@ function draw(t) {
   }
 
   for (const [k, { drain, c }] of springs) {
-    if (drain && c === 'brown') tile('drain', ...linkMiddle(drain, k), '#D8C98A', '#2E2710', '', 0, '', cell * 0.17);
-    else if (drain) tile('drop', ...linkMiddle(drain, k), WATER[c], EDGE[c], '', 0, '', cell * 0.17);
+    if (drain && c === 'brown') tile('drain', ...linkMiddle(drain, k), '#D8C98A', '#2E2710', '', 0, '', cell * 0.13);
+    else if (drain) tile('drop', ...linkMiddle(drain, k), WATER[c], EDGE[c], '', 0, '', cell * 0.13);
   }
 
   // Drawn last and never nudged, so shapes can't move or hide them.
@@ -900,8 +900,8 @@ function draw(t) {
 // A garden has bushes and flowers where a house has its roof.
 function bushes(cx, cy, s) {
   ctx.fillStyle = '#6CBF4B';
-  for (const [dx, r] of [[-0.62, 0.4], [0.62, 0.4], [0, 0.55]]) { circle(cx + dx * s, cy - s * 0.6, r * s); ctx.fill(); ctx.stroke(); }
-  for (const [dx, dy, colour] of [[-0.62, -0.7, '#FF8FC7'], [0, -0.85, '#FFD23F'], [0.62, -0.7, '#FF8FC7']]) { ctx.fillStyle = colour; circle(cx + dx * s, cy + dy * s, s * 0.17); ctx.fill(); }
+  for (const [dx, dy, r] of [[-0.62, -0.74, 0.34], [0.62, -0.74, 0.34], [0, -0.86, 0.45]]) { circle(cx + dx * s, cy + dy * s, r * s); ctx.fill(); ctx.stroke(); }
+  for (const [dx, dy, colour] of [[-0.62, -0.82, '#FF8FC7'], [0, -1, '#FFD23F'], [0.62, -0.82, '#FF8FC7']]) { ctx.fillStyle = colour; circle(cx + dx * s, cy + dy * s, s * 0.15); ctx.fill(); }
 }
 
 function noEntry([ax, ay], [bx, by]) {
