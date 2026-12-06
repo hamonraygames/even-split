@@ -561,4 +561,8 @@ addLang('ja', '日本語', {
   'hint.rain.lookMany': '雲は{amounts}をたすよ。',
   'hint.rain.assume': '雨は、どこでうけてもおなじだと思っていないかな？わかれ道のまえなら両方にくるけど、あとなら、片方にしかこないよ。',
   'hint.rain.rule': '雨は、パイプが雲の下をとおったときだけかぞえるよ。',
+  theme_hacker: 'ハッカー',
+  secretTeaser: '信号が弱い。まだ外で何かが点滅している。',
+  secretFound: 'アクセス許可',
+  secretText: '迷子のビットをつかまえた。鍵を残していった。ショップで何かが目を覚ましたよ。',
 });

@@ -490,4 +490,8 @@ addLang('es', 'Español', {
   'hint.rain.lookMany': 'Las nubes suman {amounts}.',
   'hint.rain.assume': 'Puede que pienses que da igual dónde atrapes la lluvia. Antes de una bifurcación les llega algo a los dos lados, después solo a uno.',
   'hint.rain.rule': 'La lluvia solo cuenta si un tubo pasa por debajo de la nube.',
+  theme_hacker: 'Hacker',
+  secretTeaser: 'Señal débil. Algo ahí fuera sigue parpadeando.',
+  secretFound: 'ACCESO CONCEDIDO',
+  secretText: 'Atrapaste el bit perdido. Dejó una llave y algo en la tienda acaba de despertar.',
 });

@@ -489,4 +489,8 @@ addLang('fr', 'Français', {
   "hint.rain.lookMany": "Les nuages ajoutent {amounts}.",
   "hint.rain.assume": "Tu crois peut-être que l'endroit où tu attrapes la pluie n'a pas d'importance. Avant un embranchement, les deux côtés en reçoivent, après, un seul côté.",
   "hint.rain.rule": "La pluie ne compte que si un tuyau passe sous le nuage.",
+  theme_hacker: 'Hacker',
+  secretTeaser: 'Signal faible. Quelque chose clignote encore là-bas.',
+  secretFound: 'ACCÈS AUTORISÉ',
+  secretText: 'Tu as attrapé le bit perdu. Il a laissé une clé, et quelque chose dans la boutique vient de se réveiller.',
 });

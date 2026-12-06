@@ -561,4 +561,8 @@ addLang('zh', '简体中文', {
   'hint.rain.lookMany': '云会加上{amounts}。',
   'hint.rain.assume': '你可能以为在哪里接雨都一样。分岔前两边都能分到雨水，分岔后只有一边能分到。',
   'hint.rain.rule': '只有水管从云下面经过，雨才算数。',
+  theme_hacker: '黑客',
+  secretTeaser: '信号微弱。外面还有东西在闪烁。',
+  secretFound: '访问已授权',
+  secretText: '你抓住了那个迷路的比特。它留下了一把钥匙，商店里有东西刚刚醒来。',
 });

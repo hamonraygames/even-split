@@ -489,4 +489,8 @@ addLang('de', 'Deutsch', {
   "hint.rain.lookMany": "Wolken geben {amounts} dazu.",
   "hint.rain.assume": "Du denkst vielleicht, es ist egal, wo du den Regen auffängst. Vor einem Abzweig bekommen beide Seiten etwas davon, danach nur eine Seite.",
   "hint.rain.rule": "Regen zählt nur, wenn ein Rohr unter der Wolke durchführt.",
+  theme_hacker: 'Hacker',
+  secretTeaser: 'Signal schwach. Irgendwo da draußen blinkt noch etwas.',
+  secretFound: 'ZUGRIFF GEWÄHRT',
+  secretText: 'Du hast das verirrte Bit erwischt. Es hat einen Schlüssel hinterlassen, und im Shop ist gerade etwas aufgewacht.',
 });

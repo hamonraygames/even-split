@@ -490,4 +490,8 @@ addLang('pt', 'Português', {
   'hint.rain.lookMany': 'Nuvens somam {amounts}.',
   'hint.rain.assume': 'Você pode achar que não importa onde pega a chuva. Antes de uma bifurcação os dois lados recebem um pouco, depois dela só um lado recebe.',
   'hint.rain.rule': 'A chuva só conta se um cano passa por baixo da nuvem.',
+  theme_hacker: 'Hacker',
+  secretTeaser: 'Sinal fraco. Algo lá fora ainda pisca.',
+  secretFound: 'ACESSO CONCEDIDO',
+  secretText: 'Você pegou o bit perdido. Ele deixou uma chave, e algo na loja acabou de acordar.',
 });
