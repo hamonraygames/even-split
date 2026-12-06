@@ -14,6 +14,7 @@ const Menu = (() => {
     const ox = (W - lv.cols * u) / 2, oy = (H - lv.rows * u) / 2;
     const at = (x, y) => [ox + (x + 0.5) * u, oy + (y + 0.5) * u];
     g.fillStyle = THEME.bg; g.fillRect(0, 0, W, H);
+    if (THEME.secret) Art.ground(g, THEME, W, H, u, ox, oy, lv.cols, lv.rows);
     for (const [x, y] of lv.rocks) Art.rock(g, THEME, ...at(x, y), u, x, y);
     g.strokeStyle = THEME.pipeEdge; g.lineWidth = u * 0.22; g.lineCap = 'round';
     for (const s of lv.built || []) {

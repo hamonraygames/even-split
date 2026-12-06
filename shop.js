@@ -1,5 +1,5 @@
 const Shop = (() => {
-  let state = { owned: ['simple'], equipped: 'simple', spent: 0 };
+  let state = { owned: ['simple'], equipped: 'simple', spent: 0, piece: false };
   const saved = localStorage.getItem('even-split-shop');
   try { state = { ...state, ...JSON.parse(saved) }; } catch {}
   // Old saves already own Meadow; just add Simple.
@@ -17,6 +17,7 @@ const Shop = (() => {
     document.documentElement.style.setProperty('--bg', THEME.bg);
     document.documentElement.style.setProperty('--text', THEME.text);
     document.documentElement.style.setProperty('--shade', THEME.shade);
+    document.documentElement.style.setProperty('--font', THEME.font);
   }
 
   function spend(n) {
@@ -58,7 +59,7 @@ const Shop = (() => {
     for (const [x1, y1, x2, y2] of PREVIEW.pipes) Art.pipe(g, t, px(x1), py(y1), px(x2), py(y2), cell, false);
     pipes(0, WATER.blue);
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    const text = (label, x, y, size, colour) => { g.font = `800 ${cell * size}px ui-rounded, system-ui, sans-serif`; g.fillStyle = colour; g.fillText(label, x, y); };
+    const text = (label, x, y, size, colour) => { g.font = `800 ${cell * size}px ${t.font}`; g.fillStyle = colour; g.fillText(label, x, y); };
     const [sx, sy] = PREVIEW.spring;
     Art.spring(g, t, px(sx), py(sy), cell, WATER.blue, EDGE.blue);
     text('1', px(sx), py(sy) + 1, 0.3, '#fff');
@@ -79,6 +80,31 @@ const Shop = (() => {
     return row(label(short > 0 ? t('starsNeeded', { n: short }) : t('readyToBuy')), `★ ${th.price}`, () => { if (spend(th.price)) { state.owned.push(th.id); save(); } }, short > 0);
   }
 
+  const hidden = (th) => th.secret && !state.piece && !owns(th);
+
+  function staticPreview() {
+    const w = 296, h = 136, size = 17, dpr = window.devicePixelRatio || 1;
+    const c = document.createElement('canvas'), g = c.getContext('2d');
+    c.width = w * dpr; c.height = h * dpr;
+    g.scale(dpr, dpr);
+    g.fillStyle = '#050B08'; g.fillRect(0, 0, w, h);
+    g.font = '700 14px ui-monospace, Menlo, Consolas, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const bits = Secret.code();
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 17; x++) {
+      const bit = y === 4 && bits[x - 6];
+      g.fillStyle = bit ? '#39FF9C' : `rgba(57,255,156,${0.08 + Math.random() * 0.2})`;
+      g.fillText(bit || '01#/<>$%'[Math.floor(Math.random() * 8)], (x + 0.7) * size, (y + 0.5) * size);
+    }
+    return c;
+  }
+
+  function secretCard() {
+    const c = document.createElement('div');
+    c.className = 'themeCard secret';
+    c.append(staticPreview(), row(`<b>???${LOCK}<small>${t('secretTeaser')}</small></b>`, '???', () => {}, true));
+    return c;
+  }
+
   function themeCard(t) {
     const c = document.createElement('div');
     c.className = `themeCard${state.equipped === t.id ? ' on' : ''}`;
@@ -91,7 +117,7 @@ const Shop = (() => {
     const list = document.getElementById('shopList');
     const scrolled = list.scrollTop;
     list.querySelectorAll('.themeCard').forEach((c) => c.remove());
-    for (const t of THEMES) list.appendChild(themeCard(t));
+    for (const t of THEMES) list.appendChild(hidden(t) ? secretCard() : themeCard(t));
     list.scrollTop = scrolled;
   }
 
@@ -103,5 +129,5 @@ const Shop = (() => {
   }
 
   equip(state.equipped);
-  return { open, hasGem };
+  return { open, hasGem, hasPiece: () => state.piece, findPiece: () => { state.piece = true; save(); } };
 })();

@@ -213,6 +213,37 @@ const { THEMES, Art } = (() => {
     ground(g, v) { if (v < 0.6) stroke(g, '#E8CC7A', 0.02, FAN); },
   };
 
+  const BITS = [P('M-.04-.07H.04V.07H-.04Z'), P('M-.04-.04L0-.07V.07M-.04.07H.04')];
+  const PROMPT = P('M-.12-.07L-.04 0L-.12 .07M.01 .08H.12');
+  const hacker = {
+    wall: P('M-.96-.5H.96V.74H.4V.9H-.4V.74H-.96Z'),
+    roof: P('M-1.1-.42V-.8L-.8-1.12H.8L1.1-.8V-.42Z'),
+    screen: P('M-.8-.36H.8V.6H-.8Z'),
+    scanlines: P('M-.76-.2H.76M-.76 0H.76M-.76.2H.76M-.76.4H.76'),
+    vents: P('M-.75-.62H.1M-.75-.84H.1'),
+    wallTrim(g) { both(g, '#C4FFDD', '#00E676', 0.05, this.screen); stroke(g, 'rgba(0,120,60,.16)', 0.05, this.scanlines); },
+    roofTrim(g) { stroke(g, 'rgba(0,0,0,.4)', 0.07, this.vents); disc(g, '#39FF9C', 0.48, -0.73, 0.1); disc(g, '#5CF2FF', 0.78, -0.73, 0.1); },
+    pins: P('M-.2-.4V.4M0-.4V.4M.2-.4V.4M-.4-.2H.4M-.4 0H.4M-.4.2H.4'),
+    chip: P('M-.3-.3H.3V.3H-.3Z'),
+    core: P('M-.14-.14H.14V.14H-.14Z'),
+    rock(g, v) {
+      stroke(g, '#3E8F6B', 0.06, this.pins);
+      both(g, '#10261C', '#3E8F6B', 0.04, this.chip);
+      stroke(g, v < 0.5 ? '#39FF9C' : '#5CF2FF', 0.03, this.core);
+    },
+    hex: P('M.46 0L.23.398H-.23L-.46 0L-.23-.398H.23Z'),
+    nodes: around(6, (a) => `M${at(a, 0.46)}h.001`),
+    spring(g) { both(g, '#0A2A1C', '#39FF9C', 0.03, this.hex); stroke(g, '#5CF2FF', 0.08, this.nodes); },
+    pipe(g, x, built) {
+      g.fillStyle = built ? '#5CF2FF' : '#B6FFD8';
+      for (let i = -1; i <= 1; i += 2) { g.fillRect(x - 0.22, i * 0.21 - 0.015, 0.16, 0.03); g.fillRect(x + 0.04, i * 0.21 - 0.015, 0.04, 0.03); }
+    },
+    ground(g, v) {
+      if (v < 0.75) stroke(g, v < 0.15 ? '#1F7A4D' : '#12432C', 0.022, BITS[Math.floor(v * 100) % 2]);
+      else if (v < 0.8) stroke(g, '#1B6A75', 0.025, PROMPT);
+    },
+  };
+
   const simple = {
     wall: P('M-.96-.5H.96V.9H-.96Z'),
     roof: P('M-1.12-.42L0-1.2L1.12-.42Z'),
@@ -230,7 +261,9 @@ const { THEMES, Art } = (() => {
     { id: 'candy', name: 'Candy', price: 45, art: candy, cap: 'round', bg: '#FFD6EC', bed: '#FFC0E0', text: '#5A2D5A', dot: 'rgba(90,45,90,.15)', pipeEdge: '#B05A9A', pipe: '#FFF5FA', built: '#7A3A70', builtPipe: '#D27FBA', house: '#fff', houseInk: '#5A2D5A', shade: 'rgba(90,45,90,.82)' },
     { id: 'mono', name: 'Mono', price: 70, art: mono, cap: 'square', bg: '#E6E6E6', bed: '#F6F6F6', text: '#222', dot: 'rgba(0,0,0,.14)', pipeEdge: '#555', pipe: '#A8A8A8', built: '#222', builtPipe: '#777', house: '#fff', houseInk: '#222', shade: 'rgba(34,34,34,.82)' },
     { id: 'gold', name: 'Gold', gems: 5, art: gold, cap: 'round', bg: '#FFF1C2', bed: '#F5DF9C', text: '#5A4300', dot: 'rgba(90,67,0,.15)', pipeEdge: '#B8860B', pipe: '#DDD1B8', built: '#6B4E00', builtPipe: '#C9A13A', house: '#FFFDF3', houseInk: '#5A4300', shade: 'rgba(90,67,0,.82)' },
+    { id: 'hacker', name: 'Hacker', price: 120, secret: true, art: hacker, cap: 'square', font: 'ui-monospace, Menlo, Consolas, monospace', bg: '#050B08', bed: '#0A1A12', text: '#39FF9C', dot: 'rgba(57,255,156,.3)', pipeEdge: '#00C46A', pipe: '#06281A', built: '#14808F', builtPipe: '#1C4A50', house: '#12301F', houseInk: '#04140C', shade: '#0F4A30' },
   ];
+  for (const t of THEMES) t.font ||= 'ui-rounded, system-ui, sans-serif';
 
   function place(g, x, y, size) {
     g.save();
