@@ -6,10 +6,11 @@ const GALLERY = { id: 'icons', name: 'Icon catalogue', stars: [1, 2], cols: 9, r
   gem: [5, 0], rocks: [[6, 0], [7, 0], [8, 0], [8, 4], [6, 6], [7, 6], [8, 6]], bridges: [[4, 6]], tunnels: [[0, 6, 2, 6]],
   pumps: [[0, 8, 2]], mills: [[1, 8, 1, 3]], filters: [[2, 8, 'red']], painters: [[3, 8, 'yellow']],
   tilts: [[4, 8, { E: 1, S: 1 }]], separators: [[5, 8, { blue: 'E', red: 'S' }]], thin: [[6, 8, 1, 4]],
+  weirs: [[7, 8, { main: 'E', over: 'S' }, 1, 3]], rain: [[8, 8, 1, 2]],
   built: ['1,10 2,10', '1,10 1,11', '1,10 0,10', '4,10 5,10', '6,10 5,10'],
   labels: [[0, 0, 'spring'], [1, 0, 'red'], [2, 0, 'yellow'], [3, 0, 'brown'], [5, 0, 'gem'], [7, 0, 'rocks'],
     [0, 2, 'house', -0.62], [2, 2, 'two colours', -0.62], [4, 2, 'purple', -0.62], [6, 2, 'plant', -0.62], [8, 2, 'garden', -0.62],
     [0, 4, 'cleans', -0.62], [1, 4, 'drop'], [4, 4, 'drain', -0.62], [5, 4, 'drain link'], [0, 6, 'tunnel in'], [2, 6, 'tunnel out'], [4, 6, 'bridge'],
-    [0, 8, 'pump'], [1, 8, 'mill'], [2, 8, 'filter'], [3, 8, 'painter'], [4, 8, 'tilt'], [5, 8, 'separator'], [6, 8, 'clamp'],
+    [0, 8, 'pump'], [1, 8, 'mill'], [2, 8, 'filter'], [3, 8, 'painter'], [4, 8, 'tilt'], [5, 8, 'separator'], [6, 8, 'clamp'], [7, 8, 'weir'], [8, 8, 'rain'],
     [1, 10, 'triple fork', -0.5], [5, 10, 'built meet', -0.5]],
   hint: 'Every icon the game draws, as it draws it.', why: '' };

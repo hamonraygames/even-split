@@ -714,7 +714,17 @@ const LEVELS = [
     built: ['0,2 1,2 2,2', '3,1 3,2 2,2', '4,1 5,1 5,2', '4,3 5,3', '5,0 4,0'],
     hint: 'The mills finale, half built. Find the loop through the pump.',
     why: 'Mills, a pump and a loop, mended with a handful of pipe.',
-    finale: 'You did it! Every house, mill and pump in the valley has exactly its share.' }
+    finale: 'You did it! Every house, mill and pump in the valley has exactly its share.' },
+  { id: 'over-the-weir', name: 'Over the weir', stars: [6, 8], cols: 5, rows: 4, gate: [0, 1],
+    houses: [[4, 1, 1, 3], [2, 3, 2, 3]], rocks: [],
+    weirs: [[2, 1, { main: 'E', over: 'S' }, 1, 3]],
+    hint: 'A weir sends its number out by the blue arrow. Any water above that runs over the wall, by the white arrow.',
+    why: 'The weir let one third through, and the rest ran over: 1 − 1/3 = 2/3.' },
+  { id: 'rain-cloud', name: 'Rain cloud', stars: [6, 8], cols: 5, rows: 5, gate: [0, 2],
+    houses: [[4, 1, 3, 4], [4, 3, 3, 4]], rocks: [],
+    rain: [[2, 2, 1, 2]],
+    hint: 'A rain cloud adds water to a pipe that passes under it. Should the rain fall before the fork or after it?',
+    why: 'Rain first, then fork: 1 + 1/2 is 3/2, and half of that is 3/4.' }
 ];
 
 if (typeof module !== 'undefined') module.exports = { LEVELS };

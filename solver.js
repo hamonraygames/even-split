@@ -1,6 +1,6 @@
 // Finds every cheapest road network that solves a level. Cost = road tiles the player adds.
 // In the browser flow.js already defines these as globals.
-if (typeof module !== 'undefined') var { solveDrains, tiltWeight, side, separatorSpills, dryMills, anyMixed, inPurple } = require('./flow.js');
+if (typeof module !== 'undefined') var { solveDrains, tiltWeight, side, fixedExits, separatorSpills, dryMills, anyMixed, inPurple } = require('./flow.js');
 
 function solveLevel(lv, maxRoads = 14, all = false) {
   const { cols, rows } = lv;
@@ -24,7 +24,7 @@ function solveLevel(lv, maxRoads = 14, all = false) {
   }
   const bridges = new Set((lv.bridges || []).map(([x, y]) => idx(x, y)));
   const blocked = new Set([...(lv.rocks || []).map(([x, y]) => idx(x, y)), ...bridges]);
-  const exits = new Map((lv.separators || []).map(([x, y, e]) => [idx(x, y), Object.values(e)]));
+  const exits = new Map([...fixedExits(lv)].map(([k, sides]) => [name.indexOf(k), sides]));
 
   const has = new Set();
   const fixedOuts = Array.from({ length: N }, () => []);
@@ -143,8 +143,8 @@ function metrics(lv, answer) {
   const pairs = [...(lv.built || []).flatMap((st) => { const c = st.split(' '); return c.slice(1).map((x, i) => [c[i], x]); }),
     ...(lv.tunnels || []).map(([ax, ay, bx, by]) => [`${ax},${ay}`, `${bx},${by}`]), ...answer.map((e) => e.split('>'))];
   const outs = {};
-  const separators = new Set((lv.separators || []).map(([x, y]) => `${x},${y}`));
-  for (const [a] of pairs) if (!separators.has(a)) outs[a] = (outs[a] || 0) + 1;
+  const exits = fixedExits(lv);
+  for (const [a] of pairs) if (!exits.has(a)) outs[a] = (outs[a] || 0) + 1;
   const jump = (e) => { const [a, b] = e.split('>').map((c) => c.split(',').map(Number)); return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) === 2; };
   return {
     roads: answer.length,

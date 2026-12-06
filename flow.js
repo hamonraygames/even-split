@@ -47,13 +47,45 @@ function separatorWeight(separators = [], colour, weight) {
   return (a, b) => (at.has(a) ? +(at.get(a)[colour] === side(a, b)) : weight(a, b));
 }
 
-// How much water is stuck in each separator: colours with no pipe out of their side, or no side at all.
+// Separators and weirs let water out only by these sides.
+function fixedExits(lv) {
+  return new Map([...(lv.separators || []), ...(lv.weirs || [])].map(([x, y, exits]) => [`${x},${y}`, Object.values(exits)]));
+}
+
+// weirs: [[x, y, { main: 'E', over: 'S' }, n, d]] send the first n/d out of main and the rest out of over.
+// shares: how much of its water each weir sends to main. A side without a pipe loses its water.
+function weirSplit(edges, weirs = [], shares, weight) {
+  const at = new Map(weirs.map(([x, y, exits], i) => [`${x},${y}`, { exits, main: shares[i] }]));
+  const part = (a, b) => {
+    const { exits, main } = at.get(a), s = side(a, b);
+    return s === exits.main ? main : s === exits.over ? 1 - main : 0;
+  };
+  return {
+    weight: (a, b) => (at.has(a) ? part(a, b) : weight(a, b)),
+    keep: (a) => (at.has(a) ? edges.filter(([x]) => x === a).reduce((t, [, b]) => t + part(a, b), 0) : 1),
+  };
+}
+
+// rain: [[x, y, n, d]] adds n/d blue water to a pipe through that cell, so the level needs a blue spring.
+function addRain(edges, rain = [], blue) {
+  for (const [x, y, n, d] of rain) {
+    const k = `${x},${y}`;
+    if (edges.some((e) => e.includes(k))) blue[k] = (blue[k] || 0) + n / d;
+  }
+}
+
+// How much water is stuck in each separator or weir: water with no pipe out of its side, or no side at all.
 function separatorSpills(lv, edges, parts) {
-  return new Map((lv.separators || []).map(([x, y, exits]) => {
+  const separators = (lv.separators || []).map(([x, y, exits]) => {
     const k = `${x},${y}`;
     const stuck = Object.keys(parts).filter((c) => !edges.some(([a, b]) => a === k && side(a, b) === exits[c]));
     return [k, stuck.reduce((t, c) => t + (parts[c].water.get(k) || 0), 0)];
-  }).filter(([, w]) => w > 1e-9));
+  });
+  const weirs = (lv.weirs || []).map(([x, y]) => {
+    const k = `${x},${y}`, outs = edges.filter(([a]) => a === k);
+    return [k, Object.values(parts).reduce((t, p) => outs.reduce((left, [a, b]) => left - p.along(a, b), t + (p.water.get(k) || 0)), 0)];
+  });
+  return new Map([...separators, ...weirs].filter(([, w]) => w > 1e-9));
 }
 
 // filters: [[x, y, 'red']] lets only red water leave that cell; other colours stop there.
@@ -101,12 +133,12 @@ function dryMills(parts) {
 
 // painters: [[x, y, 'red']] recolours every colour arriving at that cell to the given colour.
 // pumps: [[x, y, 2]] multiply the water leaving that cell.
-function solveColourFlows(edges, sourcesBy, colours, weight, lv) {
+function solveColourFlows(edges, sourcesBy, colours, weight, lv, weirKeep = () => 1) {
   const painters = lv.painters || [];
   const pump = new Map((lv.pumps || []).map(([x, y, p]) => [`${x},${y}`, p]));
   const keepFor = (c) => {
     const f = filterKeep(lv.filters, c), at = new Map(painters.map(([x, y, p]) => [`${x},${y}`, p]));
-    return (a) => (at.has(a) && at.get(a) !== c ? 0 : f(a) * (pump.get(a) ?? 1));
+    return (a) => (at.has(a) && at.get(a) !== c ? 0 : f(a) * (pump.get(a) ?? 1) * weirKeep(a));
   };
   const inject = Object.fromEntries(colours.map((c) => [c, {}]));
   let parts;
@@ -130,19 +162,28 @@ function solveColourFlows(edges, sourcesBy, colours, weight, lv) {
 
 // drains: [[hx, hy, x, y, n, d, c]] send n/d of the water reaching (hx, hy) out of (x, y) as colour c, brown by default.
 // A brown drain takes the clean water a house got; a clean drain is a treatment plant and takes brown.
-// Recycled water can change the amount that made it, so repeat until the amounts settle; if they never do, return null.
+// Recycled water can change the amount that made it, and a weir's split depends on its water, so repeat until both settle; if they never do, return null.
 function solveDrains(edges, sourcesBy, colours, weight, lv) {
   const drains = lv.drains || [], amounts = drains.map(() => 0);
+  const weirs = lv.weirs || [], shares = weirs.map(() => 0.5);
   for (let round = 0; round < 400; round++) {
     const src = Object.fromEntries(colours.map((c) => [c, { ...sourcesBy[c] }]));
     drains.forEach(([, , x, y, , , c = 'brown'], i) => { src[c][`${x},${y}`] = amounts[i]; });
-    const parts = solveColourFlows(edges, src, colours, weight, lv);
+    addRain(edges, lv.rain, src.blue);
+    const split = weirSplit(edges, weirs, shares, weight);
+    const parts = solveColourFlows(edges, src, colours, split.weight, lv, split.keep);
     if (!parts) return null;
     let delta = 0;
     drains.forEach(([hx, hy, , , n, d, c = 'brown'], i) => {
       const next = colours.filter((o) => (o === 'brown') !== (c === 'brown')).reduce((t, o) => t + (parts[o].water.get(`${hx},${hy}`) || 0), 0) * n / d;
       delta = Math.max(delta, Math.abs(next - amounts[i]));
       amounts[i] = next;
+    });
+    weirs.forEach(([x, y, , n, d], i) => {
+      const water = colours.reduce((t, c) => t + (parts[c].water.get(`${x},${y}`) || 0), 0);
+      const next = water > n / d ? n / d / water : 1;
+      delta = Math.max(delta, Math.abs(next - shares[i]));
+      shares[i] = (shares[i] + next) / 2; // Half steps, or a loop through the weir can swing forever.
     });
     if (delta < 1e-12) return { parts, amounts };
   }
@@ -189,4 +230,4 @@ function anyMixed(parts, colours, lv) {
   return !!parts.brown && [...parts.brown.water.keys()].some((k) => mixedAt(parts, colours, k, lv));
 }
 
-if (typeof module !== 'undefined') module.exports = { inPurple, isGarden, mixedAt, anyMixed, dryMills, solveFlow, solveColourFlows, solveDrains, tiltWeight, side, separatorSpills, filterKeep, trapped, fraction };
+if (typeof module !== 'undefined') module.exports = { inPurple, isGarden, mixedAt, anyMixed, dryMills, solveFlow, solveColourFlows, solveDrains, tiltWeight, side, fixedExits, separatorSpills, filterKeep, trapped, fraction };

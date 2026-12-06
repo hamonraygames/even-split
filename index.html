@@ -113,8 +113,8 @@ function load(i) {
   colours = [...new Set([...springs.values()].map((s) => s.c))];
   weight = tiltWeight(level.tilts);
   bridges = new Set((level.bridges || []).map(([x, y]) => key(x, y)));
-  separators = new Map((level.separators || []).map(([x, y, e]) => [key(x, y), Object.values(e)]));
-  devices = new Set(['filters', 'painters', 'separators', 'tilts', 'pumps', 'mills', 'thin'].flatMap((t) => level[t] || []).map(([x, y]) => key(x, y)));
+  separators = fixedExits(level);
+  devices = new Set(['filters', 'painters', 'separators', 'tilts', 'pumps', 'mills', 'thin', 'weirs', 'rain'].flatMap((t) => level[t] || []).map(([x, y]) => key(x, y)));
   houses = new Map();
   for (const [x, y, n, d, c] of level.houses) {
     if (!houses.has(key(x, y))) houses.set(key(x, y), { wants: [], cleans: (level.drains || []).find(([hx, hy, , , , , c = 'brown']) => hx === x && hy === y && c !== 'brown')?.[6] });
@@ -243,7 +243,7 @@ function refusal(a, b, edges) {
   if (!inside(b)) return 'That is off the map';
   if (rocks.has(b)) return 'Rocks are in the way';
   if (springs.has(b)) return 'Water cannot flow into a spring';
-  if (separators.has(a) && !separators.get(a).includes(side(a, b))) return 'Water leaves a separator only by its coloured arrows';
+  if (separators.has(a) && !separators.get(a).includes(side(a, b))) return `Water leaves a ${level.weirs?.some(([x, y]) => key(x, y) === a) ? 'weir only by its' : 'separator only by its coloured'} arrows`;
   if (bridges.has(b)) return 'A pipe goes straight over a bridge';
   if (edges.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) return 'There is already a pipe there';
   if (roadsLeft() <= 0) return 'Out of pipe. Undo to get some back';
@@ -570,6 +570,10 @@ const SHAPES = {
     circle(x, y, r); ctx.fill(); ctx.stroke();
     ctx.beginPath(); for (const i of [-0.45, 0, 0.45]) { ctx.moveTo(x + i * r, y - r * 0.65); ctx.lineTo(x + i * r, y + r * 0.65); } ctx.stroke();
   },
+  cloud: (x, y, r) => {
+    const puffs = [[-0.75, 0.1, 0.5], [0.75, 0.1, 0.5], [-0.25, -0.35, 0.65], [0.4, -0.2, 0.55], [0, 0.2, 0.5]];
+    for (const paint of ['stroke', 'fill']) for (const [dx, dy, pr] of puffs) { circle(x + dx * r, y + dy * r, pr * r); ctx[paint](); }
+  },
   drop: (x, y, r) => {
     circle(x, y, r); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#fff';
@@ -633,7 +637,7 @@ function draw(t) {
   for (const k of houses.keys()) { const [cx, cy] = centre(k), q = cell * 0.36; taken.push([cx - q * 1.2, cy - q * 1.4, cx + q * 1.2, cy + q * 1.9]); }
   for (const k of springs.keys()) { const [cx, cy] = centre(k); taken.push([cx - cell * 0.48, cy - cell * 0.48, cx + cell * 0.48, cy + cell * 0.48]); }
   for (const [a, b] of tunnels) for (const k of [a, b]) { const [cx, cy] = centre(k); taken.push([cx - cell * 0.32, cy - cell * 0.32, cx + cell * 0.32, cy + cell * 0.55]); }
-  for (const [x, y] of [...(level.filters || []), ...(level.painters || []), ...(level.separators || []), ...(level.tilts || []), ...(level.pumps || []), ...(level.mills || [])]) { const [cx, cy] = centre(key(x, y)); taken.push([cx - cell * 0.36, cy - cell * 0.32, cx + cell * 0.36, cy + cell * 0.32]); }
+  for (const [x, y] of [...(level.filters || []), ...(level.painters || []), ...(level.separators || []), ...(level.tilts || []), ...(level.pumps || []), ...(level.mills || []), ...(level.weirs || []), ...(level.rain || [])]) { const [cx, cy] = centre(key(x, y)); taken.push([cx - cell * 0.36, cy - cell * 0.32, cx + cell * 0.36, cy + cell * 0.32]); }
   if (level.gem) { const [cx, cy] = centre(key(...level.gem)); taken.push([cx - cell * 0.17, cy - cell * 0.17, cx + cell * 0.17, cy + cell * 0.17]); }
   for (const [k, { drain }] of springs) if (drain) { const [cx, cy] = linkMiddle(drain, k), q = cell * 0.13; taken.push([cx - q, cy - q, cx + q, cy + q]); }
   ctx.textAlign = 'center';
@@ -845,6 +849,8 @@ function draw(t) {
     tile('hub', cx, cy, WATER[c], EDGE[c], `−${n}/${d}`, 0, '#fff', cell * 0.19);
     if (short) pill(cx, cy + cell * 0.5, `needs ${n}/${d}${colours.length > 1 ? ` ${c === 'mix' ? 'purple' : c}` : ''}`, '#F0524F', '#fff', true, '#A92B28');
   }
+  drawRain(t);
+  drawWeirs();
   const arrow = { E: '→', W: '←', S: '↓', N: '↑' };
   for (const [x, y, w] of level.tilts || []) tile('tilt', ...centre(key(x, y)), '#FF9A3D', '#B4601A', Object.entries(w).map(([d, n]) => `${arrow[d]}${n}`).join(' '), 0, '#24324A');
   for (const [x, y, exits] of level.separators || []) {
@@ -925,6 +931,35 @@ function draw(t) {
   if (wrong) noEntry(centre(wrong.cells[wrong.cells.length - 1]), centre(wrong.bad));
 
   requestAnimationFrame(draw);
+}
+
+function drawRain(t) {
+  for (const [x, y, n, d] of level.rain || []) {
+    const [cx, cy] = centre(key(x, y));
+    ctx.strokeStyle = INK_LIGHT.blue; ctx.lineWidth = cell * 0.045; ctx.lineCap = 'round';
+    [-0.2, 0, 0.2].forEach((dx, i) => {
+      const fall = (t * 0.001 + i * 0.37) % 1, top = cy + cell * (0.1 + 0.2 * fall);
+      ctx.globalAlpha = 1 - fall;
+      ctx.beginPath(); ctx.moveTo(cx + dx * cell, top); ctx.lineTo(cx + (dx - 0.03) * cell, top + cell * 0.09); ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+    tile('cloud', cx, cy - cell * 0.1, '#EAF1FB', '#6F86A8', `+${n}/${d}`, 0, '#24324A', cell * 0.3);
+  }
+}
+
+// The blue arrow is the main way out, the white one is the overflow.
+function drawWeirs() {
+  for (const [x, y, exits, n, d] of level.weirs || []) {
+    const [cx, cy] = centre(key(x, y)), r = cell * 0.3;
+    tile('tilt', cx, cy, '#A9B4C2', '#4C5870', '', 0, '#fff', r);
+    for (const [s, fill] of [[exits.main, WATER.blue], [exits.over, '#fff']]) {
+      const [dx, dy] = { E: [1, 0], W: [-1, 0], S: [0, 1], N: [0, -1] }[s];
+      ctx.fillStyle = fill; ctx.strokeStyle = '#4C5870'; ctx.lineWidth = cell * 0.035;
+      polygon(cx, cy, r, [[dx * 1.15, dy * 1.15], [dx * 0.6 - dy * 0.55, dy * 0.6 + dx * 0.55], [dx * 0.6 + dy * 0.55, dy * 0.6 - dx * 0.55]]);
+      ctx.fill(); ctx.stroke();
+    }
+    tile('hub', cx, cy, WATER.blue, EDGE.blue, `${n}/${d}`, 0, '#fff', r * 0.65);
+  }
 }
 
 // A garden has bushes and flowers where a house has its roof.
