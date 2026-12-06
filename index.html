@@ -96,6 +96,7 @@
 <script src="hint-answers.js"></script>
 <script src="hints.js"></script>
 <script src="shop.js"></script>
+<script src="winscreen.js"></script>
 <script>
 const canvas = document.getElementById('c'), ctx = canvas.getContext('2d');
 const el = (id) => document.getElementById(id);
@@ -340,7 +341,7 @@ function checkWin() {
   const gem = level.gem && allEdges().flat().includes(key(...level.gem));
   if (gem) try { localStorage.setItem(`even-split-gem-${level.id}`, '1'); } catch {}
   const i = levelIndex, last = i === LEVELS.length - 1;
-  setTimeout(() => solved && levelIndex === i && card(level.finale ? 'Chapter complete!' : 'Even!', (level.finale || level.why) + (gem ? ' ◆ Gem collected!' : '') + (earned ? ' You earned a hint.' : ''), last ? 'Play again' : 'Next', () => (!last && locked(levelIndex + 1) ? el('levels').click() : load(last ? 0 : levelIndex + 1)), stars(), par()), 700);
+  setTimeout(() => solved && levelIndex === i && card(level.finale ? 'Chapter complete!' : 'Even!', (level.finale || level.why) + (gem ? ' ◆ Gem collected!' : '') + (earned ? ' You earned a hint.' : ''), last ? 'Play again' : 'Next', () => (!last && locked(levelIndex + 1) ? el('levels').click() : load(last ? 0 : levelIndex + 1)), stars(), winStats()), 700);
 }
 
 const starsOf = (i) => { try { const id = LEVELS[i].id; return +localStorage.getItem(`even-split-stars-${id}`) || (localStorage.getItem(`even-split-${id}`) ? 1 : 0); } catch { return 0; } };
