@@ -47,12 +47,7 @@ const BoardThumb = (() => {
 
     for (let x = 0; x < lv.cols; x++) for (let y = 0; y < lv.rows; y++) disc(...at(x, y), 0.05, THEME.dot);
     for (const [x, y] of lv.bridges || []) { const [cx, cy] = at(x, y); box(cx, cy, 0.42, THEME.dot, THEME.dot); }
-    for (const [x, y] of lv.rocks) {
-      const [cx, cy] = at(x, y);
-      c.beginPath();
-      [[-0.38, 0.28], [-0.2, -0.12], [0.02, -0.32], [0.22, -0.1], [0.38, 0.28]].forEach(([dx, dy]) => c.lineTo(cx + dx * cell, cy + dy * cell));
-      c.closePath(); c.fillStyle = '#9AA7A0'; c.fill(); c.strokeStyle = '#6B7A74'; c.lineWidth = cell * 0.05; c.stroke();
-    }
+    for (const [x, y] of lv.rocks) Art.rock(c, THEME, ...at(x, y), cell, x, y);
 
     for (const k of rings) {
       const [x, y] = mid(k);
@@ -80,7 +75,7 @@ const BoardThumb = (() => {
       disc(...at(x, y), 0.24, FILL[colour], DARK);
     }
     for (const [x, y, n, d, colour = 'blue'] of lv.springs || [[...lv.gate, 1, 1]]) {
-      disc(...at(x, y), 0.32, FILL[colour], DARK);
+      Art.spring(c, THEME, ...at(x, y), cell, FILL[colour], DARK);
       text(fraction(n / d), ...at(x, y), 0.28, ink(colour));
     }
     if (lv.gem) { const [x, y] = at(...lv.gem); text('◆', x, y, 0.36, '#FFC233', '#B9871A'); }
@@ -106,13 +101,8 @@ const BoardThumb = (() => {
     const houses = new Map();
     for (const [x, y, n, d, colour = 'blue'] of lv.houses) houses.set(`${x},${y}`, [...(houses.get(`${x},${y}`) || []), { n, d, colour }]);
     for (const [k, wants] of houses) {
-      const [x, y] = mid(k), s = cell * 0.36, stripe = (s * 2.2) / wants.length;
-      c.strokeStyle = DARK; c.lineWidth = cell * 0.04;
-      c.beginPath(); c.roundRect(x - s * 0.9, y - s * 0.45, s * 1.8, s * 1.35, s * 0.2); c.fillStyle = THEME.house; c.fill(); c.stroke();
-      c.beginPath(); c.moveTo(x - s * 1.1, y - s * 0.4); c.lineTo(x, y - s * 1.2); c.lineTo(x + s * 1.1, y - s * 0.4); c.closePath();
-      c.save(); c.clip();
-      wants.forEach((want, i) => { c.fillStyle = FILL[want.colour]; c.fillRect(x - s * 1.1 + i * stripe, y - s * 1.2, stripe + 1, s); });
-      c.restore(); c.stroke();
+      const [x, y] = mid(k), s = cell * 0.36;
+      Art.house(c, THEME, x, y, s, 'house', wants.map((want) => FILL[want.colour]), DARK);
       wants.forEach(({ n, d, colour }, i) => text(lv.equal ? '=' : fraction(n / d), x, y + s * 0.24 + (i - (wants.length - 1) / 2) * cell * 0.22,
         wants.length > 1 ? 0.21 : 0.27, wants.length > 1 ? (colour === 'yellow' ? '#9A7B00' : FILL[colour]) : THEME.houseInk));
     }

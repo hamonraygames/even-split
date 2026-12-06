@@ -5,17 +5,17 @@ const Menu = (() => {
   const chapterStars = (s) => LEVELS.slice(s, s + 10).reduce((t, _, j) => t + starsOf(s + j), 0);
 
   function thumb(i) {
-    if (thumbs.has(i)) return thumbs.get(i);
+    const id = `${THEME.id} ${i}`;
+    if (thumbs.has(id)) return thumbs.get(id);
     const lv = LEVELS[i], c = document.createElement('canvas'), g = c.getContext('2d');
     const u = Math.min(72 / lv.cols, 56 / lv.rows), dpr = 2;
     c.width = lv.cols * u * dpr; c.height = lv.rows * u * dpr;
     c.style.width = `${lv.cols * u}px`; c.style.height = `${lv.rows * u}px`;
     g.scale(dpr, dpr);
     const at = (x, y) => [(x + 0.5) * u, (y + 0.5) * u];
-    g.fillStyle = '#EAF2FB'; g.fillRect(0, 0, lv.cols * u, lv.rows * u);
-    g.fillStyle = '#9AA7A0';
-    for (const [x, y] of lv.rocks) g.fillRect(x * u + u * 0.12, y * u + u * 0.12, u * 0.76, u * 0.76);
-    g.strokeStyle = '#7C8AA3'; g.lineWidth = u * 0.22; g.lineCap = 'round';
+    g.fillStyle = THEME.bg; g.fillRect(0, 0, lv.cols * u, lv.rows * u);
+    for (const [x, y] of lv.rocks) Art.rock(g, THEME, ...at(x, y), u, x, y);
+    g.strokeStyle = THEME.pipeEdge; g.lineWidth = u * 0.22; g.lineCap = 'round';
     for (const s of lv.built || []) {
       const p = s.split(' ').map((k) => at(...k.split(',').map(Number)));
       g.beginPath(); p.forEach(([x, y], j) => (j ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke();
@@ -32,7 +32,7 @@ const Menu = (() => {
       g.beginPath(); g.roundRect(cx - u * 0.42, cy - u * 0.38, u * 0.84, u * 0.76, 3); g.fill(); g.stroke();
       if (label) { g.fillStyle = '#24324A'; g.fillText(d === 1 ? '1' : `${n}/${d}`, cx, cy + 0.5); }
     }
-    thumbs.set(i, c);
+    thumbs.set(id, c);
     return c;
   }
 
