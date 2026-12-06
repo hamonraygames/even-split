@@ -24,12 +24,13 @@ const Menu = (() => {
       g.fillStyle = COLOURS[col] || COLOURS.blue;
       g.beginPath(); g.arc(...at(x, y), u * 0.36, 0, 7); g.fill();
     }
-    g.font = `800 ${Math.max(u * 0.4, 8)}px system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const label = u >= 14;
+    g.font = `800 ${Math.max(u * 0.4, 7)}px system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle';
     for (const [x, y, n, d, col] of lv.houses) {
       const [cx, cy] = at(x, y);
-      g.fillStyle = '#fff'; g.strokeStyle = COLOURS[col] || COLOURS.blue; g.lineWidth = 2;
+      g.fillStyle = label ? '#fff' : COLOURS[col] || COLOURS.blue; g.strokeStyle = COLOURS[col] || COLOURS.blue; g.lineWidth = 2;
       g.beginPath(); g.roundRect(cx - u * 0.42, cy - u * 0.38, u * 0.84, u * 0.76, 3); g.fill(); g.stroke();
-      g.fillStyle = '#24324A'; g.fillText(d === 1 ? '1' : `${n}/${d}`, cx, cy + 0.5);
+      if (label) { g.fillStyle = '#24324A'; g.fillText(d === 1 ? '1' : `${n}/${d}`, cx, cy + 0.5); }
     }
     thumbs.set(i, c);
     return c;
@@ -38,13 +39,12 @@ const Menu = (() => {
   const starRow = (n) => [1, 2, 3].map((k) => `<svg viewBox="0 0 24 24" class="${k <= n ? 'on' : 'off'}">${STAR}</svg>`).join('');
 
   function levelRow(i, current) {
-    const lv = LEVELS[i], n = starsOf(i), lock = locked(i), best = Score.best(lv.id);
+    const lv = LEVELS[i], n = starsOf(i), best = Score.best(lv.id);
     const b = document.createElement('button');
-    b.className = `lvl ${lock ? 'locked' : n ? 'done' : ''} ${i === current ? 'current' : ''}`;
-    b.disabled = lock;
-    const state = lock ? 'LOCKED' : n ? `SOLVED${best ? ` · ${best.toLocaleString()}` : ''}` : i === current ? 'CURRENT · Ready to play' : 'Ready to play';
+    b.className = `lvl ${n ? 'done' : ''} ${i === current ? 'current' : ''}`;
+    const state = n ? `SOLVED${best ? ` · ${best.toLocaleString()}` : ''}` : i === current ? 'CURRENT · Ready to play' : 'Ready to play';
     b.innerHTML = `<span class="thumb"></span><span class="info"><b>${i + 1}. ${lv.name}</b><small>${state}</small>${n ? `<em>${starRow(n)}</em>` : ''}</span>${lv.gem && Shop.hasGem(i) ? '<span class="gem">◆</span>' : ''}<span class="chev">›</span>`;
-    if (!lock) b.querySelector('.thumb').appendChild(thumb(i));
+    b.querySelector('.thumb').appendChild(thumb(i));
     b.onclick = () => { close(); el('more').style.display = 'none'; el('card').style.display = 'none'; load(i); };
     return b;
   }
@@ -52,9 +52,15 @@ const Menu = (() => {
   function chapterBlock(s, current) {
     const lv = LEVELS[s], n = chapterStars(s), lock = locked(s);
     const sec = document.createElement('section');
-    const need = lock ? `<p class="need">Locked · ${needed(s) - earnedBefore(s)} more ★ needed in ${LEVELS[prevStart(s)].chapter}</p>` : '';
-    sec.innerHTML = `<header><h3>Chapter ${chapters.indexOf(s) + 1} · ${lv.chapter}</h3><span>${n}/30 ★</span></header><p class="blurb">${lv.blurb || ''}</p><div class="bar"><i style="width:${n / 30 * 100}%"></i></div>${need}`;
-    for (let i = s; i < s + 10; i++) sec.appendChild(levelRow(i, current));
+    sec.innerHTML = `<header><h3>Chapter ${chapters.indexOf(s) + 1} · ${lv.chapter}</h3><span>${n}/30 ★</span></header><p class="blurb">${lv.blurb || ''}</p><div class="bar"><i style="width:${n / 30 * 100}%"></i></div>`;
+    if (!lock) { for (let i = s; i < s + 10; i++) sec.appendChild(levelRow(i, current)); return sec; }
+    sec.insertAdjacentHTML('beforeend', `<p class="need">🔒 Locked · ${needed(s) - earnedBefore(s)} more ★ needed in ${LEVELS[prevStart(s)].chapter}</p><div class="strip"></div>`);
+    for (let i = s; i < s + 10; i++) {
+      const t = document.createElement('span');
+      t.className = 'thumb';
+      t.appendChild(thumb(i));
+      sec.lastChild.appendChild(t);
+    }
     return sec;
   }
 

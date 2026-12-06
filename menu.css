@@ -33,3 +33,7 @@
 #menu .info svg.off { fill: rgba(36,50,74,.18); stroke: rgba(36,50,74,.18); }
 #menu .gem { color: #E0900C; font-size: 18px; }
 #menu .chev { font-size: 28px; color: #A3AEC2; }
+#menu .strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; opacity: .55; }
+#menu .strip .thumb { position: relative; width: auto; height: 56px; }
+#menu .strip .thumb::after { content: '🔒'; position: absolute; right: 2px; bottom: 0; font-size: 12px; }
+#menu .strip canvas { max-width: 100%; height: auto; }
