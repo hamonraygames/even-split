@@ -28,10 +28,8 @@
   #info .chip.full { background: #FFE3E0; box-shadow: 0 2px 0 #E8A9A3; color: #B3261E; }
   #info .chip.full small { color: #D98780; }
   #info .chip svg { width: 22px; height: 22px; }
-  #hintBtn { position: relative; pointer-events: auto; border: 0; font: inherit; font-size: 16px; font-weight: 900; }
+  #hintBtn { position: relative; pointer-events: auto; border: 0; padding: 2px 10px; }
   #hintBtn::after { content: ''; position: absolute; inset: -6px; }
-  #hintBtn.empty { color: #A3AEC2; }
-  #hintBtn.empty svg { filter: grayscale(1); opacity: .5; }
   #hint { bottom: max(14px, env(safe-area-inset-bottom)); text-align: center; font-size: 14px; font-weight: 800; }
   #hint span { display: inline-block; max-width: 100%; padding: 4px 12px; border-radius: 12px; background: var(--shade, rgba(36,50,74,.82)); color: #fff; }
   .overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(36,50,74,.55); padding: 16px; box-sizing: border-box; }
@@ -83,6 +81,8 @@
 <script src="audio.js"></script>
 <script src="solver.js"></script>
 <script src="hint-answers.js"></script>
+<script src="hint-text.js"></script>
+<script src="board-thumb.js"></script>
 <script src="hints.js"></script>
 <script src="shop.js"></script>
 <script src="winscreen.js"></script>
@@ -173,11 +173,9 @@ function chips() {
 function update() {
   flow = solveColours(allEdges());
   el('name').textContent = `${levelIndex + 1}. ${level.name}`;
-  const empty = Hints.tokens() < Hints.cost(level) ? ' empty' : '';
-  el('info').innerHTML = `<div class="chips">${chips().join('')}<button id="hintBtn" class="chip${empty}" aria-label="Hint"><svg viewBox="0 0 24 24">${ICONS.hint}</svg>${Hints.tokens()}<small>/${Hints.MAX}</small></button></div>`;
+  el('info').innerHTML = `<div class="chips">${chips().join('')}<button id="hintBtn" class="chip" aria-label="Puzzle tips"><svg viewBox="0 0 24 24">${ICONS.hint}</svg></button></div>`;
 }
 
-const flows = (edges) => !trapped(edges) && !!solveColours(edges);
 function say(text) { el('hint').firstChild.textContent = text; }
 
 // An invalid move is drawn with a no-entry sign and never added to the pipe.
@@ -326,15 +324,13 @@ function checkWin() {
   if ([...nodesOf(allEdges())].some((k) => spills(k, allEdges())) || separatorSpills(level, allEdges(), flow.parts).size) return say('Every house is right, but some water is spilling.');
   solved = true;
   Sound.play('win');
-  const earned = stars() === 3 && starsOf(levelIndex) < 3 && Hints.tokens() < Hints.MAX;
-  if (earned) Hints.add(1);
   update();
   try { localStorage.setItem(`even-split-${level.id}`, '1'); localStorage.setItem(`even-split-stars-${level.id}`, Math.max(starsOf(levelIndex), stars())); } catch {}
   const gem = level.gem && allEdges().flat().includes(key(...level.gem));
   Score.record();
   if (gem) try { localStorage.setItem(`even-split-gem-${level.id}`, '1'); } catch {}
   const i = levelIndex, last = i === LEVELS.length - 1;
-  setTimeout(() => solved && levelIndex === i && card(level.finale ? 'Chapter complete!' : 'Even!', (level.finale || level.why) + (gem ? ' ◆ Gem collected!' : '') + (earned ? ' You earned a hint.' : ''), last ? 'Play again' : 'Next', () => (!last && locked(levelIndex + 1) ? el('levels').click() : load(last ? 0 : levelIndex + 1)), stars(), winStats()), 700);
+  setTimeout(() => solved && levelIndex === i && card(level.finale ? 'Chapter complete!' : 'Even!', (level.finale || level.why) + (gem ? ' ◆ Gem collected!' : ''), last ? 'Play again' : 'Next', () => (!last && locked(levelIndex + 1) ? el('levels').click() : load(last ? 0 : levelIndex + 1)), stars(), winStats()), 700);
 }
 
 const starsOf = (i) => { try { const id = LEVELS[i].id; return +localStorage.getItem(`even-split-stars-${id}`) || (localStorage.getItem(`even-split-${id}`) ? 1 : 0); } catch { return 0; } };
@@ -410,10 +406,7 @@ el('openMore').onclick = () => { el('more').style.display = 'flex'; };
 el('moreClose').onclick = () => { el('more').style.display = 'none'; };
 el('openSettings').onclick = openSettings;
 el('settingsBack').onclick = () => { el('settings').style.display = 'none'; };
-el('info').onclick = (e) => { if (!e.target.closest('#hintBtn') || solved || drawing) return; say(Hints.take(level, strokes.flat().map(([a, b]) => `${a}>${b}`), (e) => {
-  const [a, b] = e.split('>'), now = [...built, ...strokes.flat()];
-  return !startError(a) && !refusal(a, b, now) && flows([...now, [a, b]]);
-})); update(); };
+el('info').onclick = (e) => { if (e.target.closest('#hintBtn') && !solved && !drawing) Hints.open(); };
 el('restart').onclick = () => load(levelIndex);
 el('openShop').onclick = () => Shop.open();
 el('shopClose').onclick = () => { el('shop').style.display = 'none'; };
@@ -647,7 +640,6 @@ function draw(t) {
     ctx.beginPath(); ctx.roundRect(cx - cell * 0.42, cy - cell * 0.42, cell * 0.84, cell * 0.84, cell * 0.12); ctx.fill();
   }
 
-  for (const [a, b] of Hints.edges(level)) line(a, b, cell * 0.56, 'rgba(255,180,0,.55)');
   const edges = allEdges();
   const roads = edges.filter((e) => !isTunnel(e));
   for (const [a, b] of roads) line(a, b, cell * 0.46, THEME.pipeEdge);
