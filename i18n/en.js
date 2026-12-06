@@ -7,7 +7,7 @@ addLang('en', 'English', {
   solved: 'SOLVED', current: 'CURRENT', ready: 'Ready to play',
   balance: '★ {stars} to spend · ◆ {gems} gems', inUse: 'In use', yours: 'Yours', use: 'Use', isOn: '✓ On',
   collect: 'Collect {n} more ◆ to unlock', starsNeeded: '{n} more ★ needed', readyToBuy: 'Ready to buy',
-  theme_simple: 'Simple', theme_meadow: 'Meadow', theme_sunset: 'Sunset', theme_night: 'Night', theme_candy: 'Candy', theme_mono: 'Mono', theme_gold: 'Gold',
+  theme_simple: 'Simple', theme_meadow: 'Meadow', theme_hacker: 'Hacker', secretTeaser: 'Signal weak. Something out there still blinks.', secretFound: 'ACCESS GRANTED', secretText: 'You caught the stray bit. It left a key behind, and something in the shop just woke up.', theme_sunset: 'Sunset', theme_night: 'Night', theme_candy: 'Candy', theme_mono: 'Mono', theme_gold: 'Gold',
   even: 'Even!', chapterDone: 'Chapter complete!', gemGot: ' ◆ Gem collected!',
   introText: 'Water splits evenly wherever a pipe forks. Give every house exactly its share.',
   newBest: 'New best!', best: 'Best {n}', max: 'max {n}', ofN: 'of {n}', bestN: 'best {n}', points: '{n} points',

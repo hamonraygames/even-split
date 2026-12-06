@@ -27,7 +27,7 @@ const BoardThumb = (() => {
       c.fillStyle = fill; c.fill(); c.strokeStyle = edge; c.lineWidth = cell * 0.04; c.stroke();
     };
     const text = (s, x, y, size, ink, halo, maxWidth) => {
-      c.font = `800 ${cell * size}px ui-rounded, system-ui, sans-serif`;
+      c.font = `800 ${cell * size}px ${THEME.font}`;
       if (halo) { c.strokeStyle = halo; c.lineWidth = cell * 0.09; c.strokeText(s, x, y, maxWidth); }
       c.fillStyle = ink; c.fillText(s, x, y, maxWidth);
     };

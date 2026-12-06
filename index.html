@@ -13,10 +13,10 @@
 </script>
 <link rel="stylesheet" href="menu.css">
 <style>
-  html, body { margin: 0; height: 100%; overflow: hidden; touch-action: manipulation; background: var(--bg, #CFE8B5); font-family: ui-rounded, system-ui, sans-serif; -webkit-user-select: none; user-select: none; color: var(--text, #24324A); }
+  html, body { margin: 0; height: 100%; overflow: hidden; touch-action: manipulation; background: var(--bg, #CFE8B5); font-family: var(--font, ui-rounded, system-ui, sans-serif); -webkit-user-select: none; user-select: none; color: var(--text, #24324A); }
   canvas { display: block; touch-action: none; }
   .hud { position: fixed; left: 14px; right: 14px; pointer-events: none; }
-  #top { top: max(8px, env(safe-area-inset-top)); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; font-size: 18px; font-weight: 800; }
+  #top { top: max(8px, env(safe-area-inset-top)); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; font-size: 18px; font-weight: 800; font-family: ui-rounded, system-ui, sans-serif; }
   #top > span:last-child { justify-self: end; }
   #top > span:not(#name) { white-space: nowrap; }
   #name { max-width: 120px; text-align: center; font-size: 15px; line-height: 1.1; color: var(--text, #24324A); }
@@ -60,6 +60,15 @@
   .themeCard.on { border-color: #4CC26E; }
   .themeCard canvas { width: 100%; }
   .themeCard .lock { width: 18px; height: 18px; margin-inline-start: 4px; vertical-align: -2px; }
+  #menu section header span { white-space: nowrap; }
+  .themeCard.secret { border-color: #12432C; }
+  .themeCard.secret canvas { animation: glitch 4s steps(1) infinite; }
+  @keyframes glitch { 0%, 92%, 100% { transform: none; filter: none; } 94% { transform: translateX(5px) skewX(6deg); filter: hue-rotate(60deg); } 96% { transform: translateX(-6px); filter: brightness(2); } 98% { transform: skewX(-8deg); } }
+  #secret { background: rgba(0,0,0,.88); z-index: 6; font-family: ui-monospace, Menlo, Consolas, monospace; }
+  #secret .card { background: #050B08; color: #39FF9C; border: 2px solid #39FF9C; box-shadow: 0 0 40px rgba(57,255,156,.45); animation: glitch .9s steps(1) 2; }
+  #secret p { color: #A8F5CB; }
+  #secret svg { width: 120px; align-self: center; filter: drop-shadow(0 0 12px #39FF9C); animation: pop .8s cubic-bezier(.3,1.6,.5,1) backwards; }
+  #secret button { background: #39FF9C; box-shadow: 0 6px 0 #0E8A4F; color: #04140C; }
   .shopRow button { width: 80px; height: 38px; border: 0; border-radius: 14px; background: #4CC26E; color: #fff; font: inherit; font-size: 16px; font-weight: 800; box-shadow: 0 4px 0 #2F9450; }
   .shopRow button:disabled { background: #fff; box-shadow: 0 4px 0 #C6D2E3; color: #8A96AB; }
   #openShop { background: #FFC233; box-shadow: 0 6px 0 #B9871A; color: #24324A; }
@@ -84,6 +93,7 @@
 <div id="settings" class="page"><div class="pageTop"><button id="settingsBack" class="pageBack" data-t-label="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 data-t="settings"></h1></div><div id="settingsRows" class="pageBody"></div></div>
 <div id="shop" class="page"><div class="pageTop"><button id="shopClose" class="pageBack" data-t-label="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 data-t="shop"></h1></div><div id="shopList" class="pageBody"><p id="shopBalance"></p></div></div>
 <div id="card" class="overlay"><div class="card"><div id="cardStars"></div><h1 id="cardTitle"></h1><p id="cardText"></p><div id="cardStats"></div><button id="cardBtn"></button><button id="cardRetry" data-t="retry"></button></div></div>
+<div id="secret" class="overlay"><div class="card"><svg viewBox="0 0 24 24"><path d="M4 8h4.500a2.500 2.500 0 1 1 5 0H18v4.500a2.500 2.500 0 1 1 0 5V21H4z" fill="#0A2A1C" stroke="#39FF9C" stroke-width="1.200" stroke-linejoin="round"/><path d="M8 13l2.500 2L8 17M12 17.500h3" fill="none" stroke="#5CF2FF" stroke-width="1.200"/></svg><h1 data-t="secretFound"></h1><p data-t="secretText"></p><button id="secretShop" data-t="shop"></button></div></div>
 <script src="i18n.js"></script>
 <script src="i18n/en.js"></script>
 <script src="i18n/es.js"></script>
@@ -105,6 +115,7 @@
 <script src="hints.js"></script>
 <script src="themes.js"></script>
 <script src="shop.js"></script>
+<script src="secret.js"></script>
 <script src="winscreen.js"></script>
 <script src="score.js"></script>
 <script src="share.js"></script>
@@ -426,7 +437,7 @@ el('levels').onclick = Menu.open;
 function pointerCell(e) {
   return key(Math.floor((e.clientX - ox) / cell), Math.floor((e.clientY - oy) / cell));
 }
-canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); startAt(pointerCell(e)); });
+canvas.addEventListener('pointerdown', (e) => { if (Secret.tap(pointerCell(e))) return; canvas.setPointerCapture(e.pointerId); startAt(pointerCell(e)); });
 canvas.addEventListener('pointermove', (e) => { if (drawing) dragTo(pointerCell(e)); });
 canvas.addEventListener('pointerup', () => { if (drawing) finish(); });
 canvas.addEventListener('pointercancel', () => { if (drawing) finish(); });
@@ -519,7 +530,7 @@ function spot(x, y, w, h, flex) {
 }
 
 function pill(x, y, text, bg, fg, flex = false, edge = null) {
-  ctx.font = `800 ${Math.round(cell * 0.2)}px ui-rounded, system-ui, sans-serif`;
+  ctx.font = `800 ${Math.round(cell * 0.2)}px ${THEME.font}`;
   const w = ctx.measureText(text).width + cell * 0.18, h = cell * 0.3;
   [x, y] = spot(x, y, w, h, flex);
   ctx.fillStyle = bg;
@@ -584,7 +595,7 @@ function tile(shape, x, y, fill, edge, text = '', t = 0, ink = '#fff', r = cell 
   ctx.fillStyle = fill; ctx.strokeStyle = edge; ctx.lineWidth = cell * 0.045; ctx.lineJoin = 'round';
   SHAPES[shape](x, y, r, t);
   if (!text) return;
-  ctx.font = `800 ${Math.round(cell * (text.length > 4 ? 0.15 : 0.21))}px ui-rounded, system-ui, sans-serif`;
+  ctx.font = `800 ${Math.round(cell * (text.length > 4 ? 0.15 : 0.21))}px ${THEME.font}`;
   ctx.strokeStyle = ink === '#fff' ? edge : '#fff'; ctx.lineWidth = cell * 0.05;
   ctx.strokeText(text, x, y + 1, cell * 0.8);
   ctx.fillStyle = ink; ctx.fillText(text, x, y + 1, cell * 0.8);
@@ -601,7 +612,7 @@ const waterColour = (a, b) => WATER[blend(colours.filter((c) => flow.parts[c].al
 
 function pillParts(x, y, parts, bg, flex = false) {
   if (direction() === 'rtl') parts.reverse();
-  ctx.font = `800 ${Math.round(cell * 0.2)}px ui-rounded, system-ui, sans-serif`;
+  ctx.font = `800 ${Math.round(cell * 0.2)}px ${THEME.font}`;
   const gap = cell * 0.08, widths = parts.map(([text]) => ctx.measureText(text).width);
   const w = widths.reduce((a, b) => a + b, 0) + gap * (parts.length - 1) + cell * 0.18, h = cell * 0.3;
   [x, y] = spot(x, y, w, h, flex);
@@ -618,7 +629,7 @@ function branchLabel(a, b, parts, force) {
   let best;
   search: for (const k of [0.2, 0.17]) {
     const size = Math.round(cell * k), gap = size * 0.3;
-    ctx.font = `800 ${size}px ui-rounded, system-ui, sans-serif`;
+    ctx.font = `800 ${size}px ${THEME.font}`;
     const widths = parts.map(([text]) => ctx.measureText(text).width);
     const w = widths.reduce((t, v) => t + v, 0) + gap * (parts.length - 1);
     for (const t of [0.42, 0.57, 0.3, 0.7, 0.2, 0.8]) {
@@ -632,7 +643,7 @@ function branchLabel(a, b, parts, force) {
   const { r, y, size, gap, widths } = best;
   taken.push(r);
   late.push(() => {
-    ctx.font = `800 ${size}px ui-rounded, system-ui, sans-serif`;
+    ctx.font = `800 ${size}px ${THEME.font}`;
     ctx.textAlign = 'left'; ctx.lineJoin = 'round'; ctx.lineWidth = size * 0.35; ctx.strokeStyle = 'rgba(255,255,255,.9)';
     let px = r[0] + 3;
     parts.forEach(([text, colour], i) => { ctx.strokeText(text, px, y + 1); ctx.fillStyle = parts.length > 1 ? colour : '#24324A'; ctx.fillText(text, px, y + 1); px += widths[i] + gap; });
@@ -655,6 +666,7 @@ function draw(time) {
 
   if (groundTheme !== THEME.id) paintGround();
   ctx.drawImage(ground, 0, 0, W, H);
+  Secret.draw(t);
 
   for (const k of bridges) {
     const [cx, cy] = centre(k);
@@ -772,7 +784,7 @@ function draw(time) {
     }
     Art.spring(ctx, THEME, gx, gy, cell, WATER[c], EDGE[c]);
     ctx.fillStyle = inkOn(WATER[c]);
-    ctx.font = `800 ${Math.round(cell * 0.3)}px ui-rounded, system-ui, sans-serif`;
+    ctx.font = `800 ${Math.round(cell * 0.3)}px ${THEME.font}`;
     ctx.fillText(fraction(amount), gx, gy + 1);
   }
 
@@ -830,7 +842,8 @@ function draw(time) {
   for (const [x, y, c] of level.filters || []) {
     const [cx, cy] = centre(key(x, y));
     tile('filter', cx, cy, WATER[c], EDGE[c]);
-    ctx.fillStyle = inkOn(WATER[c]); ctx.font = `800 ${Math.round(cell * 0.15)}px ui-rounded, system-ui, sans-serif`; ctx.fillText(t('only'), cx, cy + cell * 0.13, cell * 0.5);
+    ctx.fillStyle = inkOn(WATER[c]); ctx.font = `800 ${Math.round(cell * 0.15)}px ${THEME.font}`; ctx.fillText(t('only'), cx, cy + cell * 0.13, cell * 0.5);
+    ctx.fillStyle = inkOn(WATER[c]); ctx.font = `800 ${Math.round(cell * 0.15)}px ${THEME.font}`; ctx.fillText('only', cx, cy + cell * 0.13);
   }
   for (const [x, y, c] of level.painters || []) tile('painter', ...centre(key(x, y)), WATER[c], EDGE[c]);
   for (const [x, y, p] of level.pumps || []) tile('pump', ...centre(key(x, y)), '#4CC26E', '#2F9450', `×${p}`, time);
@@ -877,7 +890,7 @@ function draw(time) {
       ctx.stroke();
     }
     const lines = h.wants.length;
-    ctx.font = `800 ${Math.round(cell * (lines > 1 ? 0.2 : 0.26))}px ui-rounded, system-ui, sans-serif`;
+    ctx.font = `800 ${Math.round(cell * (lines > 1 ? 0.2 : 0.26))}px ${THEME.font}`;
     h.wants.forEach((w, i) => {
       ctx.fillStyle = w.c === 'mix' ? WATER.mix : colours.length > 1 ? INK[w.c] : THEME.houseInk;
       ctx.fillText(level.equal ? '=' : w.d === 1 ? `${w.n}` : `${w.n}/${w.d}`, cx, cy + s * 0.18 + (i - (lines - 1) / 2) * cell * 0.2);
