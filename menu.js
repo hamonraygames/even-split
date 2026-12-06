@@ -8,12 +8,12 @@ const Menu = (() => {
     const id = `${THEME.id} ${i}`;
     if (thumbs.has(id)) return thumbs.get(id);
     const lv = LEVELS[i], c = document.createElement('canvas'), g = c.getContext('2d');
-    const u = Math.min(72 / lv.cols, 56 / lv.rows), dpr = 2;
-    c.width = lv.cols * u * dpr; c.height = lv.rows * u * dpr;
-    c.style.width = `${lv.cols * u}px`; c.style.height = `${lv.rows * u}px`;
+    const W = 76, H = 60, dpr = 2, u = Math.min(W / lv.cols, H / lv.rows);
+    c.width = W * dpr; c.height = H * dpr;
     g.scale(dpr, dpr);
-    const at = (x, y) => [(x + 0.5) * u, (y + 0.5) * u];
-    g.fillStyle = THEME.bg; g.fillRect(0, 0, lv.cols * u, lv.rows * u);
+    const ox = (W - lv.cols * u) / 2, oy = (H - lv.rows * u) / 2;
+    const at = (x, y) => [ox + (x + 0.5) * u, oy + (y + 0.5) * u];
+    g.fillStyle = THEME.bg; g.fillRect(0, 0, W, H);
     for (const [x, y] of lv.rocks) Art.rock(g, THEME, ...at(x, y), u, x, y);
     g.strokeStyle = THEME.pipeEdge; g.lineWidth = u * 0.22; g.lineCap = 'round';
     for (const s of lv.built || []) {
@@ -24,13 +24,10 @@ const Menu = (() => {
       g.fillStyle = COLOURS[col] || COLOURS.blue;
       g.beginPath(); g.arc(...at(x, y), u * 0.36, 0, 7); g.fill();
     }
-    const label = u >= 14;
-    g.font = `800 ${Math.max(u * 0.4, 7)}px system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle';
     for (const [x, y, n, d, col] of lv.houses) {
       const [cx, cy] = at(x, y);
-      g.fillStyle = label ? '#fff' : COLOURS[col] || COLOURS.blue; g.strokeStyle = COLOURS[col] || COLOURS.blue; g.lineWidth = 2;
-      g.beginPath(); g.roundRect(cx - u * 0.42, cy - u * 0.38, u * 0.84, u * 0.76, 3); g.fill(); g.stroke();
-      if (label) { g.fillStyle = '#24324A'; g.fillText(d === 1 ? `${n}` : `${n}/${d}`, cx, cy + 0.5); }
+      g.fillStyle = COLOURS[col] || COLOURS.blue;
+      g.beginPath(); g.roundRect(cx - u * 0.4, cy - u * 0.4, u * 0.8, u * 0.8, u * 0.2); g.fill();
     }
     thumbs.set(id, c);
     return c;
