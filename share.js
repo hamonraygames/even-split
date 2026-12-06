@@ -39,26 +39,30 @@ function shareCanvas() {
   g.fillStyle = getComputedStyle(document.body).backgroundColor;
   g.fillRect(0, 0, SHARE_SIZE, SHARE_SIZE);
 
-  const dpr = canvas.width / W, pad = cell * 0.3;
-  const sx = ox - pad, sy = oy - pad, sw = cell * level.cols + 2 * pad, sh = cell * level.rows + 2 * pad;
+  const dpr = canvas.width / W;
+  const [xs, ys] = [0, 1].map((i) => [...allEdges().flat(), ...springs.keys(), ...houses.keys(), ...devices].map((k) => cellOf(k)[i]));
+  const pad = cell * 0.75;
+  const x0 = Math.max(0, ox + Math.min(...xs) * cell - pad), x1 = Math.min(W, ox + (Math.max(...xs) + 1) * cell + pad);
+  const y0 = Math.max(0, oy + Math.min(...ys) * cell - pad), y1 = Math.min(H, oy + (Math.max(...ys) + 1) * cell + pad);
   const box = { x: 60, y: 60, w: 960, h: 520 };
-  const k = Math.min(box.w / sw, box.h / sh);
-  g.drawImage(canvas, sx * dpr, sy * dpr, sw * dpr, sh * dpr, box.x + (box.w - sw * k) / 2, box.y + (box.h - sh * k) / 2, sw * k, sh * k);
+  const k = Math.min(box.w / (x1 - x0), box.h / (y1 - y0));
+  const w = (x1 - x0) * k, h = (y1 - y0) * k;
+  g.drawImage(canvas, x0 * dpr, y0 * dpr, (x1 - x0) * dpr, (y1 - y0) * dpr, box.x + (box.w - w) / 2, box.y + (box.h - h) / 2, w, h);
 
-  roundRect(g, 40, 600, 1000, 440, 48, '#fff');
-  text(g, level.name, 540, 685, 64, '#24324A');
-  drawStars(g, 540, 700, stars());
-  text(g, `${Score.last.score.toLocaleString()} points`, 540, 900, 56, '#E0780C');
+  roundRect(g, 40, 600, 1000, 415, 48, '#fff');
+  text(g, level.name, 540, 672, 64, '#24324A');
+  drawStars(g, 540, 690, stars());
+  text(g, `${Score.last.score.toLocaleString()} points`, 540, 880, 56, '#E0780C');
 
   const tiles = statRows().filter((r) => r.label !== 'Gem' || r.value !== '–').slice(0, 4);
   const tw = 220, gap = 16, left = 540 - (tiles.length * tw + (tiles.length - 1) * gap) / 2;
   tiles.forEach((r, i) => {
     const x = left + i * (tw + gap);
-    roundRect(g, x, 925, tw, 100, 24, '#F1F5FA');
-    text(g, r.value, x + tw / 2, 970, 40, '#24324A');
-    text(g, r.label.toUpperCase(), x + tw / 2, 1005, 20, '#6B778C');
+    roundRect(g, x, 905, tw, 90, 24, '#F1F5FA');
+    text(g, r.value, x + tw / 2, 947, 38, '#24324A');
+    text(g, r.label.toUpperCase(), x + tw / 2, 981, 20, '#6B778C');
   });
-  text(g, 'Even Split', 540, 1070, 30, 'rgba(36,50,74,.7)');
+  text(g, 'Even Split', 540, 1055, 30, 'rgba(36,50,74,.7)');
   return out;
 }
 
@@ -80,4 +84,4 @@ addEventListener('DOMContentLoaded', () => {
   el('cardBtn').insertAdjacentHTML('afterend', '<button id="cardShare">Share</button>');
   el('cardShare').onclick = shareResult;
 });
-document.head.insertAdjacentHTML('beforeend', '<style>#cardShare { background: #E9EEF5; box-shadow: 0 6px 0 #C6D2E3; color: #24324A; }</style>');
+document.head.insertAdjacentHTML('beforeend', '<style>#cardShare { display: none; background: #E9EEF5; box-shadow: 0 6px 0 #C6D2E3; color: #24324A; }</style>');

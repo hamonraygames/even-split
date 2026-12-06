@@ -1,7 +1,8 @@
 const jumps = (edges) => edges.filter(([a, b]) => { const [ax, ay] = cellOf(a), [bx, by] = cellOf(b); return Math.abs(ax - bx) + Math.abs(ay - by) === 2; }).length;
 const splitCount = (min) => { const edges = [...built, ...strokes.flat()]; return [...nodesOf(edges)].filter((k) => splits(k, edges) >= min).length; };
 const gemTaken = () => !!level.gem && allEdges().flat().includes(key(...level.gem));
-const wasted = () => { const sum = (t, f) => t + f; const got = [...houses.keys()].reduce((t, k) => t + mixTotal(k), 0); const given = [...springs.values()].reduce((t, s) => sum(t, s.amount), 0); return Math.max(0, given - got); };
+const lossy = () => ['mills', 'filters', 'painters', 'weirs', 'rain'].some((t) => level[t] && level[t].length !== 0);
+const wasted = () => Math.max(0, [...springs.values()].reduce((t, s) => t + s.amount, 0) - [...houses.keys()].reduce((t, k) => t + mixTotal(k), 0));
 
 // One row per resource. Add a new kind here: label, icon (key of ICONS), used(), max/best (optional).
 const STATS = [
@@ -22,7 +23,7 @@ function statRows() {
     });
   if (level.gem) rows.push({ label: 'Gem', value: gemTaken() ? '◆' : '–', sub: gemTaken() ? 'collected' : 'missed' });
   const w = wasted();
-  rows.push({ label: 'Water wasted', value: w < 1e-7 ? 'None' : `${Math.round(w * 100)}%`, sub: w < 1e-7 ? 'perfect' : 'of the spring' });
+  if (!lossy()) rows.push({ label: 'Water wasted', value: w < 1e-7 ? 'None' : `${Math.round(w * 100)}%`, sub: w < 1e-7 ? 'perfect' : 'of the spring' });
   return rows;
 }
 
