@@ -790,8 +790,12 @@ function draw(t) {
     ctx.lineCap = 'round';
   }
 
+  const TUNNEL_IDS = [['#FF9A3D', 'circle'], ['#1FB5A6', 'triangle'], ['#E86AB0', 'square'], ['#8E7CFF', 'star'], ['#7BC043', 'diamond']];
+  const star = [...Array(10)].map((_, j) => [Math.sin(j * Math.PI / 5) * (j % 2 ? 0.45 : 1), -Math.cos(j * Math.PI / 5) * (j % 2 ? 0.45 : 1)]);
+  const GLYPH = { triangle: [[0, -1], [0.95, 0.75], [-0.95, 0.75]], square: [[-0.8, -0.8], [0.8, -0.8], [0.8, 0.8], [-0.8, 0.8]], diamond: [[0, -1], [1, 0], [0, 1], [-1, 0]], star };
   tunnels.forEach(([a, b], i) => {
-    [[a, 'in'], [b, 'out']].forEach(([k, label]) => {
+    const [tint, glyph] = TUNNEL_IDS[i % TUNNEL_IDS.length];
+    [[a, true], [b, false]].forEach(([k, entrance]) => {
       const [cx, cy] = centre(k);
       const on = flow ? colours.filter((c) => flow.parts[c].water.get(k) > 1e-9) : [];
       const arch = (r, top, bottom) => { ctx.beginPath(); ctx.moveTo(cx - r, bottom); ctx.lineTo(cx - r, top + r); ctx.arc(cx, top + r, r, Math.PI, 0); ctx.lineTo(cx + r, bottom); ctx.closePath(); };
@@ -799,11 +803,19 @@ function draw(t) {
       ctx.lineJoin = 'round'; ctx.lineWidth = w;
       ctx.fillStyle = '#4C5870'; ctx.strokeStyle = '#2F394E';
       arch(cell * 0.3, cy - cell * 0.32, cy + cell * 0.26); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = on.length ? WATER[blend(on)] : '#2F394E'; ctx.strokeStyle = '#1B2233';
+      ctx.fillStyle = on.length ? WATER[blend(on)] : entrance ? '#0B101C' : '#6B7A96'; ctx.strokeStyle = '#1B2233';
       arch(cell * 0.18, cy - cell * 0.2, cy + cell * 0.26); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#8592AA'; ctx.strokeStyle = '#2F394E';
       ctx.beginPath(); ctx.roundRect(cx - cell * 0.36, cy + cell * 0.24, cell * 0.72, cell * 0.08, cell * 0.04); ctx.fill(); ctx.stroke();
-      pill(cx, cy + cell * 0.38, `${label} ${i + 1}`, '#4C5870', '#fff', false, '#2F394E');
+      if (!entrance) { ctx.strokeStyle = '#fff'; ctx.lineWidth = w * 0.8; arch(cell * 0.3, cy - cell * 0.32, cy + cell * 0.26); ctx.stroke(); }
+      ctx.strokeStyle = on.length ? '#fff' : '#C9D2E3'; ctx.lineWidth = cell * 0.05; ctx.lineCap = 'round';
+      const d = entrance ? 1 : -1, ay = cy + cell * 0.03;
+      ctx.beginPath(); ctx.moveTo(cx - cell * 0.09, ay - d * cell * 0.05); ctx.lineTo(cx, ay + d * cell * 0.05); ctx.lineTo(cx + cell * 0.09, ay - d * cell * 0.05); ctx.stroke();
+      const gx = cx, gy = cy + cell * 0.5, gr = cell * 0.15;
+      ctx.fillStyle = tint; ctx.strokeStyle = '#2F394E'; ctx.lineWidth = w;
+      circle(gx, gy, gr * 1.25); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff';
+      if (glyph === 'circle') { circle(gx, gy, gr * 0.6); ctx.fill(); } else { polygon(gx, gy, gr * 0.8, GLYPH[glyph]); ctx.fill(); }
     });
   });
   for (const [x, y, c] of level.filters || []) {
