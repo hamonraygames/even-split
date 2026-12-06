@@ -609,6 +609,24 @@ function pillParts(x, y, parts, bg, flex = false) {
   ctx.textAlign = 'center';
 }
 
+function branchLabel(a, b, parts) {
+  const [ax, ay] = centre(a), [bx, by] = centre(b), d = Math.hypot(bx - ax, by - ay);
+  const size = Math.round(cell * 0.2), gap = size * 0.3;
+  ctx.font = `800 ${size}px ui-rounded, system-ui, sans-serif`;
+  const widths = parts.map(([text]) => ctx.measureText(text).width);
+  const w = widths.reduce((t, v) => t + v, 0) + gap * (parts.length - 1), h = size;
+  for (const t of [0.42, 0.57, 0.3, 0.7]) {
+    const x = ax + (bx - ax) * t, y = ay + (by - ay) * t, r = [x - w / 2 - 3, y - h / 2 - 2, x + w / 2 + 3, y + h / 2 + 2];
+    if (taken.some((q) => hit(r, q))) continue;
+    taken.push(r);
+    ctx.textAlign = 'left'; ctx.lineJoin = 'round'; ctx.lineWidth = size * 0.35; ctx.strokeStyle = 'rgba(255,255,255,.9)';
+    let px = r[0] + 3;
+    parts.forEach(([text, colour], i) => { ctx.strokeText(text, px, y + 1); ctx.fillStyle = parts.length > 1 ? colour : '#24324A'; ctx.fillText(text, px, y + 1); px += widths[i] + gap; });
+    ctx.textAlign = 'center';
+    return;
+  }
+}
+
 function draw(t) {
   ctx.clearRect(0, 0, W, H);
   taken = [];
@@ -701,16 +719,11 @@ function draw(t) {
       arrows(ax, ay, ax + (bx - ax) * end, ay + (by - ay) * end, t);
     }
 
-    for (const [a, b] of roads) {
-      if (houses.has(b) || (springs.has(a) && outCount(a, edges) === 1)) continue;
-      if (flow.along(a, b) < 1e-9 && built.some(([x, y]) => x === a && y === b)) continue;
-      if (!springs.has(a) && inCount(a, edges) === 1 && outCount(a, edges) === 1) continue;
-      const [ax, ay] = centre(a), [bx, by] = centre(b);
-      const t = Math.abs(ax - bx) + Math.abs(ay - by) > cell * 1.5 ? 0.25 : 0.5;
-      const x = ax + (bx - ax) * t, y = ay + (by - ay) * t;
-      if (colours.length === 1) pill(x, y, fraction(flow.along(a, b)), '#fff', '#24324A', true);
-      else pillParts(x, y, colours.filter((c) => flow.parts[c].along(a, b) > 1e-9).map((c) => [fraction(flow.parts[c].along(a, b)), INK[c]]), '#fff', true);
-    }
+    const labelled = new Set();
+    roads.filter(([a, b]) => !houses.has(b) && !(springs.has(a) && outCount(a, edges) === 1) && flow.along(a, b) > 1e-9
+      && (springs.has(a) || inCount(a, edges) > 1 || outCount(a, edges) > 1))
+      .sort((p, q) => flow.along(...q) - flow.along(...p))
+      .forEach(([a, b]) => !labelled.has(`${b}>${a}`) && labelled.add(`${a}>${b}`) && branchLabel(a, b, colours.filter((c) => flow.parts[c].along(a, b) > 1e-9).map((c) => [fraction(flow.parts[c].along(a, b)), INK[c]])));
     for (const k of nodesOf(edges)) {
       const water = flow.water.get(k) || 0;
       if (outCount(k, edges) < 2 || water < 1 + 1e-9) continue;
