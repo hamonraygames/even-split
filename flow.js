@@ -149,10 +149,20 @@ function fraction(x) {
   return x.toFixed(3);
 }
 
-function mixedAt(parts, colours, k) {
-  if (!parts.brown) return false;
-  const at = (c) => parts[c].water.get(k) || 0;
-  return at('brown') > 1e-9 && colours.some((c) => c !== 'brown' && at(c) > 1e-9);
+// A garden wants clean and brown water, so it is the only place they may meet.
+function isGarden(lv, k) {
+  const wants = lv.houses.filter(([x, y]) => `${x},${y}` === k).map(([, , , , c]) => c || 'blue');
+  return wants.includes('brown') && wants.some((c) => c !== 'brown');
 }
 
-if (typeof module !== 'undefined') module.exports = { mixedAt, dryMills, solveFlow, solveColourFlows, solveDrains, tiltWeight, filterKeep, trapped, fraction };
+function mixedAt(parts, colours, k, lv) {
+  if (!parts.brown) return false;
+  const at = (c) => parts[c].water.get(k) || 0;
+  return at('brown') > 1e-9 && colours.some((c) => c !== 'brown' && at(c) > 1e-9) && !isGarden(lv, k);
+}
+
+function anyMixed(parts, colours, lv) {
+  return !!parts.brown && [...parts.brown.water.keys()].some((k) => mixedAt(parts, colours, k, lv));
+}
+
+if (typeof module !== 'undefined') module.exports = { isGarden, mixedAt, anyMixed, dryMills, solveFlow, solveColourFlows, solveDrains, tiltWeight, filterKeep, trapped, fraction };

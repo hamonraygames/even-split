@@ -320,7 +320,7 @@ const spills = (k, edges) => !houses.has(k) && outCount(k, edges) === 0 && (flow
 function checkWin() {
   if (!flow) return;
   const ok = [...houses].every(([k, h]) => houseRight(k, h))
-    && ![...(flow.parts.brown ? flow.parts.brown.water.keys() : [])].some((k) => mixedAt(flow.parts, colours, k))
+    && !anyMixed(flow.parts, colours, level)
     && !(level.thin || []).some(([x, y, n, d]) => thinOver(key(x, y), n / d))
     && !dryMills(flow.parts).size;
   if (!ok) return;
@@ -710,7 +710,7 @@ function draw(t) {
       const [cx, cy] = centre(k);
       pill(cx, cy - cell * 0.42, `${fraction(water)} in`, THEME.shade, '#fff', true);
     }
-    for (const k of nodesOf(edges)) if (mixedAt(flow.parts, colours, k) && !edges.some(([a, b]) => b === k && mixedAt(flow.parts, colours, a))) { const [cx, cy] = centre(k); pill(cx, cy - cell * 0.42, 'mixed!', '#F0524F', '#fff', true, '#A92B28'); }
+    for (const k of nodesOf(edges)) if (mixedAt(flow.parts, colours, k, level) && !edges.some(([a, b]) => b === k && mixedAt(flow.parts, colours, a, level))) { const [cx, cy] = centre(k); pill(cx, cy - cell * 0.42, 'mixed!', '#F0524F', '#fff', true, '#A92B28'); }
     const tip = drawing && drawing.cells[drawing.cells.length - 1];
     for (const k of nodesOf(edges)) {
       if (springs.has(k) || houses.has(k) || k === tip || outCount(k, edges) > 0 || dry.has(k)) continue;
@@ -819,9 +819,10 @@ function draw(t) {
   for (const [k, h] of houses) {
     const [cx, cy] = centre(k), s = cell * 0.36;
     const right = houseRight(k, h);
+    const garden = isGarden(level, k);
     const plant = !h.cleans && h.wants.every((w) => w.c === 'brown');
     const kinds = [...new Set(h.wants.map((w) => w.c))];
-    const edge = EDGE[kinds.length > 1 ? 'mix' : kinds[0]];
+    const edge = garden ? '#2F7A3A' : EDGE[kinds.length > 1 ? 'mix' : kinds[0]];
     const roofs = h.cleans ? [WATER.brown, WATER.blue] : kinds.map((c) => (c === 'mix' ? '#9B59D0' : WATER[c]));
     ctx.lineJoin = 'round'; ctx.lineWidth = s * 0.12; ctx.strokeStyle = edge;
     if (plant) {
@@ -837,11 +838,14 @@ function draw(t) {
       else { ctx.moveTo(cx - s * 1.15, cy - s * 0.45); ctx.lineTo(cx, cy - s * 1.25); ctx.lineTo(cx + s * 1.15, cy - s * 0.45); }
       ctx.closePath();
     };
-    ctx.save();
-    roof(); ctx.clip();
-    roofs.forEach((colour, i) => { ctx.fillStyle = colour; ctx.fillRect(cx - s * 1.2 + (i * s * 2.4) / roofs.length, cy - s * 1.3, (s * 2.4) / roofs.length + 1, s * 0.9); });
-    ctx.restore();
-    roof(); ctx.stroke();
+    if (garden) bushes(cx, cy, s);
+    else {
+      ctx.save();
+      roof(); ctx.clip();
+      roofs.forEach((colour, i) => { ctx.fillStyle = colour; ctx.fillRect(cx - s * 1.2 + (i * s * 2.4) / roofs.length, cy - s * 1.3, (s * 2.4) / roofs.length + 1, s * 0.9); });
+      ctx.restore();
+      roof(); ctx.stroke();
+    }
     if (right || mixTotal(k) > 1e-9) {
       const bx = cx + s * 0.95, by = cy - s * 0.75;
       ctx.fillStyle = right ? '#4CC26E' : '#E0524F';
@@ -877,6 +881,13 @@ function draw(t) {
   if (wrong) noEntry(centre(wrong.cells[wrong.cells.length - 1]), centre(wrong.bad));
 
   requestAnimationFrame(draw);
+}
+
+// A garden has bushes and flowers where a house has its roof.
+function bushes(cx, cy, s) {
+  ctx.fillStyle = '#6CBF4B';
+  for (const [dx, r] of [[-0.62, 0.4], [0.62, 0.4], [0, 0.55]]) { circle(cx + dx * s, cy - s * 0.6, r * s); ctx.fill(); ctx.stroke(); }
+  for (const [dx, dy, colour] of [[-0.62, -0.7, '#FF8FC7'], [0, -0.85, '#FFD23F'], [0.62, -0.7, '#FF8FC7']]) { ctx.fillStyle = colour; circle(cx + dx * s, cy + dy * s, s * 0.17); ctx.fill(); }
 }
 
 function noEntry([ax, ay], [bx, by]) {

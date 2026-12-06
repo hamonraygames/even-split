@@ -1,6 +1,6 @@
 // Finds every cheapest road network that solves a level. Cost = road tiles the player adds.
 // In the browser flow.js already defines these as globals.
-if (typeof module !== 'undefined') var { solveDrains, tiltWeight, dryMills } = require('./flow.js');
+if (typeof module !== 'undefined') var { solveDrains, tiltWeight, dryMills, anyMixed } = require('./flow.js');
 
 function solveLevel(lv, maxRoads = 14, all = false) {
   const { cols, rows } = lv;
@@ -66,7 +66,7 @@ function solveLevel(lv, maxRoads = 14, all = false) {
     const edges = [...builtEdges, ...added].map(([a, b]) => [name[a], name[b]]);
     const sourcesBy = Object.fromEntries(colours.map((c) => [c, Object.fromEntries(springs.filter(([, , sc, drain]) => sc === c && !drain).map(([i, v]) => [name[i], v]))]));
     const flows = solveDrains(edges, sourcesBy, colours, weight, lv)?.parts;
-    if (!flows || dryMills(flows).size) return;
+    if (!flows || dryMills(flows).size || anyMixed(flows, colours, lv)) return;
     const water = (k, c) => flows[c].water.get(k) || 0;
     for (const [k, cap] of thin) if (colours.reduce((t, c) => t + water(k, c), 0) > cap + 1e-9) return;
     for (const [h, wants] of target) {
