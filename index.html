@@ -459,7 +459,7 @@ function resize() {
   if (!level) return;
   cell = Math.floor(Math.min((W - 28) / level.cols, (H - 140) / level.rows, 96));
   ox = (W - cell * level.cols) / 2;
-  oy = 84 + (H - 136 - cell * level.rows) / 2;
+  oy = 84 + (H - 140 - cell * level.rows) / 2;
 }
 addEventListener('resize', resize);
 
