@@ -219,7 +219,7 @@ function startError(k) {
   const edges = allEdges();
   if (!springs.has(k) && (!nodesOf(edges).has(k) || houses.has(k))) return 'Start from the spring or a pipe';
   const outs = splits(k, edges);
-  if (outs === 1 && forksLeft(edges) <= 0) return 'No forks left';
+  if (outs === 1 && !separators.has(k) && forksLeft(edges) <= 0) return 'No forks left';
   if (outs >= 3 || (outs === 2 && triplesLeft(edges) <= 0)) return level.triples ? 'No triple forks left' : 'A pipe can split in two, never three';
   return '';
 }
