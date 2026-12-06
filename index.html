@@ -100,7 +100,7 @@ const el = (id) => document.getElementById(id);
 const key = (x, y) => `${x},${y}`;
 const cellOf = (k) => k.split(',').map(Number);
 
-let levelIndex = 0, level, tunnels, springs, colours, weight, bridges, separators, houses, rocks, built, strokes, drawing, flow, solved;
+let levelIndex = 0, level, tunnels, springs, colours, weight, bridges, separators, devices, houses, rocks, built, strokes, drawing, flow, solved;
 let W, H, cell, ox, oy;
 
 function load(i) {
@@ -112,6 +112,7 @@ function load(i) {
   weight = tiltWeight(level.tilts);
   bridges = new Set((level.bridges || []).map(([x, y]) => key(x, y)));
   separators = new Map((level.separators || []).map(([x, y, e]) => [key(x, y), Object.values(e)]));
+  devices = new Set(['filters', 'painters', 'separators', 'tilts', 'pumps', 'mills', 'thin'].flatMap((t) => level[t] || []).map(([x, y]) => key(x, y)));
   houses = new Map();
   for (const [x, y, n, d, c] of level.houses) {
     if (!houses.has(key(x, y))) houses.set(key(x, y), { wants: [], cleans: (level.drains || []).find(([hx, hy, , , , , c = 'brown']) => hx === x && hy === y && c !== 'brown')?.[6] });
@@ -258,9 +259,9 @@ function stepTo(k) {
     return true;
   }
   if (drawing.done) return false;
-  const why = refusal(last, k, allEdges());
+  const why = refusal(last, k, allEdges()) || (outCount(last, allEdges()) ? startError(last) : '');
   if (why) return block(k, why);
-  const joins = houses.has(k) || (drawing.before.has(k) && !separators.has(k)) || cells.includes(k);
+  const joins = houses.has(k) || (drawing.before.has(k) && !devices.has(k)) || cells.includes(k);
   edges.push([last, k]);
   cells.push(k);
   drawing.done = joins;
