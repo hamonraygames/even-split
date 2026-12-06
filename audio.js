@@ -113,7 +113,7 @@ const SETTINGS_ROWS = [
     label.textContent = t('language');
     const select = document.createElement('select');
     select.innerHTML = Object.entries(LANGS).map(([code, name]) => `<option value="${code}"${code === lang ? ' selected' : ''}>${name}</option>`).join('');
-    select.onchange = () => { setLang(select.value); say(levelText(level, 'hint')); update(); showTotal(); openSettings(); };
+    select.onchange = () => { setLang(select.value); Shop.refreshFont(); say(levelText(level, 'hint')); update(); showTotal(); openSettings(); };
     label.appendChild(select);
     return label;
   },

@@ -14,6 +14,8 @@ const Shop = (() => {
 
   function equip(id) {
     Object.assign(THEME, THEMES.find((t) => t.id === id) || THEMES[0]);
+    // Persian and Arabic take Vazirmatn's own spaces; the Latin fonts' are too wide, above all the mono one.
+    if (direction() === 'rtl') THEME.font = 'Vazirmatn, Nunito, sans-serif';
     document.documentElement.style.setProperty('--bg', THEME.bg);
     document.documentElement.style.setProperty('--text', THEME.text);
     document.documentElement.style.setProperty('--shade', THEME.shade);
@@ -88,7 +90,7 @@ const Shop = (() => {
     c.width = w * dpr; c.height = h * dpr;
     g.scale(dpr, dpr);
     g.fillStyle = '#050B08'; g.fillRect(0, 0, w, h);
-    g.font = '700 14px ui-monospace, Menlo, Consolas, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '700 14px "JetBrains Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
     const bits = Secret.code();
     for (let y = 0; y < 8; y++) for (let x = 0; x < 17; x++) {
       const bit = y === 4 && bits[x - 6];
@@ -129,5 +131,8 @@ const Shop = (() => {
   }
 
   equip(state.equipped);
-  return { open, hasGem, hasPiece: () => state.piece, findPiece: () => { state.piece = true; save(); } };
+  document.fonts.load('800 16px Nunito');
+  document.fonts.load('800 16px Vazirmatn', 'آ');
+  document.fonts.load('800 16px "JetBrains Mono"');
+  return { open, refreshFont: () => equip(state.equipped), hasGem, hasPiece: () => state.piece, findPiece: () => { state.piece = true; save(); } };
 })();
