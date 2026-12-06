@@ -314,7 +314,7 @@ function finish() {
   if (d.bad) flash = { ...d, until: performance.now() + 700 };
   if (d.edges.length && !trapped([...built, ...strokes.flat(), ...d.edges])) strokes.push(d.edges);
   update();
-  if (!flow) say(level.separators ? LOOP : 'The pumps would overflow like this. Give the water a way out.');
+  if (!flow) say(level.pumps ? 'The pumps would overflow like this. Give the water a way out.' : LOOP);
   checkWin();
   if (!solved) cheer();
 }
