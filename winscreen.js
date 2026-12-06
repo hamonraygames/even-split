@@ -6,29 +6,29 @@ const wasted = () => Math.max(0, [...springs.values()].reduce((t, s) => t + s.am
 
 // One row per resource. Add a new kind here: label, icon (key of ICONS), used(), max/best (optional).
 const STATS = [
-  { label: 'Pipes', icon: 'road', used: () => used(), max: () => level.roads, best: () => !level.starBy && level.stars[0] },
-  { label: 'Forks', icon: 'fork', used: () => splitCount(2), max: () => level.forks, best: () => level.starBy === 'forks' && level.stars[0] },
-  { label: 'Triple forks', icon: 'triple', used: () => splitCount(3), max: () => level.triples, best: () => level.starBy === 'triples' && level.stars[0] },
-  { label: 'Bridges', used: () => jumps(strokes.flat()), show: () => (level.bridges || []).length, best: () => level.starBy === 'bridges' && level.stars[0] },
-  { label: 'Tunnels', used: () => level.tunnels.length, show: () => (level.tunnels || []).length },
-  ...['pumps', 'mills', 'filters', 'painters', 'separators', 'tilts', 'thin', 'weirs', 'rain'].map((t) => ({ label: { thin: 'Thin pipes', rain: 'Rain clouds' }[t] || t[0].toUpperCase() + t.slice(1), used: () => level[t].length, show: () => (level[t] || []).length })),
+  { label: 'roads', icon: 'road', used: () => used(), max: () => level.roads, best: () => !level.starBy && level.stars[0] },
+  { label: 'forks', icon: 'fork', used: () => splitCount(2), max: () => level.forks, best: () => level.starBy === 'forks' && level.stars[0] },
+  { label: 'triples', icon: 'triple', used: () => splitCount(3), max: () => level.triples, best: () => level.starBy === 'triples' && level.stars[0] },
+  { label: 'bridges', used: () => jumps(strokes.flat()), show: () => (level.bridges || []).length, best: () => level.starBy === 'bridges' && level.stars[0] },
+  { label: 'tunnels', used: () => level.tunnels.length, show: () => (level.tunnels || []).length },
+  ...['pumps', 'mills', 'filters', 'painters', 'separators', 'tilts', 'thin', 'weirs', 'rain'].map((t) => ({ label: t, used: () => level[t].length, show: () => (level[t] || []).length })),
 ];
 
 function statRows() {
   const rows = STATS.filter((s) => s.show ? s.show() : s.max?.() != null || s.used() > 0 || s.best?.() !== undefined && s.best() !== false)
     .map((s) => {
       const max = s.max?.(), best = s.best?.();
-      const sub = [max != null ? `of ${max}` : '', best ? `best ${best}` : ''].filter(Boolean).join(' · ');
-      return { label: s.label, value: s.used(), sub, icon: s.icon };
+      const sub = [max != null ? t('ofN', { n: max }) : '', best ? t('bestN', { n: best }) : ''].filter(Boolean).join(' · ');
+      return { label: t(`stat_${s.label}`), value: s.used(), sub, icon: s.icon };
     });
-  if (level.gem) rows.push({ label: 'Gem', value: gemTaken() ? '◆' : '–', sub: gemTaken() ? 'collected' : 'missed' });
+  if (level.gem) rows.push({ label: t('gem'), value: gemTaken() ? '◆' : '–', sub: t(gemTaken() ? 'collected' : 'missed') });
   const w = wasted();
-  if (!lossy()) rows.push({ label: 'Water wasted', value: w < 1e-7 ? 'None' : `${Math.round(w * 100)}%`, sub: w < 1e-7 ? 'perfect' : 'of the spring' });
+  if (!lossy()) rows.push({ label: t('wasted'), value: w < 1e-7 ? t('none') : `${Math.round(w * 100)}%`, sub: t(w < 1e-7 ? 'perfect' : 'ofSpring') });
   return rows;
 }
 
 const statTile = (r) => `<div class="stat">${r.icon ? `<svg viewBox="0 0 24 24">${ICONS[r.icon]}</svg>` : ''}<b>${r.value}</b><span>${r.label}</span><small>${r.sub || '&nbsp;'}</small></div>`;
-const scoreTile = () => { const { score, best, isBest } = Score.last; return `<div class="score"><span>Score</span><b>${score.toLocaleString()}</b><small>${isBest ? 'New best!' : `Best ${best.toLocaleString()}`} · max ${Score.max(level).toLocaleString()}</small></div>`; };
+const scoreTile = () => { const { score, best, isBest } = Score.last; return `<div class="score"><span>${t('score')}</span><b>${score.toLocaleString()}</b><small>${isBest ? t('newBest') : t('best', { n: best.toLocaleString() })} · ${t('max', { n: Score.max(level).toLocaleString() })}</small></div>`; };
 const winStats = () => scoreTile() + statRows().map(statTile).join('');
 
 document.head.insertAdjacentHTML('beforeend', `<style>

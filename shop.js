@@ -70,13 +70,13 @@ const Shop = (() => {
   }
 
   const LOCK = '<svg class="lock" viewBox="0 0 24 24"><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#24324A" stroke-width="2.5"/><rect x="5.5" y="10.5" width="13" height="9.5" rx="2.5" fill="#24324A"/></svg>';
-  function themeRow(t) {
-    const label = (note) => `<b>${t.name}${owns(t) ? '' : LOCK}<small>${note}</small></b>`;
-    if (state.equipped === t.id) return row(label('In use'), '✓ On', () => {}, true);
-    if (owns(t)) return row(label('Yours'), 'Use', () => { state.equipped = t.id; save(); equip(t.id); });
-    if (t.gems) return row(label(`Collect ${t.gems - gems()} more ◆ to unlock`), `◆ ${gems()}/${t.gems}`, () => {}, true);
-    const short = t.price - balance();
-    return row(label(short > 0 ? `${short} more ★ needed` : 'Ready to buy'), `★ ${t.price}`, () => { if (spend(t.price)) { state.owned.push(t.id); save(); } }, short > 0);
+  function themeRow(th) {
+    const label = (note) => `<b>${t('theme_' + th.id)}${owns(th) ? '' : LOCK}<small>${note}</small></b>`;
+    if (state.equipped === th.id) return row(label(t('inUse')), t('isOn'), () => {}, true);
+    if (owns(th)) return row(label(t('yours')), t('use'), () => { state.equipped = th.id; save(); equip(th.id); });
+    if (th.gems) return row(label(t('collect', { n: th.gems - gems() })), `◆ ${gems()}/${th.gems}`, () => {}, true);
+    const short = th.price - balance();
+    return row(label(short > 0 ? t('starsNeeded', { n: short }) : t('readyToBuy')), `★ ${th.price}`, () => { if (spend(th.price)) { state.owned.push(th.id); save(); } }, short > 0);
   }
 
   function themeCard(t) {
@@ -87,7 +87,7 @@ const Shop = (() => {
   }
 
   function render() {
-    document.getElementById('shopBalance').textContent = `★ ${balance()} to spend · ◆ ${gems()} gems`;
+    document.getElementById('shopBalance').textContent = t('balance', { stars: balance(), gems: gems() });
     const list = document.getElementById('shopList');
     const scrolled = list.scrollTop;
     list.querySelectorAll('.themeCard').forEach((c) => c.remove());

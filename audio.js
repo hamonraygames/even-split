@@ -90,14 +90,14 @@ document.addEventListener('click', (e) => { if (e.target.closest('button:not(#un
 const SETTINGS_ROWS = [
   () => {
     const b = document.createElement('button');
-    const show = () => { b.textContent = `Sound: ${Sound.on ? 'On' : 'Off'}`; };
+    const show = () => { b.textContent = t('sound', { state: t(Sound.on ? 'on' : 'off') }); };
     b.onclick = () => { Sound.setOn(!Sound.on); show(); };
     show();
     return b;
   },
   () => {
     const label = document.createElement('label');
-    label.textContent = 'Volume';
+    label.textContent = t('volume');
     const slider = document.createElement('input');
     slider.type = 'range';
     slider.min = 0;
@@ -106,6 +106,15 @@ const SETTINGS_ROWS = [
     slider.oninput = () => Sound.setVolume(slider.value / 100);
     slider.onchange = () => Sound.play('tap');
     label.appendChild(slider);
+    return label;
+  },
+  () => {
+    const label = document.createElement('label');
+    label.textContent = t('language');
+    const select = document.createElement('select');
+    select.innerHTML = Object.entries(LANGS).map(([code, name]) => `<option value="${code}"${code === lang ? ' selected' : ''}>${name}</option>`).join('');
+    select.onchange = () => { setLang(select.value); openSettings(); };
+    label.appendChild(select);
     return label;
   },
 ];

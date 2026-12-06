@@ -65,6 +65,7 @@
   #settingsRows button { height: 52px; border: 0; border-radius: 20px; font: inherit; font-size: 21px; font-weight: 800; }
   #settingsRows label { display: flex; flex-direction: column; gap: 6px; }
   #settingsRows input { accent-color: #4CC26E; }
+  #settingsRows select { height: 44px; padding: 0 12px; border: 0; border-radius: 16px; background: #E9EEF5; color: #24324A; font: inherit; font-size: 18px; font-weight: 800; }
   #shop .pageBody, #settings .pageBody { display: flex; flex-direction: column; gap: 14px; }
   #settingsRows button, #openSettings { background: #E9EEF5; box-shadow: 0 6px 0 #C6D2E3; color: #24324A; }
 </style>
@@ -72,14 +73,15 @@
 <body>
 <canvas id="c"></canvas>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE680"/><stop offset="1" stop-color="#FFB400"/></linearGradient><linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEF2F8"/><stop offset="1" stop-color="#CBD5E3"/></linearGradient></defs></svg>
-<div id="top" class="hud"><span><button id="openMore" class="icon" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button> <button id="openLevels" class="icon" aria-label="Levels"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button></span><span id="name"></span><span><button id="undo" class="icon" aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button> <button id="restart" class="icon" aria-label="Restart" title="Restart"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 4v5h-5"/></svg></button> <button id="hintBtn" class="icon" aria-label="Puzzle tips" title="Puzzle tips"></button></span></div>
+<div id="top" class="hud"><span><button id="openMore" class="icon" data-t-label="menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button> <button id="openLevels" class="icon" data-t-label="levels"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button></span><span id="name"></span><span><button id="undo" class="icon" aria-label="Undo" title="Undo" data-t-label="undo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button> <button id="restart" class="icon" aria-label="Restart" title="Restart" data-t-label="restart"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 4v5h-5"/></svg></button> <button id="hintBtn" class="icon" aria-label="Puzzle tips" title="Puzzle tips" data-t-label="tips"></button></span></div>
 <div id="info"></div>
 <div id="hint" class="hud"><span></span></div>
-<div id="more" class="overlay"><div class="card"><h1>Menu</h1><button id="levels">Levels</button><button id="openShop">Shop</button><button id="openSettings">Settings</button><button id="moreClose">Back</button></div></div>
-<div id="menu"><div id="menuTop"><button id="menuBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Levels</h1></div><div id="menuBody"></div></div>
-<div id="settings" class="page"><div class="pageTop"><button id="settingsBack" class="pageBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Settings</h1></div><div id="settingsRows" class="pageBody"></div></div>
-<div id="shop" class="page"><div class="pageTop"><button id="shopClose" class="pageBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Shop</h1></div><div id="shopList" class="pageBody"><p id="shopBalance"></p></div></div>
-<div id="card" class="overlay"><div class="card"><div id="cardStars"></div><h1 id="cardTitle"></h1><p id="cardText"></p><div id="cardStats"></div><button id="cardBtn"></button><button id="cardRetry">Retry</button></div></div>
+<div id="more" class="overlay"><div class="card"><h1 data-t="menu"></h1><button id="levels" data-t="levels"></button><button id="openShop" data-t="shop"></button><button id="openSettings" data-t="settings"></button><button id="moreClose" data-t="back"></button></div></div>
+<div id="menu"><div id="menuTop"><button id="menuBack" data-t-label="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 data-t="levels"></h1></div><div id="menuBody"></div></div>
+<div id="settings" class="page"><div class="pageTop"><button id="settingsBack" class="pageBack" data-t-label="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 data-t="settings"></h1></div><div id="settingsRows" class="pageBody"></div></div>
+<div id="shop" class="page"><div class="pageTop"><button id="shopClose" class="pageBack" data-t-label="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 data-t="shop"></h1></div><div id="shopList" class="pageBody"><p id="shopBalance"></p></div></div>
+<div id="card" class="overlay"><div class="card"><div id="cardStars"></div><h1 id="cardTitle"></h1><p id="cardText"></p><div id="cardStats"></div><button id="cardBtn"></button><button id="cardRetry" data-t="retry"></button></div></div>
+<script src="i18n.js"></script>
 <script src="flow.js"></script>
 <script src="levels.js"></script>
 <script src="gallery.js"></script>
@@ -338,7 +340,7 @@ function checkWin() {
   Score.record();
   if (gem) try { localStorage.setItem(`even-split-gem-${level.id}`, '1'); } catch {}
   const i = levelIndex, last = i === LEVELS.length - 1;
-  setTimeout(() => solved && levelIndex === i && card(level.finale ? 'Chapter complete!' : 'Even!', (level.finale || level.why) + (gem ? ' ◆ Gem collected!' : ''), last ? 'Play again' : 'Next', () => (!last && locked(levelIndex + 1) ? el('levels').click() : load(last ? 0 : levelIndex + 1)), stars(), winStats()), 700);
+  setTimeout(() => solved && levelIndex === i && card(level.finale ? t('chapterDone') : t('even'), (level.finale || level.why) + (gem ? t('gemGot') : ''), last ? t('playAgain') : t('next'), () => (!last && locked(levelIndex + 1) ? el('levels').click() : load(last ? 0 : levelIndex + 1)), stars(), winStats()), 700);
 }
 
 const starsOf = (i) => { try { const id = LEVELS[i].id; return +localStorage.getItem(`even-split-stars-${id}`) || (localStorage.getItem(`even-split-${id}`) ? 1 : 0); } catch { return 0; } };
@@ -931,7 +933,8 @@ function noEntry([ax, ay], [bx, by]) {
 
 if (location.search.includes('icons')) LEVELS.push(GALLERY);
 load(location.search.includes('icons') ? LEVELS.length - 1 : parseInt(location.hash.slice(1)) ? Math.min(Math.max(parseInt(location.hash.slice(1)) - 1, 0), LEVELS.length - 1) : Math.max(LEVELS.findIndex((_, i) => !starsOf(i) && !locked(i)), 0));
-card('Even Split', 'Water splits evenly wherever a pipe forks. Give every house exactly its share.', 'Play', () => {});
+addEventListener('DOMContentLoaded', applyLang);
+card('Even Split', t('introText'), t('play'), () => {});
 requestAnimationFrame(draw);
 </script>
 </body>

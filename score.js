@@ -33,5 +33,5 @@ const Score = {
 
 addEventListener('DOMContentLoaded', () => {
   el('more').querySelector('h1').insertAdjacentHTML('afterend', '<p id="totalScore"></p>');
-  el('openMore').addEventListener('click', () => { el('totalScore').textContent = `Total score ${Score.total().toLocaleString()}`; });
+  el('openMore').addEventListener('click', () => { el('totalScore').textContent = t('totalScore', { n: Score.total().toLocaleString() }); });
 });

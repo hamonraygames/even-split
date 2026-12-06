@@ -52,9 +52,9 @@ function shareCanvas() {
   roundRect(g, 40, 600, 1000, 415, 48, '#fff');
   text(g, level.name, 540, 672, 64, '#24324A');
   drawStars(g, 540, 690, stars());
-  text(g, `${Score.last.score.toLocaleString()} points`, 540, 880, 56, '#E0780C');
+  text(g, t('points', { n: Score.last.score.toLocaleString() }), 540, 880, 56, '#E0780C');
 
-  const tiles = statRows().filter((r) => r.label !== 'Gem' || r.value !== '–').slice(0, 4);
+  const tiles = statRows().filter((r) => r.value !== '–').slice(0, 4);
   const tw = 220, gap = 16, left = 540 - (tiles.length * tw + (tiles.length - 1) * gap) / 2;
   tiles.forEach((r, i) => {
     const x = left + i * (tw + gap);
@@ -81,7 +81,7 @@ async function shareResult() {
 }
 
 addEventListener('DOMContentLoaded', () => {
-  el('cardBtn').insertAdjacentHTML('afterend', '<button id="cardShare">Share</button>');
+  el('cardBtn').insertAdjacentHTML('afterend', '<button id="cardShare" data-t="share"></button>');
   el('cardShare').onclick = shareResult;
 });
 document.head.insertAdjacentHTML('beforeend', '<style>#cardShare { display: none; background: #E9EEF5; box-shadow: 0 6px 0 #C6D2E3; color: #24324A; }</style>');
