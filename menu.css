@@ -21,7 +21,6 @@
 #menu .lvl { display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 8px; padding: 8px 12px 8px 8px; border: 0; border-radius: 18px; background: #fff; box-shadow: 0 4px 0 #C6D2E3; color: #24324A; font: inherit; text-align: left; }
 #menu .lvl.done { background: #DDF3E3; box-shadow: 0 4px 0 #A9D9B7; }
 #menu .lvl.current { outline: 3px solid #FFC233; background: #FFF8DF; }
-#menu .lvl.locked { background: #E9EEF5; box-shadow: 0 4px 0 #D5DFEC; color: #A3AEC2; }
 #menu .thumb { display: flex; flex: none; align-items: center; justify-content: center; width: 76px; height: 60px; border-radius: 12px; background: #DCE6F2; }
 #menu .thumb canvas { border-radius: 6px; }
 #menu .info { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }

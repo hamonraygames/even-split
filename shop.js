@@ -4,7 +4,7 @@ const Shop = (() => {
   const save = () => { try { localStorage.setItem('even-split-shop', JSON.stringify(state)); } catch {} };
 
   const earned = () => LEVELS.reduce((t, _, i) => t + starsOf(i), 0);
-  const balance = () => Math.max(0, earned() - state.spent);
+  const balance = () => earned() - state.spent;
   const hasGem = (i) => { try { return !!localStorage.getItem(`even-split-gem-${LEVELS[i].id}`); } catch { return false; } };
   const gems = () => LEVELS.filter((_, i) => hasGem(i)).length;
   const owns = (t) => state.owned.includes(t.id) || (t.gems && gems() >= t.gems);
@@ -93,10 +93,12 @@ const Shop = (() => {
   }
 
   function open() {
+    state.spent = Math.min(state.spent, earned());
+    save();
     render();
     document.getElementById('shop').style.display = 'flex';
   }
 
   equip(state.equipped);
-  return { open, hasGem, gems };
+  return { open, hasGem };
 })();

@@ -68,10 +68,10 @@ const Menu = (() => {
     const current = Math.max(LEVELS.findIndex((_, i) => !starsOf(i) && !locked(i)), 0);
     const total = LEVELS.reduce((t, _, i) => t + starsOf(i), 0);
     el('menuBody').innerHTML = `<div class="hero"><h2>Choose your route</h2><div class="totals"><span><b>${total}</b> of ${LEVELS.length * 3} ★</span><span><b>${Score.total().toLocaleString()}</b> score</span></div><button id="menuContinue">Continue · Level ${current + 1}</button></div>`;
-    el('menuContinue').onclick = () => { close(); el('more').style.display = 'none'; el('card').style.display = 'none'; load(current); };
+    el('menuContinue').onclick = () => { close(); el('more').style.display = 'none'; el('card').style.display = 'none'; if (current !== levelIndex) load(current); };
     chapters.forEach((s) => el('menuBody').appendChild(chapterBlock(s, current)));
     el('menu').style.display = 'flex';
-    el('menuBody').querySelector('.current')?.scrollIntoView({ block: 'center' });
+    el('menuBody').querySelector('.current')?.scrollIntoView({ block: 'nearest' });
   }
 
   const close = () => { el('menu').style.display = 'none'; };
