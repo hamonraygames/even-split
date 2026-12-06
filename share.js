@@ -62,7 +62,7 @@ function shareCanvas() {
     text(g, r.value, x + tw / 2, 947, 38, '#24324A');
     text(g, r.label.toUpperCase(), x + tw / 2, 981, 20, '#6B778C');
   });
-  text(g, 'Even Split', 540, 1055, 30, 'rgba(36,50,74,.7)');
+  text(g, 'Even Split', 540, 1055, 30, THEME.text);
   return out;
 }
 
