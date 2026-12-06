@@ -260,7 +260,7 @@ function stepTo(k) {
   if (drawing.done) return false;
   const why = refusal(last, k, allEdges());
   if (why) return block(k, why);
-  const joins = houses.has(k) || drawing.before.has(k) || cells.includes(k);
+  const joins = houses.has(k) || (drawing.before.has(k) && !separators.has(k)) || cells.includes(k);
   edges.push([last, k]);
   cells.push(k);
   drawing.done = joins;
