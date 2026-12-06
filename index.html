@@ -16,8 +16,9 @@
   html, body { margin: 0; height: 100%; overflow: hidden; touch-action: manipulation; background: var(--bg, #CFE8B5); font-family: ui-rounded, system-ui, sans-serif; -webkit-user-select: none; user-select: none; color: var(--text, #24324A); }
   canvas { display: block; touch-action: none; }
   .hud { position: fixed; left: 14px; right: 14px; pointer-events: none; }
-  #top { top: max(8px, env(safe-area-inset-top)); display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 18px; font-weight: 800; }
-  #name { flex: 1; min-width: 0; text-align: center; font-size: 15px; line-height: 1.1; color: var(--text, #24324A); }
+  #top { top: max(8px, env(safe-area-inset-top)); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; font-size: 18px; font-weight: 800; }
+  #top > span:last-child { justify-self: end; }
+  #name { max-width: 120px; text-align: center; font-size: 15px; line-height: 1.1; color: var(--text, #24324A); }
   #top .icon { width: 40px; padding: 0; vertical-align: top; }
   #top .icon svg { width: 20px; height: 20px; margin-top: 1px; fill: none; stroke: #24324A; stroke-width: 2.600; stroke-linecap: round; stroke-linejoin: round; }
   #top button { pointer-events: auto; height: 40px; padding: 0 12px; border: 0; border-radius: 20px; background: #fff; box-shadow: 0 2px 0 rgba(36,50,74,.25); color: #24324A; font: inherit; font-size: 15px; }
@@ -28,9 +29,7 @@
   #info .chip.full { background: #FFE3E0; box-shadow: 0 2px 0 #E8A9A3; color: #B3261E; }
   #info .chip.full small { color: #D98780; }
   #info .chip svg { width: 22px; height: 22px; }
-  #hintBtn { position: relative; pointer-events: auto; border: 0; padding: 2px 10px; }
-  #hintBtn::after { content: ''; position: absolute; inset: -6px; }
-  #hint { bottom: max(14px, env(safe-area-inset-bottom)); text-align: center; font-size: 14px; font-weight: 800; }
+    #hint { bottom: max(14px, env(safe-area-inset-bottom)); text-align: center; font-size: 14px; font-weight: 800; }
   #hint span { display: inline-block; max-width: 100%; padding: 4px 12px; border-radius: 12px; background: var(--shade, rgba(36,50,74,.82)); color: #fff; }
   .overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(36,50,74,.55); padding: 16px; box-sizing: border-box; }
   .card { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 340px; max-height: 100%; box-sizing: border-box; padding: 24px 22px 28px; border-radius: 28px; background: #fff; color: #24324A; text-align: center; box-shadow: 0 8px 0 #C6D2E3; }
@@ -71,7 +70,7 @@
 <body>
 <canvas id="c"></canvas>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE680"/><stop offset="1" stop-color="#FFB400"/></linearGradient><linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEF2F8"/><stop offset="1" stop-color="#CBD5E3"/></linearGradient></defs></svg>
-<div id="top" class="hud"><span><button id="openMore" class="icon" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button> <button id="openLevels" class="icon" aria-label="Levels"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button></span><span id="name"></span><span><button id="undo">Undo</button> <button id="restart">Restart</button></span></div>
+<div id="top" class="hud"><span><button id="openMore" class="icon" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button> <button id="openLevels" class="icon" aria-label="Levels"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button></span><span id="name"></span><span><button id="undo" class="icon" aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button> <button id="restart" class="icon" aria-label="Restart" title="Restart"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 4v5h-5"/></svg></button> <button id="hintBtn" class="icon" aria-label="Puzzle tips" title="Puzzle tips"></button></span></div>
 <div id="info"></div>
 <div id="hint" class="hud"><span></span></div>
 <div id="more" class="overlay"><div class="card"><h1>Menu</h1><button id="levels">Levels</button><button id="openShop">Shop</button><button id="openSettings">Settings</button><button id="moreClose">Back</button></div></div>
@@ -180,7 +179,7 @@ function chips() {
 function update() {
   flow = solveColours(allEdges());
   el('name').textContent = `${levelIndex + 1}. ${level.name}`;
-  el('info').innerHTML = `<div class="chips">${chips().join('')}<button id="hintBtn" class="chip" aria-label="Puzzle tips"><svg viewBox="0 0 24 24">${ICONS.hint}</svg></button></div>`;
+  el('info').innerHTML = `<div class="chips">${chips().join('')}</div>`;
 }
 
 function say(text) { el('hint').firstChild.textContent = text; }
@@ -404,7 +403,8 @@ el('openMore').onclick = () => { el('more').style.display = 'flex'; };
 el('moreClose').onclick = () => { el('more').style.display = 'none'; };
 el('openSettings').onclick = openSettings;
 el('settingsBack').onclick = () => { el('settings').style.display = 'none'; };
-el('info').onclick = (e) => { if (e.target.closest('#hintBtn') && !solved && !drawing) Hints.open(); };
+el('hintBtn').innerHTML = `<svg viewBox="0 0 24 24">${ICONS.hint}</svg>`;
+el('hintBtn').onclick = () => { if (!solved && !drawing) Hints.open(); };
 el('restart').onclick = () => load(levelIndex);
 el('openShop').onclick = () => Shop.open();
 el('shopClose').onclick = () => { el('shop').style.display = 'none'; };
