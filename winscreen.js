@@ -11,7 +11,7 @@ const STATS = [
   { label: 'Triple forks', icon: 'triple', used: () => splitCount(3), max: () => level.triples, best: () => level.starBy === 'triples' && level.stars[0] },
   { label: 'Bridges', used: () => jumps(strokes.flat()), show: () => (level.bridges || []).length, best: () => level.starBy === 'bridges' && level.stars[0] },
   { label: 'Tunnels', used: () => level.tunnels.length, show: () => (level.tunnels || []).length },
-  ...['pumps', 'mills', 'filters', 'painters', 'separators', 'tilts', 'thin'].map((t) => ({ label: t === 'thin' ? 'Thin pipes' : t[0].toUpperCase() + t.slice(1), used: () => level[t].length, show: () => (level[t] || []).length })),
+  ...['pumps', 'mills', 'filters', 'painters', 'separators', 'tilts', 'thin', 'weirs', 'rain'].map((t) => ({ label: { thin: 'Thin pipes', rain: 'Rain clouds' }[t] || t[0].toUpperCase() + t.slice(1), used: () => level[t].length, show: () => (level[t] || []).length })),
 ];
 
 function statRows() {
@@ -28,7 +28,7 @@ function statRows() {
 }
 
 const statTile = (r) => `<div class="stat">${r.icon ? `<svg viewBox="0 0 24 24">${ICONS[r.icon]}</svg>` : ''}<b>${r.value}</b><span>${r.label}</span><small>${r.sub || '&nbsp;'}</small></div>`;
-const scoreTile = () => { const { score, best, isBest } = Score.last; return `<div class="score"><span>Score</span><b>${score.toLocaleString()}</b><small>${isBest ? 'New best!' : `Best ${best.toLocaleString()}`}</small></div>`; };
+const scoreTile = () => { const { score, best, isBest } = Score.last; return `<div class="score"><span>Score</span><b>${score.toLocaleString()}</b><small>${isBest ? 'New best!' : `Best ${best.toLocaleString()}`} · max ${Score.max(level).toLocaleString()}</small></div>`; };
 const winStats = () => scoreTile() + statRows().map(statTile).join('');
 
 document.head.insertAdjacentHTML('beforeend', `<style>
