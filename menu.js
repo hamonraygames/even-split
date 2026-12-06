@@ -30,7 +30,7 @@ const Menu = (() => {
       const [cx, cy] = at(x, y);
       g.fillStyle = label ? '#fff' : COLOURS[col] || COLOURS.blue; g.strokeStyle = COLOURS[col] || COLOURS.blue; g.lineWidth = 2;
       g.beginPath(); g.roundRect(cx - u * 0.42, cy - u * 0.38, u * 0.84, u * 0.76, 3); g.fill(); g.stroke();
-      if (label) { g.fillStyle = '#24324A'; g.fillText(d === 1 ? '1' : `${n}/${d}`, cx, cy + 0.5); }
+      if (label) { g.fillStyle = '#24324A'; g.fillText(d === 1 ? `${n}` : `${n}/${d}`, cx, cy + 0.5); }
     }
     thumbs.set(id, c);
     return c;
