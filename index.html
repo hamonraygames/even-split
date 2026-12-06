@@ -100,7 +100,7 @@ const el = (id) => document.getElementById(id);
 const key = (x, y) => `${x},${y}`;
 const cellOf = (k) => k.split(',').map(Number);
 
-let levelIndex = 0, level, tunnels, springs, colours, weight, bridges, houses, rocks, built, strokes, drawing, flow, solved;
+let levelIndex = 0, level, tunnels, springs, colours, weight, bridges, separators, houses, rocks, built, strokes, drawing, flow, solved;
 let W, H, cell, ox, oy;
 
 function load(i) {
@@ -111,6 +111,7 @@ function load(i) {
   colours = [...new Set([...springs.values()].map((s) => s.c))];
   weight = tiltWeight(level.tilts);
   bridges = new Set((level.bridges || []).map(([x, y]) => key(x, y)));
+  separators = new Map((level.separators || []).map(([x, y, e]) => [key(x, y), Object.values(e)]));
   houses = new Map();
   for (const [x, y, n, d, c] of level.houses) {
     if (!houses.has(key(x, y))) houses.set(key(x, y), { wants: [], cleans: (level.drains || []).find(([hx, hy, , , , , c = 'brown']) => hx === x && hy === y && c !== 'brown')?.[6] });
@@ -134,7 +135,7 @@ const isTunnel = ([a, b]) => tunnels.some(([x, y]) => x === a && y === b);
 const allEdges = () => [...built, ...strokes.flat(), ...(drawing ? drawing.edges : [])];
 const roadsLeft = () => (level.roads ?? Infinity) - strokes.flat().length - (drawing ? drawing.edges.length : 0);
 const nodesOf = (edges) => new Set([...springs.keys(), ...edges.flat()]);
-const forksLeft = (edges) => (level.forks ?? Infinity) - [...nodesOf(edges)].filter((k) => outCount(k, edges) >= 2).length;
+const forksLeft = (edges) => (level.forks ?? Infinity) - [...nodesOf(edges)].filter((k) => splits(k, edges) >= 2).length;
 const want = (h, c) => h.wants.filter((w) => w.c === c).reduce((t, w) => t + w.n / w.d, 0);
 const got = (k, c) => (flow ? flow.parts[c].water.get(k) || 0 : 0);
 const mixWant = (h) => h.wants.filter((w) => w.c === 'mix').reduce((t, w) => t + w.n / w.d, 0);
@@ -153,8 +154,9 @@ function solveColours(edges) {
 }
 
 const thinOver = (k, cap) => flow && (flow.water.get(k) || 0) > cap + 1e-7;
-const triplesLeft = (edges) => (level.triples ?? 0) - [...nodesOf(edges)].filter((k) => outCount(k, edges) >= 3).length;
+const triplesLeft = (edges) => (level.triples ?? 0) - [...nodesOf(edges)].filter((k) => splits(k, edges) >= 3).length;
 const outCount = (k, edges) => edges.filter(([a]) => a === k).length;
+const splits = (k, edges) => (separators.has(k) ? Math.min(outCount(k, edges), 1) : outCount(k, edges));
 const inCount = (k, edges) => edges.filter(([, b]) => b === k).length;
 
 const ICONS = {
@@ -215,7 +217,7 @@ function cheer() {
 function startError(k) {
   const edges = allEdges();
   if (!springs.has(k) && (!nodesOf(edges).has(k) || houses.has(k))) return 'Start from the spring or a pipe';
-  const outs = outCount(k, edges);
+  const outs = splits(k, edges);
   if (outs === 1 && forksLeft(edges) <= 0) return 'No forks left';
   if (outs >= 3 || (outs === 2 && triplesLeft(edges) <= 0)) return level.triples ? 'No triple forks left' : 'A pipe can split in two, never three';
   return '';
@@ -238,6 +240,7 @@ function refusal(a, b, edges) {
   if (!inside(b)) return 'That is off the map';
   if (rocks.has(b)) return 'Rocks are in the way';
   if (springs.has(b)) return 'Water cannot flow into a spring';
+  if (separators.has(a) && !separators.get(a).includes(side(a, b))) return 'Water leaves a separator only by its coloured arrows';
   if (bridges.has(b)) return 'A pipe goes straight over a bridge';
   if (edges.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) return 'There is already a pipe there';
   if (roadsLeft() <= 0) return 'Out of pipe. Undo to get some back';
@@ -310,7 +313,7 @@ function finish() {
   if (d.bad) flash = { ...d, until: performance.now() + 700 };
   if (d.edges.length && !trapped([...built, ...strokes.flat(), ...d.edges])) strokes.push(d.edges);
   update();
-  if (!flow) say('The pumps would overflow like this. Give the water a way out.');
+  if (!flow) say(level.separators ? LOOP : 'The pumps would overflow like this. Give the water a way out.');
   checkWin();
   if (!solved) cheer();
 }
@@ -324,7 +327,7 @@ function checkWin() {
     && !(level.thin || []).some(([x, y, n, d]) => thinOver(key(x, y), n / d))
     && !dryMills(flow.parts).size;
   if (!ok) return;
-  if ([...nodesOf(allEdges())].some((k) => spills(k, allEdges()))) return say('Every house is right, but some water is spilling.');
+  if ([...nodesOf(allEdges())].some((k) => spills(k, allEdges())) || separatorSpills(level, allEdges(), flow.parts).size) return say('Every house is right, but some water is spilling.');
   solved = true;
   Sound.play('win');
   const earned = stars() === 3 && starsOf(levelIndex) < 3 && Hints.tokens() < Hints.MAX;
@@ -368,7 +371,7 @@ const used = () => strokes.flat().length;
 const AIM = { roads: 'pipes', forks: 'forks', triples: 'triple forks', bridges: 'bridges' };
 function measure() {
   const edges = [...built, ...strokes.flat()];
-  const count = (min) => [...nodesOf(edges)].filter((k) => outCount(k, edges) >= min).length;
+  const count = (min) => [...nodesOf(edges)].filter((k) => splits(k, edges) >= min).length;
   const by = level.starBy || 'roads';
   if (by === 'forks') return count(2);
   if (by === 'triples') return count(3);
@@ -608,7 +611,7 @@ function draw(t) {
   for (const k of houses.keys()) { const [cx, cy] = centre(k), q = cell * 0.36; taken.push([cx - q * 1.2, cy - q * 1.4, cx + q * 1.2, cy + q * 1.9]); }
   for (const k of springs.keys()) { const [cx, cy] = centre(k); taken.push([cx - cell * 0.48, cy - cell * 0.48, cx + cell * 0.48, cy + cell * 0.48]); }
   for (const [a, b] of tunnels) for (const k of [a, b]) { const [cx, cy] = centre(k); taken.push([cx - cell * 0.32, cy - cell * 0.32, cx + cell * 0.32, cy + cell * 0.55]); }
-  for (const [x, y] of [...(level.filters || []), ...(level.painters || []), ...(level.tilts || []), ...(level.pumps || []), ...(level.mills || [])]) { const [cx, cy] = centre(key(x, y)); taken.push([cx - cell * 0.36, cy - cell * 0.32, cx + cell * 0.36, cy + cell * 0.32]); }
+  for (const [x, y] of [...(level.filters || []), ...(level.painters || []), ...(level.separators || []), ...(level.tilts || []), ...(level.pumps || []), ...(level.mills || [])]) { const [cx, cy] = centre(key(x, y)); taken.push([cx - cell * 0.36, cy - cell * 0.32, cx + cell * 0.36, cy + cell * 0.32]); }
   if (level.gem) { const [cx, cy] = centre(key(...level.gem)); taken.push([cx - cell * 0.17, cy - cell * 0.17, cx + cell * 0.17, cy + cell * 0.17]); }
   for (const [k, { drain }] of springs) if (drain) { const [cx, cy] = linkMiddle(drain, k), q = cell * 0.17; taken.push([cx - q, cy - q, cx + q, cy + q]); }
   ctx.textAlign = 'center';
@@ -723,6 +726,7 @@ function draw(t) {
       }
       ends.push([k, `${fraction(lost)} lost`, '#F0524F', '#A92B28']);
     }
+    for (const [k, lost] of separatorSpills(level, edges, flow.parts)) if (k !== tip && outCount(k, edges)) ends.push([k, `${fraction(lost)} lost`, '#F0524F', '#A92B28']);
     if (drawing?.edges.length) {
       const [a, b] = drawing.edges[drawing.edges.length - 1];
       if (!houses.has(b)) ends.push([b, fraction(flow.along(a, b)), waterColour(a, b), '#fff']);
@@ -814,7 +818,17 @@ function draw(t) {
   }
   const arrow = { E: '→', W: '←', S: '↓', N: '↑' };
   for (const [x, y, w] of level.tilts || []) tile('tilt', ...centre(key(x, y)), '#FF9A3D', '#B4601A', Object.entries(w).map(([d, n]) => `${arrow[d]}${n}`).join(' '), 0, '#24324A');
-  for (const k of nodesOf(edges)) if (outCount(k, edges) >= 3) tile('triple', ...centre(k), '#FFC233', '#B9871A', '÷3', 0, '#24324A');
+  for (const [x, y, exits] of level.separators || []) {
+    const [cx, cy] = centre(key(x, y)), r = cell * 0.27;
+    tile('tilt', cx, cy, '#fff', '#4C5870');
+    for (const [c, d] of Object.entries(exits)) {
+      const [dx, dy] = { E: [1, 0], W: [-1, 0], S: [0, 1], N: [0, -1] }[d];
+      ctx.fillStyle = WATER[c]; ctx.strokeStyle = EDGE[c]; ctx.lineWidth = cell * 0.035;
+      polygon(cx, cy, r, [[dx * 1.5, dy * 1.5], [dx * 0.3 - dy * 0.75, dy * 0.3 + dx * 0.75], [dx * 0.3 + dy * 0.75, dy * 0.3 - dx * 0.75]]);
+      ctx.fill(); ctx.stroke();
+    }
+  }
+  for (const k of nodesOf(edges)) if (splits(k, edges) >= 3) tile('triple', ...centre(k), '#FFC233', '#B9871A', '÷3', 0, '#24324A');
 
   for (const [k, h] of houses) {
     const [cx, cy] = centre(k), s = cell * 0.36;
