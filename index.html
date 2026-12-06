@@ -97,6 +97,7 @@
 <script src="hints.js"></script>
 <script src="shop.js"></script>
 <script src="winscreen.js"></script>
+<script src="score.js"></script>
 <script>
 const canvas = document.getElementById('c'), ctx = canvas.getContext('2d');
 const el = (id) => document.getElementById(id);
@@ -339,6 +340,7 @@ function checkWin() {
   update();
   try { localStorage.setItem(`even-split-${level.id}`, '1'); localStorage.setItem(`even-split-stars-${level.id}`, Math.max(starsOf(levelIndex), stars())); } catch {}
   const gem = level.gem && allEdges().flat().includes(key(...level.gem));
+  Score.record();
   if (gem) try { localStorage.setItem(`even-split-gem-${level.id}`, '1'); } catch {}
   const i = levelIndex, last = i === LEVELS.length - 1;
   setTimeout(() => solved && levelIndex === i && card(level.finale ? 'Chapter complete!' : 'Even!', (level.finale || level.why) + (gem ? ' ◆ Gem collected!' : '') + (earned ? ' You earned a hint.' : ''), last ? 'Play again' : 'Next', () => (!last && locked(levelIndex + 1) ? el('levels').click() : load(last ? 0 : levelIndex + 1)), stars(), winStats()), 700);

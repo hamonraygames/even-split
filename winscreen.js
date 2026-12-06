@@ -27,7 +27,8 @@ function statRows() {
 }
 
 const statTile = (r) => `<div class="stat">${r.icon ? `<svg viewBox="0 0 24 24">${ICONS[r.icon]}</svg>` : ''}<b>${r.value}</b><span>${r.label}</span><small>${r.sub || '&nbsp;'}</small></div>`;
-const winStats = () => statRows().map(statTile).join('');
+const scoreTile = () => { const { score, best, isBest } = Score.last; return `<div class="score"><span>Score</span><b>${score.toLocaleString()}</b><small>${isBest ? 'New best!' : `Best ${best.toLocaleString()}`}</small></div>`; };
+const winStats = () => scoreTile() + statRows().map(statTile).join('');
 
 document.head.insertAdjacentHTML('beforeend', `<style>
 #card .card { background: linear-gradient(#FFF8DE, #fff 160px); }
@@ -35,6 +36,10 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #cardStars svg { width: 76px; height: 76px; }
 #cardStars svg:nth-child(2) { margin-top: -14px; }
 #cardStats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; overflow-y: auto; min-height: 0; }
+#cardStats .score { grid-column: 1 / -1; padding: 8px; border-radius: 16px; background: #FFEDB0; text-align: center; }
+#cardStats .score span { padding: 0; background: none; font-size: 12px; font-weight: 800; color: #8A6A10; text-transform: uppercase; letter-spacing: .04em; }
+#cardStats .score b { display: block; font-size: 34px; line-height: 1.1; color: #24324A; }
+#cardStats .score small { font-size: 12px; font-weight: 800; color: #8A6A10; }
 #cardStats .stat { position: relative; padding: 8px 6px; border-radius: 16px; background: #F1F5FA; text-align: center; }
 #cardStats .stat svg { position: absolute; top: 6px; left: 6px; width: 20px; height: 20px; }
 #cardStats .stat b { display: block; font-size: 26px; line-height: 1.1; color: #24324A; }
