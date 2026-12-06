@@ -89,6 +89,7 @@
 <div id="card" class="overlay"><div class="card"><div id="cardStars"></div><h1 id="cardTitle"></h1><p id="cardText"></p><div id="cardStats"></div><button id="cardBtn"></button><button id="cardRetry">Retry</button></div></div>
 <script src="flow.js"></script>
 <script src="levels.js"></script>
+<script src="gallery.js"></script>
 <script src="audio.js"></script>
 <script src="solver.js"></script>
 <script src="hint-answers.js"></script>
@@ -891,6 +892,7 @@ function draw(t) {
   }
 
   // Drawn last and never nudged, so shapes can't move or hide them.
+  for (const [x, y, text, dy = 0.5] of level.labels || []) { const [cx, cy] = centre(key(x, y)); pill(cx, cy + cell * dy, text, '#24324A', '#fff'); }
   for (const [k, text, bg, edge] of ends) { const [cx, cy] = centre(k); pill(cx, cy - cell * 0.32, text, bg, inkOn(bg), false, edge); }
 
   const wrong = drawing?.bad ? drawing : !drawing && flash && performance.now() < flash.until ? flash : null;
@@ -915,7 +917,8 @@ function noEntry([ax, ay], [bx, by]) {
   ctx.beginPath(); ctx.moveTo(bx - d, by - d); ctx.lineTo(bx + d, by + d); ctx.stroke();
 }
 
-load(parseInt(location.hash.slice(1)) ? Math.min(Math.max(parseInt(location.hash.slice(1)) - 1, 0), LEVELS.length - 1) : Math.max(LEVELS.findIndex((_, i) => !starsOf(i) && !locked(i)), 0));
+if (location.search.includes('icons')) LEVELS.push(GALLERY);
+load(location.search.includes('icons') ? LEVELS.length - 1 : parseInt(location.hash.slice(1)) ? Math.min(Math.max(parseInt(location.hash.slice(1)) - 1, 0), LEVELS.length - 1) : Math.max(LEVELS.findIndex((_, i) => !starsOf(i) && !locked(i)), 0));
 card('Even Split', 'Water splits evenly wherever a pipe forks. Give every house exactly its share.', 'Play', () => {});
 requestAnimationFrame(draw);
 </script>
