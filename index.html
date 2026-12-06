@@ -53,7 +53,11 @@
   #shopList { display: flex; flex-direction: column; gap: 10px; }
   .shopRow { display: flex; flex: none; align-items: center; gap: 12px; padding: 8px 10px 10px 12px; border-radius: 18px; background: #F1F5FA; text-align: left; font-size: 17px; font-weight: 800; }
   .shopRow span { flex: 1; display: flex; align-items: center; gap: 10px; }
-  .shopRow i { width: 26px; height: 26px; border-radius: 9px; border: 4px solid; }
+  .shopRow small { display: block; font-size: 12px; font-weight: 700; color: #6B778C; }
+  .themeCard { flex: none; border-radius: 20px; overflow: hidden; background: #F1F5FA; border: 3px solid #E1E8F1; }
+  .themeCard.on { border-color: #4CC26E; }
+  .themeCard canvas { width: 100%; }
+  .themeCard .lock { width: 18px; height: 18px; margin-left: 4px; vertical-align: -2px; }
   .card .shopRow button { width: 80px; height: 38px; border-radius: 14px; font-size: 16px; box-shadow: 0 4px 0 #2F9450; }
   .card .shopRow button:disabled { background: #fff; box-shadow: 0 4px 0 #C6D2E3; color: #8A96AB; }
   #openShop { background: #FFC233; box-shadow: 0 6px 0 #B9871A; color: #24324A; }
@@ -84,6 +88,7 @@
 <script src="hint-text.js"></script>
 <script src="board-thumb.js"></script>
 <script src="hints.js"></script>
+<script src="themes.js"></script>
 <script src="shop.js"></script>
 <script src="winscreen.js"></script>
 <script src="score.js"></script>
@@ -97,6 +102,8 @@ const cellOf = (k) => k.split(',').map(Number);
 
 let levelIndex = 0, level, tunnels, springs, colours, weight, bridges, separators, devices, houses, rocks, built, strokes, drawing, flow, solved;
 let W, H, cell, ox, oy;
+const ground = document.createElement('canvas');
+let groundTheme;
 
 function load(i) {
   levelIndex = i;
@@ -377,14 +384,6 @@ const starsFor = (n) => (n <= level.stars[0] ? 3 : n <= level.stars[1] ? 2 : 1);
 const stars = () => starsFor(measure());
 const par = () => `<span><b>${measure()}</b>${AIM[level.starBy || 'roads']} used</span><span><b>${level.stars[0]}</b>best possible</span>`;
 
-const scatter = (x, y) => { const s = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return s - Math.floor(s); };
-const ROCKS = [
-  { fill: '#9AA7A0', stroke: '#6B7A74', bodies: ['M12 74L24 40L44 20L66 30L86 74Z'], facet: 'M44 20L66 30L86 74L58 74L50 44Z', cracks: 'M30 52l10 6M44 20l-2 18' },
-  { fill: '#9EA9A0', stroke: '#6E7B73', bodies: ['M24 74L32 34L52 12L70 38L78 74Z'], facet: 'M52 12L70 38L78 74L56 74L52 40Z', cracks: 'M36 50l10 4M52 12l-4 20' },
-  { fill: '#97A49D', stroke: '#697871', bodies: ['M6 74L18 50L40 40L66 44L84 56L94 74Z'], facet: 'M40 40L66 44L84 56L94 74L60 74Z', cracks: 'M24 58l10 4M66 44l-4 12' },
-  { fill: '#9CA89F', stroke: '#6C7A72', bodies: ['M8 74L14 54L28 46L42 74Z', 'M36 74L46 38L64 22L84 40L92 74Z'], facet: 'M64 22L84 40L92 74L66 74L62 44Z', cracks: 'M18 62l6 4M50 48l8 6' },
-  { fill: '#98A59E', stroke: '#6A7972', bodies: ['M14 74L22 46L50 26L62 34L88 74Z'], facet: 'M50 26L62 34L88 74L56 74Z', cracks: 'M28 56l10 6M50 26l-2 16' },
-];
 const STAR = '<path d="M12 4.5l2.2 4.7 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5-3.7-3.4 5-.6z" stroke-width="3.2" stroke-linejoin="round"/>';
 function card(title, text, btn, onClick, earned, stats = '') {
   el('cardStats').innerHTML = stats;
@@ -430,24 +429,40 @@ function resize() {
   cell = Math.floor(Math.min((W - 28) / level.cols, (H - 140) / level.rows, 96));
   ox = (W - cell * level.cols) / 2;
   oy = 84 + (H - 140 - cell * level.rows) / 2;
+  groundTheme = null;
+}
+
+// Ground and rocks never move, so they are painted once and copied every frame.
+function paintGround() {
+  groundTheme = THEME.id;
+  ground.width = canvas.width; ground.height = canvas.height;
+  const g = ground.getContext('2d');
+  g.scale(canvas.width / W, canvas.height / H);
+  Art.ground(g, THEME, W, H, cell, ox, oy, level.cols, level.rows);
+  for (const k of rocks) Art.rock(g, THEME, ...centre(k), cell, ...cellOf(k));
 }
 addEventListener('resize', resize);
 
 const centre = (k) => { const [x, y] = cellOf(k); return [ox + (x + 0.5) * cell, oy + (y + 0.5) * cell]; };
 
-function line(a, b, width, colour) {
+// Where the pipe from a to b starts and stops: at a house it stops at the wall.
+function pipeEnds(a, b) {
   const [x1, y1] = centre(a);
   let [x2, y2] = centre(b);
-  const toHouse = houses.has(b);
-  if (toHouse) {
+  if (houses.has(b)) {
     const s = cell * 0.36, horiz = Math.abs(x2 - x1) > Math.abs(y2 - y1);
     const reach = horiz ? 0.96 : y2 > y1 ? 0.7 : 0.9;
     const d = Math.hypot(x2 - x1, y2 - y1), t = Math.max(d - s * reach, 0) / d;
     x2 = x1 + (x2 - x1) * t; y2 = y1 + (y2 - y1) * t;
   }
+  return [x1, y1, x2, y2];
+}
+
+function line(a, b, width, colour) {
+  const [x1, y1, x2, y2] = pipeEnds(a, b);
   ctx.strokeStyle = colour;
   ctx.lineWidth = width;
-  ctx.lineCap = toHouse ? 'butt' : 'round';
+  ctx.lineCap = houses.has(b) ? 'butt' : THEME.cap;
   ctx.beginPath();
   ctx.moveTo(x1, y1);
   ctx.lineTo(x2, y2);
@@ -614,25 +629,8 @@ function draw(t) {
   ctx.textBaseline = 'middle';
   ctx.lineCap = 'round';
 
-  ctx.fillStyle = THEME.dot;
-  for (let x = 0; x < level.cols; x++) for (let y = 0; y < level.rows; y++) {
-    const [cx, cy] = centre(key(x, y));
-    ctx.beginPath(); ctx.arc(cx, cy, cell * 0.05, 0, 7); ctx.fill();
-  }
-  for (const k of rocks) {
-    const [cx, cy] = centre(k);
-    const [rx, ry] = cellOf(k);
-    const r = ROCKS[Math.floor(scatter(rx, ry) * ROCKS.length)];
-    const sc = cell / 100 * 1.1;
-    ctx.save();
-    ctx.translate(cx - 50 * sc, cy - 47 * sc); ctx.scale(sc, sc);
-    ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.lineWidth = 5;
-    ctx.fillStyle = r.fill; ctx.strokeStyle = r.stroke;
-    for (const d of r.bodies) { const body = new Path2D(d); ctx.fill(body); ctx.stroke(body); }
-    ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fill(new Path2D(r.facet));
-    ctx.lineWidth = 3.5; ctx.stroke(new Path2D(r.cracks));
-    ctx.restore();
-  }
+  if (groundTheme !== THEME.id) paintGround();
+  ctx.drawImage(ground, 0, 0, W, H);
 
   for (const k of bridges) {
     const [cx, cy] = centre(k);
@@ -642,12 +640,14 @@ function draw(t) {
 
   const edges = allEdges();
   const roads = edges.filter((e) => !isTunnel(e));
+  for (const [a, b] of roads) line(a, b, cell * 0.6, THEME.bed);
   for (const [a, b] of roads) line(a, b, cell * 0.46, THEME.pipeEdge);
   for (const [a, b] of built.filter((e) => !isTunnel(e))) line(a, b, cell * 0.46, THEME.built);
   const joints = [...nodesOf(edges)].filter((k) => !springs.has(k) && !tunnels.some(([a, b]) => a === k || b === k) && !startError(k));
   const dot = (k, r, colour) => { const [cx, cy] = centre(k); ctx.fillStyle = colour; ctx.beginPath(); ctx.arc(cx, cy, cell * r, 0, 7); ctx.fill(); };
   for (const k of joints) dot(k, 0.27, built.some((e) => e.includes(k)) ? THEME.built : THEME.pipeEdge);
   for (const [a, b] of roads) line(a, b, cell * 0.38, THEME.pipe);
+  for (const e of roads) Art.pipe(ctx, THEME, ...pipeEnds(...e), cell, built.includes(e));
   for (const k of joints) dot(k, 0.2, THEME.pipe);
   for (const [a, b] of built.filter((e) => !isTunnel(e))) {
     if (flow && flow.along(a, b) > 1e-9) continue;
@@ -746,8 +746,7 @@ function draw(t) {
       }
       ctx.lineCap = 'round';
     }
-    ctx.fillStyle = WATER[c]; ctx.strokeStyle = EDGE[c]; ctx.lineWidth = cell * 0.05;
-    ctx.beginPath(); ctx.arc(gx, gy, cell * 0.32, 0, 7); ctx.fill(); ctx.stroke();
+    Art.spring(ctx, THEME, gx, gy, cell, WATER[c], EDGE[c]);
     ctx.fillStyle = inkOn(WATER[c]);
     ctx.font = `800 ${Math.round(cell * 0.3)}px ui-rounded, system-ui, sans-serif`;
     ctx.fillText(fraction(amount), gx, gy + 1);
@@ -842,28 +841,7 @@ function draw(t) {
     const kinds = [...new Set(h.wants.map((w) => w.c))];
     const edge = garden ? '#2F7A3A' : EDGE[blend(kinds)];
     const roofs = h.cleans ? [WATER.brown, WATER[h.cleans]] : kinds.map((c) => WATER[c]);
-    ctx.lineJoin = 'round'; ctx.lineWidth = s * 0.12; ctx.strokeStyle = edge;
-    if (plant) {
-      ctx.fillStyle = edge;
-      ctx.fillRect(cx - s * 0.77, cy - s * 1.25, s * 0.33, s * 0.8);
-    }
-    ctx.fillStyle = THEME.house;
-    ctx.beginPath(); ctx.roundRect(cx - s * 0.96, cy - s * 0.5, s * 1.92, s * 1.4, s * 0.2); ctx.fill(); ctx.stroke();
-    const roof = () => {
-      ctx.beginPath();
-      if (h.cleans) ctx.arc(cx, cy - s * 0.5, s * 0.8, Math.PI, 0);
-      else if (plant) { ctx.moveTo(cx - s, cy - s * 0.5); ctx.lineTo(cx - s, cy - s); ctx.lineTo(cx, cy - s * 0.5); ctx.lineTo(cx, cy - s); ctx.lineTo(cx + s, cy - s * 0.5); }
-      else { ctx.moveTo(cx - s * 1.15, cy - s * 0.45); ctx.lineTo(cx, cy - s * 1.25); ctx.lineTo(cx + s * 1.15, cy - s * 0.45); }
-      ctx.closePath();
-    };
-    if (garden) bushes(cx, cy, s);
-    else {
-      ctx.save();
-      roof(); ctx.clip();
-      roofs.forEach((colour, i) => { ctx.fillStyle = colour; ctx.fillRect(cx - s * 1.2 + (i * s * 2.4) / roofs.length, cy - s * 1.3, (s * 2.4) / roofs.length + 1, s * 0.9); });
-      ctx.restore();
-      roof(); ctx.stroke();
-    }
+    Art.house(ctx, THEME, cx, cy, s, garden ? 'garden' : h.cleans ? 'cleaner' : plant ? 'plant' : 'house', roofs, edge);
     if (right || mixTotal(k) > 1e-9) {
       const bx = cx + s * 0.95, by = cy - s * 0.75;
       ctx.fillStyle = right ? '#4CC26E' : '#E0524F';
@@ -929,13 +907,6 @@ function drawWeirs() {
     }
     tile('hub', cx, cy, WATER.blue, EDGE.blue, `${n}/${d}`, 0, '#fff', r * 0.65);
   }
-}
-
-// A garden has bushes and flowers where a house has its roof.
-function bushes(cx, cy, s) {
-  ctx.fillStyle = '#6CBF4B';
-  for (const [dx, dy, r] of [[-0.62, -0.74, 0.34], [0.62, -0.74, 0.34], [0, -0.86, 0.45]]) { circle(cx + dx * s, cy + dy * s, r * s); ctx.fill(); ctx.stroke(); }
-  for (const [dx, dy, colour] of [[-0.62, -0.82, '#FF8FC7'], [0, -1, '#FFD23F'], [0.62, -0.82, '#FF8FC7']]) { ctx.fillStyle = colour; circle(cx + dx * s, cy + dy * s, s * 0.15); ctx.fill(); }
 }
 
 function noEntry([ax, ay], [bx, by]) {

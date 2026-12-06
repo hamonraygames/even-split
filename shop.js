@@ -1,14 +1,3 @@
-const THEMES = [
-  { id: 'meadow', name: 'Meadow', price: 0, bg: '#CFE8B5', text: '#24324A', dot: 'rgba(36,50,74,.12)', pipeEdge: '#4C5870', pipe: '#8592AA', built: '#2B3447', builtPipe: '#6C7891', house: '#fff', houseInk: '#24324A', shade: 'rgba(36,50,74,.82)' },
-  { id: 'sunset', name: 'Sunset', price: 10, bg: '#FFD3A5', text: '#4A2A3A', dot: 'rgba(74,42,58,.15)', pipeEdge: '#7A4A5A', pipe: '#C78A8A', built: '#4A2A3A', builtPipe: '#9A6A72', house: '#FFF6EC', houseInk: '#4A2A3A', shade: 'rgba(74,42,58,.82)' },
-  { id: 'night', name: 'Night', price: 25, bg: '#1E2A44', text: '#E9EEF5', dot: 'rgba(255,255,255,.14)', pipeEdge: '#0F1626', pipe: '#4A5878', built: '#070B14', builtPipe: '#36425C', house: '#F4F1E0', houseInk: '#1E2A44', shade: '#3B4C73' },
-  { id: 'candy', name: 'Candy', price: 45, bg: '#FFD6EC', text: '#5A2D5A', dot: 'rgba(90,45,90,.15)', pipeEdge: '#B05A9A', pipe: '#F2A2D6', built: '#7A3A70', builtPipe: '#D27FBA', house: '#fff', houseInk: '#5A2D5A', shade: 'rgba(90,45,90,.82)' },
-  { id: 'mono', name: 'Mono', price: 70, bg: '#E6E6E6', text: '#222', dot: 'rgba(0,0,0,.14)', pipeEdge: '#555', pipe: '#A8A8A8', built: '#222', builtPipe: '#777', house: '#fff', houseInk: '#222', shade: 'rgba(34,34,34,.82)' },
-  { id: 'gold', name: 'Gold', gems: 5, bg: '#FFF1C2', text: '#5A4300', dot: 'rgba(90,67,0,.15)', pipeEdge: '#B8860B', pipe: '#F0C75A', built: '#6B4E00', builtPipe: '#C9A13A', house: '#FFFDF3', houseInk: '#5A4300', shade: 'rgba(90,67,0,.82)' },
-];
-const THEME = { ...THEMES[0] };
-const HINT_PRICE = 5;
-
 const Shop = (() => {
   let state = { owned: ['meadow'], equipped: 'meadow', spent: 0 };
   try { state = { ...state, ...JSON.parse(localStorage.getItem('even-split-shop')) }; } catch {}
@@ -42,19 +31,65 @@ const Shop = (() => {
     return r;
   }
 
+  // A tiny board drawn with the game's own art: a spring forking to two houses, past a rock.
+  const PREVIEW = { cols: 5, rows: 2, rock: [0, 1], spring: [0, 0], houses: [[4, 0], [4, 1]],
+    pipes: [[0, 0, 1, 0, 1], [1, 0, 2, 0, 1], [2, 0, 3, 0, 0.5], [3, 0, 3.65, 0, 0.5], [2, 0, 2, 1, 0.5], [2, 1, 3, 1, 0.5], [3, 1, 3.65, 1, 0.5]] };
+  function preview(t) {
+    const cell = 56, w = 296, h = 136, dpr = window.devicePixelRatio || 1;
+    const ox = (w - PREVIEW.cols * cell) / 2, oy = (h - PREVIEW.rows * cell) / 2 + 4;
+    const px = (x) => ox + (x + 0.5) * cell, py = (y) => oy + (y + 0.5) * cell;
+    const c = document.createElement('canvas'), g = c.getContext('2d');
+    c.width = w * dpr; c.height = h * dpr;
+    g.scale(dpr, dpr);
+    g.fillStyle = t.bg; g.fillRect(0, 0, w, h);
+    Art.ground(g, t, w, h, cell, ox, oy, PREVIEW.cols, PREVIEW.rows);
+    Art.rock(g, t, px(PREVIEW.rock[0]), py(PREVIEW.rock[1]), cell, ...PREVIEW.rock);
+    const pipes = (width, colour) => {
+      for (const [x1, y1, x2, y2, flow] of PREVIEW.pipes) {
+        g.lineCap = x2 % 1 ? 'butt' : t.cap;
+        g.strokeStyle = colour; g.lineWidth = cell * (width || 0.07 + 0.24 * flow);
+        g.beginPath(); g.moveTo(px(x1), py(y1)); g.lineTo(px(x2), py(y2)); g.stroke();
+      }
+    };
+    pipes(0.6, t.bed); pipes(0.46, t.pipeEdge); pipes(0.38, t.pipe);
+    for (const [x1, y1, x2, y2] of PREVIEW.pipes) Art.pipe(g, t, px(x1), py(y1), px(x2), py(y2), cell, false);
+    pipes(0, WATER.blue);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    const text = (label, x, y, size, colour) => { g.font = `800 ${cell * size}px ui-rounded, system-ui, sans-serif`; g.fillStyle = colour; g.fillText(label, x, y); };
+    const [sx, sy] = PREVIEW.spring;
+    Art.spring(g, t, px(sx), py(sy), cell, WATER.blue, EDGE.blue);
+    text('1', px(sx), py(sy) + 1, 0.3, '#fff');
+    for (const [x, y] of PREVIEW.houses) {
+      Art.house(g, t, px(x), py(y), cell * 0.36, 'house', [WATER.blue], EDGE.blue);
+      text('1/2', px(x), py(y) + cell * 0.065, 0.26, t.houseInk);
+    }
+    return c;
+  }
+
+  const LOCK = '<svg class="lock" viewBox="0 0 24 24"><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#24324A" stroke-width="2.5"/><rect x="5.5" y="10.5" width="13" height="9.5" rx="2.5" fill="#24324A"/></svg>';
+  function themeRow(t) {
+    const label = (note) => `<b>${t.name}${owns(t) ? '' : LOCK}<small>${note}</small></b>`;
+    if (state.equipped === t.id) return row(label('In use'), '✓ On', () => {}, true);
+    if (owns(t)) return row(label('Yours'), 'Use', () => { state.equipped = t.id; save(); equip(t.id); });
+    if (t.gems) return row(label(`Collect ${t.gems - gems()} more ◆ to unlock`), `◆ ${gems()}/${t.gems}`, () => {}, true);
+    const short = t.price - balance();
+    return row(label(short > 0 ? `${short} more ★ needed` : 'Ready to buy'), `★ ${t.price}`, () => { if (spend(t.price)) { state.owned.push(t.id); save(); } }, short > 0);
+  }
+
+  function themeCard(t) {
+    const c = document.createElement('div');
+    c.className = `themeCard${state.equipped === t.id ? ' on' : ''}`;
+    c.append(preview(t), themeRow(t));
+    return c;
+  }
+
   function render() {
     document.getElementById('shopBalance').textContent = `★ ${balance()} to spend · ◆ ${gems()} gems`;
     const list = document.getElementById('shopList');
+    const scrolled = list.scrollTop;
     list.innerHTML = '';
-    for (const t of THEMES) {
-      const label = `<i style="background:${t.bg};border-color:${t.pipeEdge}"></i>${t.name}`;
-      if (state.equipped === t.id) list.appendChild(row(label, 'On', () => {}, true));
-      else if (owns(t)) list.appendChild(row(label, 'Use', () => { state.equipped = t.id; save(); equip(t.id); }));
-      else if (t.gems) list.appendChild(row(label, `◆ ${t.gems}`, () => {}, true));
-      else list.appendChild(row(label, `★ ${t.price}`, () => { if (spend(t.price)) { state.owned.push(t.id); save(); } }, balance() < t.price));
-    }
-    // Hint tokens: only when the hints feature (window.Hints) is present.
-    if (window.Hints) list.appendChild(row(`Hint token (have ${Hints.tokens()})`, `★ ${HINT_PRICE}`, () => { if (spend(HINT_PRICE)) Hints.add(1); }, balance() < HINT_PRICE));
+    for (const t of THEMES) list.appendChild(themeCard(t));
+    list.scrollTop = scrolled;
   }
 
   function open() {
