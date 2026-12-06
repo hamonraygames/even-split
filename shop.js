@@ -1,6 +1,9 @@
 const Shop = (() => {
-  let state = { owned: ['meadow'], equipped: 'meadow', spent: 0 };
-  try { state = { ...state, ...JSON.parse(localStorage.getItem('even-split-shop')) }; } catch {}
+  let state = { owned: ['simple'], equipped: 'simple', spent: 0 };
+  const saved = localStorage.getItem('even-split-shop');
+  try { state = { ...state, ...JSON.parse(saved) }; } catch {}
+  // Saves from before Simple existed owned Meadow for free; keep it.
+  if (saved && !state.owned.includes('simple')) state.owned.push('simple', 'meadow');
   const save = () => { try { localStorage.setItem('even-split-shop', JSON.stringify(state)); } catch {} };
 
   const earned = () => LEVELS.reduce((t, _, i) => t + starsOf(i), 0);
@@ -87,7 +90,7 @@ const Shop = (() => {
     document.getElementById('shopBalance').textContent = `★ ${balance()} to spend · ◆ ${gems()} gems`;
     const list = document.getElementById('shopList');
     const scrolled = list.scrollTop;
-    list.innerHTML = '';
+    list.querySelectorAll('.themeCard').forEach((c) => c.remove());
     for (const t of THEMES) list.appendChild(themeCard(t));
     list.scrollTop = scrolled;
   }
