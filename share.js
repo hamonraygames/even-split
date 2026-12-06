@@ -1,6 +1,5 @@
-const SHARE_SIZE = 1080;
+const SHARE_W = 1080, SHARE_H = 1920;
 const STAR_PATH = new Path2D('M12 4.5l2.2 4.7 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5-3.7-3.4 5-.6z');
-const FONT = 'ui-rounded, "SF Pro Rounded", system-ui, sans-serif';
 
 function roundRect(g, x, y, w, h, r, fill) {
   g.fillStyle = fill;
@@ -10,7 +9,7 @@ function roundRect(g, x, y, w, h, r, fill) {
 }
 
 function text(g, s, x, y, size, colour, maxWidth = 940) {
-  g.font = `800 ${size}px ${FONT}`;
+  g.font = `800 ${size}px ${THEME.font}`;
   g.fillStyle = colour;
   g.textAlign = 'center';
   g.direction = direction();
@@ -33,37 +32,49 @@ function drawStars(g, cx, y, earned) {
   });
 }
 
+// Instagram story. Its buttons cover roughly the top and bottom 220px, so keep content between.
 function shareCanvas() {
   const out = document.createElement('canvas');
-  out.width = out.height = SHARE_SIZE;
+  out.width = SHARE_W;
+  out.height = SHARE_H;
   const g = out.getContext('2d');
-  g.fillStyle = getComputedStyle(document.body).backgroundColor;
-  g.fillRect(0, 0, SHARE_SIZE, SHARE_SIZE);
+  g.fillStyle = THEME.bg;
+  g.fillRect(0, 0, SHARE_W, SHARE_H);
+
+  text(g, t('appName'), 540, 320, 112, THEME.text);
+  text(g, levelText(level, 'name'), 540, 405, 52, THEME.text);
 
   const dpr = canvas.width / W;
   const [xs, ys] = [0, 1].map((i) => [...allEdges().flat(), ...springs.keys(), ...houses.keys(), ...devices].map((k) => cellOf(k)[i]));
-  const pad = cell * 0.75;
-  const x0 = Math.max(0, ox + Math.min(...xs) * cell - pad), x1 = Math.min(W, ox + (Math.max(...xs) + 1) * cell + pad);
-  const y0 = Math.max(0, oy + Math.min(...ys) * cell - pad), y1 = Math.min(H, oy + (Math.max(...ys) + 1) * cell + pad);
-  const box = { x: 60, y: 60, w: 960, h: 520 };
-  const k = Math.min(box.w / (x1 - x0), box.h / (y1 - y0));
-  const w = (x1 - x0) * k, h = (y1 - y0) * k;
-  g.drawImage(canvas, x0 * dpr, y0 * dpr, (x1 - x0) * dpr, (y1 - y0) * dpr, box.x + (box.w - w) / 2, box.y + (box.h - h) / 2, w, h);
+  const box = { x: 40, y: 460, w: 1000, h: 700 };
+  const bw = (Math.max(...xs) - Math.min(...xs) + 1.5) * cell, bh = (Math.max(...ys) - Math.min(...ys) + 1.5) * cell;
+  const k = Math.min(box.w / bw, box.h / bh);
+  const cx = ox + (Math.min(...xs) + Math.max(...xs) + 1) / 2 * cell, cy = oy + (Math.min(...ys) + Math.max(...ys) + 1) / 2 * cell;
+  const x0 = cx - box.w / k / 2, y0 = cy - box.h / k / 2;
+  g.save();
+  g.beginPath();
+  g.roundRect(box.x, box.y, box.w, box.h, 48);
+  g.clip();
+  g.drawImage(canvas, x0 * dpr, y0 * dpr, box.w / k * dpr, box.h / k * dpr, box.x, box.y, box.w, box.h);
+  g.restore();
+  g.strokeStyle = THEME.dot;
+  g.lineWidth = 4;
+  g.beginPath();
+  g.roundRect(box.x, box.y, box.w, box.h, 48);
+  g.stroke();
 
-  roundRect(g, 40, 600, 1000, 415, 48, '#fff');
-  text(g, levelText(level, 'name'), 540, 672, 64, '#24324A');
-  drawStars(g, 540, 690, stars());
-  text(g, t('points', { n: bigNumber(Score.last.score) }), 540, 880, 56, '#E0780C');
+  roundRect(g, 40, 1200, 1000, 500, 48, '#fff');
+  drawStars(g, 540, 1250, stars());
+  text(g, t('points', { n: bigNumber(Score.last.score) }), 540, 1485, 80, '#E0780C');
 
   const tiles = statRows().filter((r) => r.value !== '–').slice(0, 4);
   const tw = 220, gap = 16, left = 540 - (tiles.length * tw + (tiles.length - 1) * gap) / 2;
   tiles.forEach((r, i) => {
     const x = left + i * (tw + gap);
-    roundRect(g, x, 905, tw, 90, 24, '#F1F5FA');
-    text(g, r.value, x + tw / 2, 947, 38, '#24324A', tw - 20);
-    text(g, r.label.toUpperCase(), x + tw / 2, 981, 20, '#6B778C', tw - 20);
+    roundRect(g, x, 1540, tw, 120, 28, '#F1F5FA');
+    text(g, r.value, x + tw / 2, 1598, 48, '#24324A', tw - 20);
+    text(g, r.label.toUpperCase(), x + tw / 2, 1638, 22, '#6B778C', tw - 20);
   });
-  text(g, t('appName'), 540, 1055, 30, THEME.text);
   return out;
 }
 

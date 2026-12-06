@@ -261,9 +261,9 @@ const { THEMES, Art } = (() => {
     { id: 'candy', name: 'Candy', price: 45, art: candy, cap: 'round', bg: '#FFD6EC', bed: '#FFC0E0', text: '#5A2D5A', dot: 'rgba(90,45,90,.15)', pipeEdge: '#B05A9A', pipe: '#FFF5FA', built: '#7A3A70', builtPipe: '#D27FBA', house: '#fff', houseInk: '#5A2D5A', shade: 'rgba(90,45,90,.82)' },
     { id: 'mono', name: 'Mono', price: 70, art: mono, cap: 'square', bg: '#E6E6E6', bed: '#F6F6F6', text: '#222', dot: 'rgba(0,0,0,.14)', pipeEdge: '#555', pipe: '#A8A8A8', built: '#222', builtPipe: '#777', house: '#fff', houseInk: '#222', shade: 'rgba(34,34,34,.82)' },
     { id: 'gold', name: 'Gold', gems: 5, art: gold, cap: 'round', bg: '#FFF1C2', bed: '#F5DF9C', text: '#5A4300', dot: 'rgba(90,67,0,.15)', pipeEdge: '#B8860B', pipe: '#DDD1B8', built: '#6B4E00', builtPipe: '#C9A13A', house: '#FFFDF3', houseInk: '#5A4300', shade: 'rgba(90,67,0,.82)' },
-    { id: 'hacker', name: 'Hacker', price: 120, secret: true, art: hacker, cap: 'square', font: 'ui-monospace, Menlo, Consolas, monospace', bg: '#050B08', bed: '#0A1A12', text: '#39FF9C', dot: 'rgba(57,255,156,.3)', pipeEdge: '#00C46A', pipe: '#06281A', built: '#14808F', builtPipe: '#1C4A50', house: '#12301F', houseInk: '#04140C', shade: '#0F4A30' },
+    { id: 'hacker', name: 'Hacker', price: 120, secret: true, art: hacker, cap: 'square', font: '"JetBrains Mono", Vazirmatn, monospace', bg: '#050B08', bed: '#0A1A12', text: '#39FF9C', dot: 'rgba(57,255,156,.3)', pipeEdge: '#00C46A', pipe: '#06281A', built: '#14808F', builtPipe: '#1C4A50', house: '#12301F', houseInk: '#04140C', shade: '#0F4A30' },
   ];
-  for (const t of THEMES) t.font ||= 'ui-rounded, system-ui, sans-serif';
+  for (const t of THEMES) t.font ||= 'Nunito, Vazirmatn, sans-serif';
 
   function place(g, x, y, size) {
     g.save();
