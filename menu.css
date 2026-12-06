@@ -19,7 +19,7 @@
 #menu .bar { height: 8px; margin-bottom: 12px; border-radius: 4px; background: #D5DFEC; overflow: hidden; }
 #menu .bar i { display: block; height: 100%; border-radius: 4px; background: #4CC26E; }
 #menu .need { margin: 0 0 10px; padding: 8px 12px; border-radius: 12px; background: #E9EEF5; font-size: 14px; font-weight: 800; color: #6B778C; }
-#menu .lvl { display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 8px; padding: 8px 12px 8px 8px; border: 0; border-radius: 18px; background: #fff; box-shadow: 0 4px 0 #C6D2E3; color: #24324A; font: inherit; text-align: left; transition: transform .08s, box-shadow .08s; }
+#menu .lvl { display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 8px; padding-block: 8px; padding-inline: 8px 12px; border: 0; border-radius: 18px; background: #fff; box-shadow: 0 4px 0 #C6D2E3; color: #24324A; font: inherit; text-align: start; transition: transform .08s, box-shadow .08s; }
 #menu .lvl:active { transform: translateY(3px); box-shadow: 0 1px 0 #C6D2E3; }
 #menu .lvl.done:active { box-shadow: 0 1px 0 #A9D9B7; }
 #menu .lvl.done { background: #DDF3E3; box-shadow: 0 4px 0 #A9D9B7; }
@@ -37,4 +37,7 @@
 #menu .chev { font-size: 28px; color: #A3AEC2; }
 #menu .strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; opacity: .55; }
 #menu .strip .thumb { position: relative; width: auto; height: 56px; }
-#menu .strip .thumb::after { content: '🔒'; position: absolute; right: 2px; bottom: 0; font-size: 12px; }
+#menu .strip .thumb::after { content: '🔒'; position: absolute; inset-inline-end: 2px; bottom: 0; font-size: 12px; }
+[dir=rtl] :is(#menuBack, .pageBack, #tipsBack, #undo) svg { transform: scaleX(-1); }
+/* Spacing would break joined Arabic letters apart. */
+[dir=rtl] * { letter-spacing: 0 !important; }

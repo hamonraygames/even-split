@@ -28,7 +28,7 @@ function statRows() {
 }
 
 const statTile = (r) => `<div class="stat">${r.icon ? `<svg viewBox="0 0 24 24">${ICONS[r.icon]}</svg>` : ''}<b>${r.value}</b><span>${r.label}</span><small>${r.sub || '&nbsp;'}</small></div>`;
-const scoreTile = () => { const { score, best, isBest } = Score.last; return `<div class="score"><span>${t('score')}</span><b>${score.toLocaleString()}</b><small>${isBest ? t('newBest') : t('best', { n: best.toLocaleString() })} · ${t('max', { n: Score.max(level).toLocaleString() })}</small></div>`; };
+const scoreTile = () => { const { score, best, isBest } = Score.last; return `<div class="score"><span>${t('score')}</span><b>${bigNumber(score)}</b><small>${isBest ? t('newBest') : t('best', { n: bigNumber(best) })} · ${t('max', { n: bigNumber(Score.max(level)) })}</small></div>`; };
 const winStats = () => scoreTile() + statRows().map(statTile).join('');
 
 document.head.insertAdjacentHTML('beforeend', `<style>
@@ -42,7 +42,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #cardStats .score b { display: block; font-size: 34px; line-height: 1.1; color: #24324A; }
 #cardStats .score small { font-size: 12px; font-weight: 800; color: #8A6A10; }
 #cardStats .stat { position: relative; padding: 8px 6px; border-radius: 16px; background: #F1F5FA; text-align: center; }
-#cardStats .stat svg { position: absolute; top: 6px; left: 6px; width: 20px; height: 20px; }
+#cardStats .stat svg { position: absolute; top: 6px; inset-inline-start: 6px; width: 20px; height: 20px; }
 #cardStats .stat b { display: block; font-size: 26px; line-height: 1.1; color: #24324A; }
 #cardStats .stat span { display: block; font-size: 12px; font-weight: 800; color: #6B778C; text-transform: uppercase; letter-spacing: .04em; }
 #cardStats .stat small { display: block; font-size: 12px; font-weight: 700; color: #8A96AB; }

@@ -9,11 +9,12 @@ function roundRect(g, x, y, w, h, r, fill) {
   g.fill();
 }
 
-function text(g, s, x, y, size, colour, weight = 800) {
-  g.font = `${weight} ${size}px ${FONT}`;
+function text(g, s, x, y, size, colour, maxWidth = 940) {
+  g.font = `800 ${size}px ${FONT}`;
   g.fillStyle = colour;
   g.textAlign = 'center';
-  g.fillText(s, x, y);
+  g.direction = direction();
+  g.fillText(s, x, y, maxWidth);
 }
 
 function drawStars(g, cx, y, earned) {
@@ -50,19 +51,19 @@ function shareCanvas() {
   g.drawImage(canvas, x0 * dpr, y0 * dpr, (x1 - x0) * dpr, (y1 - y0) * dpr, box.x + (box.w - w) / 2, box.y + (box.h - h) / 2, w, h);
 
   roundRect(g, 40, 600, 1000, 415, 48, '#fff');
-  text(g, level.name, 540, 672, 64, '#24324A');
+  text(g, levelText(level, 'name'), 540, 672, 64, '#24324A');
   drawStars(g, 540, 690, stars());
-  text(g, t('points', { n: Score.last.score.toLocaleString() }), 540, 880, 56, '#E0780C');
+  text(g, t('points', { n: bigNumber(Score.last.score) }), 540, 880, 56, '#E0780C');
 
   const tiles = statRows().filter((r) => r.value !== '–').slice(0, 4);
   const tw = 220, gap = 16, left = 540 - (tiles.length * tw + (tiles.length - 1) * gap) / 2;
   tiles.forEach((r, i) => {
     const x = left + i * (tw + gap);
     roundRect(g, x, 905, tw, 90, 24, '#F1F5FA');
-    text(g, r.value, x + tw / 2, 947, 38, '#24324A');
-    text(g, r.label.toUpperCase(), x + tw / 2, 981, 20, '#6B778C');
+    text(g, r.value, x + tw / 2, 947, 38, '#24324A', tw - 20);
+    text(g, r.label.toUpperCase(), x + tw / 2, 981, 20, '#6B778C', tw - 20);
   });
-  text(g, 'Even Split', 540, 1055, 30, THEME.text);
+  text(g, t('appName'), 540, 1055, 30, THEME.text);
   return out;
 }
 
@@ -70,7 +71,7 @@ async function shareResult() {
   const blob = await new Promise((done) => shareCanvas().toBlob(done, 'image/png'));
   const file = new File([blob], `even-split-${level.id}.png`, { type: 'image/png' });
   if (navigator.canShare?.({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: `Even Split: ${level.name}` }); } catch {}
+    try { await navigator.share({ files: [file], title: `${t('appName')}: ${levelText(level, 'name')}` }); } catch {}
     return;
   }
   const a = document.createElement('a');

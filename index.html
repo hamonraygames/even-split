@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Even Split</title>
+<title data-t="appName">Even Split</title>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-EMT9KNQ57L"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -18,18 +18,21 @@
   .hud { position: fixed; left: 14px; right: 14px; pointer-events: none; }
   #top { top: max(8px, env(safe-area-inset-top)); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; font-size: 18px; font-weight: 800; }
   #top > span:last-child { justify-self: end; }
+  #top > span:not(#name) { white-space: nowrap; }
   #name { max-width: 120px; text-align: center; font-size: 15px; line-height: 1.1; color: var(--text, #24324A); }
   #top .icon { width: 40px; padding: 0; vertical-align: top; }
   #top .icon svg { width: 20px; height: 20px; margin-top: 1px; fill: none; stroke: #24324A; stroke-width: 2.600; stroke-linecap: round; stroke-linejoin: round; }
   #top button { pointer-events: auto; height: 40px; padding: 0 12px; border: 0; border-radius: 20px; background: #fff; box-shadow: 0 2px 0 rgba(36,50,74,.25); color: #24324A; font: inherit; font-size: 15px; }
   #info { position: fixed; top: max(52px, calc(env(safe-area-inset-top) + 44px)); left: 0; right: 0; text-align: center; font-weight: 800; pointer-events: none; }
   #info .chips { display: flex; justify-content: center; align-items: stretch; gap: 6px; margin-top: 2px; }
-  #info .chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px 2px 5px; border-radius: 14px; background: #fff; box-shadow: 0 2px 0 #C6D2E3; font-size: 16px; font-weight: 900; color: #24324A; }
+  #info .chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px 2px 5px; direction: ltr; border-radius: 14px; background: #fff; box-shadow: 0 2px 0 #C6D2E3; font-size: 16px; font-weight: 900; color: #24324A; }
   #info .chip small { font-size: 12px; color: #8A96AB; margin-left: -3px; }
   #info .chip.full { background: #FFE3E0; box-shadow: 0 2px 0 #E8A9A3; color: #B3261E; }
   #info .chip.full small { color: #D98780; }
   #info .chip svg { width: 22px; height: 22px; }
-    #hint { bottom: max(14px, env(safe-area-inset-bottom)); text-align: center; font-size: 14px; font-weight: 800; }
+  [dir=rtl] #info .chip { padding: 2px 5px 2px 10px; }
+  [dir=rtl] #info .chip svg { order: 1; }
+  #hint { bottom: max(14px, env(safe-area-inset-bottom)); text-align: center; font-size: 14px; font-weight: 800; }
   #hint span { display: inline-block; max-width: 100%; padding: 4px 12px; border-radius: 12px; background: var(--shade, rgba(36,50,74,.82)); color: #fff; }
   .overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(36,50,74,.55); padding: 16px; box-sizing: border-box; }
   .card { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 340px; max-height: 100%; box-sizing: border-box; padding: 24px 22px 28px; border-radius: 28px; background: #fff; color: #24324A; text-align: center; box-shadow: 0 8px 0 #C6D2E3; }
@@ -50,13 +53,13 @@
   #cardStats b { display: block; font-size: 26px; line-height: 1.1; color: #24324A; letter-spacing: 0; }
   #shopList { display: flex; flex-direction: column; gap: 10px; }
   #shopBalance { margin: 0; font-size: 16px; font-weight: 800; color: #6B778C; }
-  .shopRow { display: flex; flex: none; align-items: center; gap: 12px; padding: 8px 10px 10px 12px; border-radius: 18px; background: #F1F5FA; text-align: left; font-size: 17px; font-weight: 800; }
+  .shopRow { display: flex; flex: none; align-items: center; gap: 12px; padding-block: 8px 10px; padding-inline: 12px 10px; border-radius: 18px; background: #F1F5FA; text-align: start; font-size: 17px; font-weight: 800; }
   .shopRow span { flex: 1; display: flex; align-items: center; gap: 10px; }
   .shopRow small { display: block; font-size: 12px; font-weight: 700; color: #6B778C; }
   .themeCard { flex: none; border-radius: 20px; overflow: hidden; background: #F1F5FA; border: 3px solid #E1E8F1; }
   .themeCard.on { border-color: #4CC26E; }
   .themeCard canvas { width: 100%; }
-  .themeCard .lock { width: 18px; height: 18px; margin-left: 4px; vertical-align: -2px; }
+  .themeCard .lock { width: 18px; height: 18px; margin-inline-start: 4px; vertical-align: -2px; }
   .shopRow button { width: 80px; height: 38px; border: 0; border-radius: 14px; background: #4CC26E; color: #fff; font: inherit; font-size: 16px; font-weight: 800; box-shadow: 0 4px 0 #2F9450; }
   .shopRow button:disabled { background: #fff; box-shadow: 0 4px 0 #C6D2E3; color: #8A96AB; }
   #openShop { background: #FFC233; box-shadow: 0 6px 0 #B9871A; color: #24324A; }
@@ -71,7 +74,7 @@
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
+<canvas id="c" dir="ltr"></canvas>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE680"/><stop offset="1" stop-color="#FFB400"/></linearGradient><linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEF2F8"/><stop offset="1" stop-color="#CBD5E3"/></linearGradient></defs></svg>
 <div id="top" class="hud"><span><button id="openMore" class="icon" data-t-label="menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button> <button id="openLevels" class="icon" data-t-label="levels"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button></span><span id="name"></span><span><button id="undo" class="icon" aria-label="Undo" title="Undo" data-t-label="undo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button> <button id="restart" class="icon" aria-label="Restart" title="Restart" data-t-label="restart"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 4v5h-5"/></svg></button> <button id="hintBtn" class="icon" aria-label="Puzzle tips" title="Puzzle tips" data-t-label="tips"></button></span></div>
 <div id="info"></div>
@@ -82,6 +85,15 @@
 <div id="shop" class="page"><div class="pageTop"><button id="shopClose" class="pageBack" data-t-label="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 data-t="shop"></h1></div><div id="shopList" class="pageBody"><p id="shopBalance"></p></div></div>
 <div id="card" class="overlay"><div class="card"><div id="cardStars"></div><h1 id="cardTitle"></h1><p id="cardText"></p><div id="cardStats"></div><button id="cardBtn"></button><button id="cardRetry" data-t="retry"></button></div></div>
 <script src="i18n.js"></script>
+<script src="i18n/en.js"></script>
+<script src="i18n/es.js"></script>
+<script src="i18n/fr.js"></script>
+<script src="i18n/de.js"></script>
+<script src="i18n/pt.js"></script>
+<script src="i18n/fa.js"></script>
+<script src="i18n/ar.js"></script>
+<script src="i18n/zh.js"></script>
+<script src="i18n/ja.js"></script>
 <script src="flow.js"></script>
 <script src="levels.js"></script>
 <script src="gallery.js"></script>
@@ -131,7 +143,7 @@ function load(i) {
   drawing = null;
   solved = false;
   history.replaceState(null, '', `#${i + 1}`);
-  say(level.hint);
+  say(levelText(level, 'hint'));
   resize();
   update();
   heard = tally();
@@ -182,7 +194,7 @@ function chips() {
 
 function update() {
   flow = solveColours(allEdges());
-  el('name').textContent = `${levelIndex + 1}. ${level.name}`;
+  el('name').textContent = `${levelIndex + 1}. ${levelText(level, 'name')}`;
   el('info').innerHTML = `<div class="chips">${chips().join('')}</div>`;
 }
 
@@ -220,10 +232,10 @@ function cheer() {
 
 function startError(k) {
   const edges = allEdges();
-  if (!springs.has(k) && (!nodesOf(edges).has(k) || houses.has(k))) return 'Start from the spring or a pipe';
+  if (!springs.has(k) && (!nodesOf(edges).has(k) || houses.has(k))) return t('badStart');
   const outs = splits(k, edges);
-  if (outs === 1 && !separators.has(k) && forksLeft(edges) <= 0) return 'No forks left';
-  if (outs >= 3 || (outs === 2 && triplesLeft(edges) <= 0)) return level.triples ? 'No triple forks left' : 'A pipe can split in two, never three';
+  if (outs === 1 && !separators.has(k) && forksLeft(edges) <= 0) return t('noForks');
+  if (outs >= 3 || (outs === 2 && triplesLeft(edges) <= 0)) return t(level.triples ? 'noTriples' : 'onlyTwoWays');
   return '';
 }
 
@@ -241,14 +253,14 @@ const builtEnd = (k) => !houses.has(k) && built.some(([, b]) => b === k) && !tun
 
 // Why the pipe cannot go from a to b, or '' if it can.
 function refusal(a, b, edges) {
-  if (!inside(b)) return 'That is off the map';
-  if (rocks.has(b)) return 'Rocks are in the way';
-  if (springs.has(b)) return 'Water cannot flow into a spring';
-  if (separators.has(a) && !separators.get(a).includes(side(a, b))) return `Water leaves a ${level.weirs?.some(([x, y]) => key(x, y) === a) ? 'weir only by its' : 'separator only by its coloured'} arrows`;
-  if (bridges.has(b)) return 'A pipe goes straight over a bridge';
-  if (edges.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) return 'There is already a pipe there';
-  if (roadsLeft() <= 0) return 'Out of pipe. Undo to get some back';
-  if (builtEnd(b) && outCount(b, edges) === 0) return 'Water flows out of that end, not into it';
+  if (!inside(b)) return t('offMap');
+  if (rocks.has(b)) return t('rocks');
+  if (springs.has(b)) return t('intoSpring');
+  if (separators.has(a) && !separators.get(a).includes(side(a, b))) return t(level.weirs?.some(([x, y]) => key(x, y) === a) ? 'weirExit' : 'separatorExit');
+  if (bridges.has(b)) return t('bridgeStraight');
+  if (edges.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) return t('pipeThere');
+  if (roadsLeft() <= 0) return t('noPipes');
+  if (builtEnd(b) && outCount(b, edges) === 0) return t('wrongEnd');
   return '';
 }
 
@@ -286,8 +298,6 @@ function towards(tx, ty) {
   return a !== back && blocked(a) && b && (b === back || !blocked(b)) ? b : a;
 }
 
-const LOOP = 'That water would go round forever';
-
 function dragTo(cellUnderFinger) {
   const [fx, fy] = cellOf(cellUnderFinger);
   const k = key(Math.max(0, Math.min(level.cols - 1, fx)), Math.max(0, Math.min(level.rows - 1, fy)));
@@ -305,9 +315,9 @@ function dragTo(cellUnderFinger) {
     if (bridges.has(k) && drawing.cells[drawing.cells.length - 2] === key(2 * tx - lx, 2 * ty - ly)) break;
     if (!stepTo(towards(tx, ty))) break;
   }
-  if (drawing.done && trapped(allEdges())) block(drawing.cells[drawing.cells.length - 1], LOOP);
+  if (drawing.done && trapped(allEdges())) block(drawing.cells[drawing.cells.length - 1], t('loop'));
   if (drawing.bad && drawing.bad !== was && !(drawing.error && was)) warn();
-  else if (was && !drawing.bad) say(level.hint);
+  else if (was && !drawing.bad) say(levelText(level, 'hint'));
   update();
 }
 
@@ -317,7 +327,7 @@ function finish() {
   if (d.bad) flash = { ...d, until: performance.now() + 700 };
   if (d.edges.length && !trapped([...built, ...strokes.flat(), ...d.edges])) strokes.push(d.edges);
   update();
-  if (!flow) say(level.pumps ? 'The pumps would overflow like this. Give the water a way out.' : LOOP);
+  if (!flow) say(t(level.pumps ? 'overflow' : 'loop'));
   checkWin();
   if (!solved) cheer();
 }
@@ -331,7 +341,7 @@ function checkWin() {
     && !(level.thin || []).some(([x, y, n, d]) => thinOver(key(x, y), n / d))
     && !dryMills(flow.parts).size;
   if (!ok) return;
-  if ([...nodesOf(allEdges())].some((k) => spills(k, allEdges())) || separatorSpills(level, allEdges(), flow.parts).size) return say('Every house is right, but some water is spilling.');
+  if ([...nodesOf(allEdges())].some((k) => spills(k, allEdges())) || separatorSpills(level, allEdges(), flow.parts).size) return say(t('spilling'));
   solved = true;
   Sound.play('win');
   update();
@@ -340,7 +350,7 @@ function checkWin() {
   Score.record();
   if (gem) try { localStorage.setItem(`even-split-gem-${level.id}`, '1'); } catch {}
   const i = levelIndex, last = i === LEVELS.length - 1;
-  setTimeout(() => solved && levelIndex === i && card(level.finale ? t('chapterDone') : t('even'), (level.finale || level.why) + (gem ? t('gemGot') : ''), last ? t('playAgain') : t('next'), () => (!last && locked(levelIndex + 1) ? el('levels').click() : load(last ? 0 : levelIndex + 1)), stars(), winStats()), 700);
+  setTimeout(() => solved && levelIndex === i && card(level.finale ? t('chapterDone') : t('even'), levelText(level, level.finale ? 'finale' : 'why') + (gem ? t('gemGot') : ''), last ? t('playAgain') : t('next'), () => (!last && locked(levelIndex + 1) ? el('levels').click() : load(last ? 0 : levelIndex + 1)), stars(), winStats()), 700);
 }
 
 const starsOf = (i) => { try { const id = LEVELS[i].id; return +localStorage.getItem(`even-split-stars-${id}`) || (localStorage.getItem(`even-split-${id}`) ? 1 : 0); } catch { return 0; } };
@@ -373,7 +383,6 @@ const earnedBefore = (i) => LEVELS.slice(prevStart(i), chapterStart(i)).reduce((
 const started = (i) => LEVELS.some((_, j) => chapterStart(j) === chapterStart(i) && starsOf(j));
 const locked = (i) => !location.search.includes("unlock") && !started(i) && earnedBefore(i) < needed(i);
 const used = () => strokes.flat().length;
-const AIM = { roads: 'pipes', forks: 'forks', triples: 'triple forks', bridges: 'bridges' };
 function measure() {
   const edges = [...built, ...strokes.flat()];
   const count = (min) => [...nodesOf(edges)].filter((k) => splits(k, edges) >= min).length;
@@ -401,7 +410,7 @@ function card(title, text, btn, onClick, earned, stats = '') {
   for (let i = 0; i < earned; i++) Sound.play('star', i);
 }
 
-el('undo').onclick = () => { if (!solved) { Sound.play('undo'); strokes.pop(); update(); heard = tally(); say(level.hint); } };
+el('undo').onclick = () => { if (!solved) { Sound.play('undo'); strokes.pop(); update(); heard = tally(); say(levelText(level, 'hint')); } };
 el('openLevels').onclick = () => el('levels').click();
 el('openMore').onclick = () => { el('more').style.display = 'flex'; };
 el('moreClose').onclick = () => { el('more').style.display = 'none'; };
@@ -519,7 +528,9 @@ function pill(x, y, text, bg, fg, flex = false, edge = null) {
   ctx.fill();
   if (edge) { ctx.strokeStyle = edge; ctx.lineWidth = cell * 0.035; ctx.stroke(); }
   ctx.fillStyle = fg;
+  ctx.direction = direction();
   ctx.fillText(text, x, y + 1);
+  ctx.direction = 'ltr';
 }
 
 const circle = (x, y, r) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); };
@@ -575,8 +586,8 @@ function tile(shape, x, y, fill, edge, text = '', t = 0, ink = '#fff', r = cell 
   if (!text) return;
   ctx.font = `800 ${Math.round(cell * (text.length > 4 ? 0.15 : 0.21))}px ui-rounded, system-ui, sans-serif`;
   ctx.strokeStyle = ink === '#fff' ? edge : '#fff'; ctx.lineWidth = cell * 0.05;
-  ctx.strokeText(text, x, y + 1);
-  ctx.fillStyle = ink; ctx.fillText(text, x, y + 1);
+  ctx.strokeText(text, x, y + 1, cell * 0.8);
+  ctx.fillStyle = ink; ctx.fillText(text, x, y + 1, cell * 0.8);
 }
 
 const WATER = { blue: '#3F86F5', red: '#F0524F', yellow: '#F7D51D', brown: '#5E5120', mix: '#9B59D0', orange: '#F98F1F', green: '#2FA866', all: '#7C7486' };
@@ -589,16 +600,17 @@ const inkOn = (fill) => (fill === WATER.yellow ? '#24324A' : '#fff');
 const waterColour = (a, b) => WATER[blend(colours.filter((c) => flow.parts[c].along(a, b) > 1e-9))];
 
 function pillParts(x, y, parts, bg, flex = false) {
+  if (direction() === 'rtl') parts.reverse();
   ctx.font = `800 ${Math.round(cell * 0.2)}px ui-rounded, system-ui, sans-serif`;
   const gap = cell * 0.08, widths = parts.map(([text]) => ctx.measureText(text).width);
   const w = widths.reduce((a, b) => a + b, 0) + gap * (parts.length - 1) + cell * 0.18, h = cell * 0.3;
   [x, y] = spot(x, y, w, h, flex);
   ctx.fillStyle = bg;
   ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, h / 2); ctx.fill();
-  ctx.textAlign = 'left';
+  ctx.textAlign = 'left'; ctx.direction = direction();
   let px = x - w / 2 + cell * 0.09;
   parts.forEach(([text, colour], i) => { ctx.fillStyle = colour; ctx.fillText(text, px, y + 1); px += widths[i] + gap; });
-  ctx.textAlign = 'center';
+  ctx.textAlign = 'center'; ctx.direction = 'ltr';
 }
 
 function branchLabel(a, b, parts, force) {
@@ -628,7 +640,7 @@ function branchLabel(a, b, parts, force) {
   });
 }
 
-function draw(t) {
+function draw(time) {
   ctx.clearRect(0, 0, W, H);
   taken = []; late = [];
   for (const k of houses.keys()) { const [cx, cy] = centre(k), q = cell * 0.36; taken.push([cx - q * 1.2, cy - q * 1.4, cx + q * 1.2, cy + q * 1.9]); }
@@ -701,7 +713,7 @@ function draw(t) {
       if (f <= 1e-9) continue;
       const [ax, ay] = centre(a), [bx, by] = centre(b), d = Math.hypot(bx - ax, by - ay);
       const end = houses.has(b) ? Math.max(d - cell * 0.36 * 0.96, 0) / d : 1;
-      arrows(ax, ay, ax + (bx - ax) * end, ay + (by - ay) * end, t);
+      arrows(ax, ay, ax + (bx - ax) * end, ay + (by - ay) * end, time);
     }
 
     const labelled = new Set();
@@ -713,9 +725,9 @@ function draw(t) {
       const water = flow.water.get(k) || 0;
       if (outCount(k, edges) < 2 || water < 1 + 1e-9) continue;
       const [cx, cy] = centre(k);
-      pill(cx, cy - cell * 0.42, `${fraction(water)} in`, THEME.shade, '#fff', true);
+      pill(cx, cy - cell * 0.42, t('waterIn', { n: fraction(water) }), THEME.shade, '#fff', true);
     }
-    for (const k of nodesOf(edges)) if (mixedAt(flow.parts, colours, k, level) && !edges.some(([a, b]) => b === k && mixedAt(flow.parts, colours, a, level))) { const [cx, cy] = centre(k); pill(cx, cy - cell * 0.42, 'mixed!', '#F0524F', '#fff', true, '#A92B28'); }
+    for (const k of nodesOf(edges)) if (mixedAt(flow.parts, colours, k, level) && !edges.some(([a, b]) => b === k && mixedAt(flow.parts, colours, a, level))) { const [cx, cy] = centre(k); pill(cx, cy - cell * 0.42, t('mixed'), '#F0524F', '#fff', true, '#A92B28'); }
     const tip = drawing && drawing.cells[drawing.cells.length - 1];
     for (const k of nodesOf(edges)) {
       if (springs.has(k) || houses.has(k) || k === tip || outCount(k, edges) > 0 || dry.has(k)) continue;
@@ -726,9 +738,9 @@ function draw(t) {
         ctx.fillStyle = 'rgba(63,134,245,.45)';
         ctx.beginPath(); ctx.ellipse(cx, cy, cell * 0.3, cell * 0.2, 0, 0, 7); ctx.fill();
       }
-      ends.push([k, `${fraction(lost)} lost`, '#F0524F', '#A92B28']);
+      ends.push([k, t('lost', { n: fraction(lost) }), '#F0524F', '#A92B28']);
     }
-    for (const [k, lost] of separatorSpills(level, edges, flow.parts)) if (k !== tip && outCount(k, edges)) ends.push([k, `${fraction(lost)} lost`, '#F0524F', '#A92B28']);
+    for (const [k, lost] of separatorSpills(level, edges, flow.parts)) if (k !== tip && outCount(k, edges)) ends.push([k, t('lost', { n: fraction(lost) }), '#F0524F', '#A92B28']);
     if (drawing?.edges.length) {
       const [a, b] = drawing.edges[drawing.edges.length - 1];
       if (!houses.has(b)) ends.push([b, fraction(flow.along(a, b)), waterColour(a, b), '#fff']);
@@ -743,7 +755,7 @@ function draw(t) {
     ctx.globalAlpha = 1;
   }
 
-  const ripple = (t * 0.0008) % 1;
+  const ripple = (time * 0.0008) % 1;
   for (const [k, { amount, c, drain }] of springs) {
     const [gx, gy] = centre(k);
     ctx.strokeStyle = `rgba(${{ red: '240,82,79', yellow: '247,213,29', brown: '94,81,32' }[c] || '63,134,245'},${0.5 * (1 - ripple)})`;
@@ -767,7 +779,7 @@ function draw(t) {
   for (const [x, y, n, d] of level.thin || []) {
     const [cx, cy] = centre(key(x, y));
     const over = thinOver(key(x, y), n / d);
-    tile('clamp', cx, cy - cell * 0.34, over ? '#F0524F' : '#FFC233', over ? '#A92B28' : '#B9871A', `max ${n}/${d}`, 0, over ? '#fff' : '#24324A');
+    tile('clamp', cx, cy - cell * 0.34, over ? '#F0524F' : '#FFC233', over ? '#A92B28' : '#B9871A', t('max', { n: `${n}/${d}` }), 0, over ? '#fff' : '#24324A');
   }
 
   for (const [a, b] of roads) {
@@ -782,7 +794,7 @@ function draw(t) {
     const f = flow ? flow.along(a, b) : 0;
     if (f > 1e-9) {
       seg(cell * (0.07 + 0.24 * Math.min(f, 1.2)), waterColour(a, b));
-      arrows(ax, by > ay ? my - half : my + half, ax, by > ay ? my + half : my - half, t);
+      arrows(ax, by > ay ? my - half : my + half, ax, by > ay ? my + half : my - half, time);
     }
     ctx.lineCap = 'round';
   }
@@ -818,18 +830,18 @@ function draw(t) {
   for (const [x, y, c] of level.filters || []) {
     const [cx, cy] = centre(key(x, y));
     tile('filter', cx, cy, WATER[c], EDGE[c]);
-    ctx.fillStyle = inkOn(WATER[c]); ctx.font = `800 ${Math.round(cell * 0.15)}px ui-rounded, system-ui, sans-serif`; ctx.fillText('only', cx, cy + cell * 0.13);
+    ctx.fillStyle = inkOn(WATER[c]); ctx.font = `800 ${Math.round(cell * 0.15)}px ui-rounded, system-ui, sans-serif`; ctx.fillText(t('only'), cx, cy + cell * 0.13, cell * 0.5);
   }
   for (const [x, y, c] of level.painters || []) tile('painter', ...centre(key(x, y)), WATER[c], EDGE[c]);
-  for (const [x, y, p] of level.pumps || []) tile('pump', ...centre(key(x, y)), '#4CC26E', '#2F9450', `×${p}`, t);
+  for (const [x, y, p] of level.pumps || []) tile('pump', ...centre(key(x, y)), '#4CC26E', '#2F9450', `×${p}`, time);
   for (const [x, y, n, d, c = 'blue'] of level.mills || []) {
     const k = key(x, y), [cx, cy] = centre(k);
     const short = dry.has(k) && edges.some(([a, b]) => b === k && flow.along(a, b) > 1e-9);
-    tile('mill', cx, cy, short ? '#F0524F' : '#A0703A', short ? '#A92B28' : '#6E4A22', '', short ? 0 : t);
+    tile('mill', cx, cy, short ? '#F0524F' : '#A0703A', short ? '#A92B28' : '#6E4A22', '', short ? 0 : time);
     tile('hub', cx, cy, WATER[c], EDGE[c], `−${n}/${d}`, 0, '#fff', cell * 0.19);
-    if (short) pill(cx, cy + cell * 0.5, `needs ${n}/${d}${colours.length > 1 ? ` ${c === 'mix' ? 'purple' : c}` : ''}`, '#F0524F', '#fff', true, '#A92B28');
+    if (short) pill(cx, cy + cell * 0.5, t('needs', { n: colours.length > 1 ? withColour(`${n}/${d}`, c) : `${n}/${d}` }), '#F0524F', '#fff', true, '#A92B28');
   }
-  drawRain(t);
+  drawRain(time);
   drawWeirs();
   const arrow = { E: '→', W: '←', S: '↓', N: '↑' };
   for (const [x, y, w] of level.tilts || []) tile('tilt', ...centre(key(x, y)), '#FF9A3D', '#B4601A', Object.entries(w).map(([d, n]) => `${arrow[d]}${n}`).join(' '), 0, '#24324A');
@@ -871,9 +883,9 @@ function draw(t) {
       ctx.fillText(level.equal ? '=' : w.d === 1 ? `${w.n}` : `${w.n}/${w.d}`, cx, cy + s * 0.18 + (i - (lines - 1) / 2) * cell * 0.2);
     });
     if (!right) {
-      if (colours.length === 1) pill(cx, cy + s * 1.25, `has ${fraction(got(k, colours[0]))}`, THEME.shade, '#fff');
-      else if (mixWant(h)) pillParts(cx, cy + s * 1.25, [['has', '#fff'], [fraction(colours.filter(inPurple).reduce((t, c) => t + got(k, c), 0)), '#C79BEA'], ...colours.filter((c) => inPurple(c) === got(k, c) < 1e-9).map((c) => [inPurple(c) ? `no ${c}` : `${fraction(got(k, c))} ${c}`, INK_LIGHT[c]])], THEME.shade);
-      else pillParts(cx, cy + s * 1.25, [['has', '#fff'], ...colours.filter((c) => got(k, c) > 1e-9 || want(h, c) > 0).map((c) => [fraction(got(k, c)), INK_LIGHT[c]])], THEME.shade);
+      if (colours.length === 1) pill(cx, cy + s * 1.25, t('hasN', { n: fraction(got(k, colours[0])) }), THEME.shade, '#fff');
+      else if (mixWant(h)) pillParts(cx, cy + s * 1.25, [[t('has'), '#fff'], [fraction(colours.filter(inPurple).reduce((t, c) => t + got(k, c), 0)), '#C79BEA'], ...colours.filter((c) => inPurple(c) === got(k, c) < 1e-9).map((c) => [inPurple(c) ? t('noColour', { colour: colourName(c) }) : withColour(fraction(got(k, c)), c), INK_LIGHT[c]])], THEME.shade);
+      else pillParts(cx, cy + s * 1.25, [[t('has'), '#fff'], ...colours.filter((c) => got(k, c) > 1e-9 || want(h, c) > 0).map((c) => [fraction(got(k, c)), INK_LIGHT[c]])], THEME.shade);
     }
   }
 
@@ -934,7 +946,7 @@ function noEntry([ax, ay], [bx, by]) {
 if (location.search.includes('icons')) LEVELS.push(GALLERY);
 load(location.search.includes('icons') ? LEVELS.length - 1 : parseInt(location.hash.slice(1)) ? Math.min(Math.max(parseInt(location.hash.slice(1)) - 1, 0), LEVELS.length - 1) : Math.max(LEVELS.findIndex((_, i) => !starsOf(i) && !locked(i)), 0));
 addEventListener('DOMContentLoaded', applyLang);
-card('Even Split', t('introText'), t('play'), () => {});
+card(t('appName'), t('introText'), t('play'), () => {});
 requestAnimationFrame(draw);
 </script>
 </body>

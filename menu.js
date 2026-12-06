@@ -39,8 +39,8 @@ const Menu = (() => {
     const lv = LEVELS[i], n = starsOf(i), best = Score.best(lv.id);
     const b = document.createElement('button');
     b.className = `lvl ${n ? 'done' : ''} ${i === current ? 'current' : ''}`;
-    const state = n ? `${t('solved')}${best ? ` · ${best.toLocaleString()}` : ''}` : i === current ? `${t('current')} · ${t('ready')}` : t('ready');
-    b.innerHTML = `<span class="thumb"></span><span class="info"><b>${i + 1}. ${lv.name}</b><small>${state}</small>${n ? `<em>${starRow(n)}</em>` : ''}</span>${lv.gem && Shop.hasGem(i) ? '<span class="gem">◆</span>' : ''}<span class="chev">›</span>`;
+    const state = n ? `${t('solved')}${best ? ` · ${bigNumber(best)}` : ''}` : i === current ? `${t('current')} · ${t('ready')}` : t('ready');
+    b.innerHTML = `<span class="thumb"></span><span class="info"><b>${i + 1}. ${levelText(lv, 'name')}</b><small>${state}</small>${n ? `<em>${starRow(n)}</em>` : ''}</span>${lv.gem && Shop.hasGem(i) ? '<span class="gem">◆</span>' : ''}<span class="chev">›</span>`;
     b.querySelector('.thumb').appendChild(thumb(i));
     b.onclick = () => { close(); el('more').style.display = 'none'; el('card').style.display = 'none'; load(i); };
     return b;
@@ -49,9 +49,9 @@ const Menu = (() => {
   function chapterBlock(s, current) {
     const lv = LEVELS[s], n = chapterStars(s), lock = locked(s);
     const sec = document.createElement('section');
-    sec.innerHTML = `<header><h3>${t('chapter', { n: chapters.indexOf(s) + 1, name: lv.chapter })}</h3><span>${n}/30 ★</span></header><p class="blurb">${lv.blurb || ''}</p><div class="bar"><i style="width:${n / 30 * 100}%"></i></div>`;
+    sec.innerHTML = `<header><h3>${t('chapter', { n: chapters.indexOf(s) + 1, name: chapterTitle(lv) })}</h3><span>${n}/30 ★</span></header><p class="blurb">${chapterBlurb(lv)}</p><div class="bar"><i style="width:${n / 30 * 100}%"></i></div>`;
     if (!lock) { for (let i = s; i < s + 10; i++) sec.appendChild(levelRow(i, current)); return sec; }
-    sec.insertAdjacentHTML('beforeend', `<p class="need">${t('locked', { n: needed(s) - earnedBefore(s), name: LEVELS[prevStart(s)].chapter })}</p><div class="strip"></div>`);
+    sec.insertAdjacentHTML('beforeend', `<p class="need">${t('locked', { n: needed(s) - earnedBefore(s), name: chapterTitle(LEVELS[prevStart(s)]) })}</p><div class="strip"></div>`);
     for (let i = s; i < s + 10; i++) {
       const t = document.createElement('span');
       t.className = 'thumb';
@@ -64,7 +64,7 @@ const Menu = (() => {
   function open() {
     const current = Math.max(LEVELS.findIndex((_, i) => !starsOf(i) && !locked(i)), 0);
     const total = LEVELS.reduce((t, _, i) => t + starsOf(i), 0);
-    el('menuBody').innerHTML = `<div class="hero"><h2>${t('chooseRoute')}</h2><div class="totals"><span>${t('starsOf', { a: `<b>${total}</b>`, b: LEVELS.length * 3 })}</span><span><b>${Score.total().toLocaleString()}</b> ${t('score')}</span></div><button id="menuContinue">${t('continueLevel', { n: current + 1 })}</button></div>`;
+    el('menuBody').innerHTML = `<div class="hero"><h2>${t('chooseRoute')}</h2><div class="totals"><span>${t('starsOf', { a: `<b>${total}</b>`, b: LEVELS.length * 3 })}</span><span><b>${bigNumber(Score.total())}</b> ${t('score')}</span></div><button id="menuContinue">${t('continueLevel', { n: current + 1 })}</button></div>`;
     el('menuContinue').onclick = () => { close(); el('more').style.display = 'none'; el('card').style.display = 'none'; if (current !== levelIndex) load(current); };
     chapters.forEach((s) => el('menuBody').appendChild(chapterBlock(s, current)));
     el('menu').style.display = 'flex';

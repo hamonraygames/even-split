@@ -5,12 +5,11 @@ const Hints = (() => {
   document.body.appendChild(page);
 
   const edgesOf = (answer) => answer.map((e) => e.split('>'));
-  const colourName = (c) => (colours.length === 1 ? '' : ` ${{ mix: 'purple', brown: 'waste' }[c] || c}`);
-  const and = (items) => items.join(' and ');
+  const amount = (x, c) => (colours.length === 1 ? fraction(x) : withColour(fraction(x), c));
 
   const kindOf = (k) => {
     const h = houses.get(k);
-    return h.cleans ? 'treatment plant' : isGarden(level, k) ? 'garden' : h.wants.every((w) => w.c === 'brown') ? 'factory' : 'house';
+    return h.cleans ? 'plant' : isGarden(level, k) ? 'garden' : h.wants.every((w) => w.c === 'brown') ? 'factory' : 'house';
   };
 
   // Every cell water reaches after leaving the start cells, nearest first.
@@ -41,26 +40,29 @@ const Hints = (() => {
     return net;
   }
 
-  // ['a', 'a', 'b'] becomes ['2 many a each', '1 one b'].
-  function grouped(items, one, many) {
-    return [...new Set(items)].map((item) => {
-      const n = items.filter((x) => x === item).length;
-      return n === 1 ? `1 ${one} ${item}` : `${n} ${many} ${item} each`;
+  // Amounts ['1/4', '1/4', '1/2'] for 'house' become '2 houses want 1/4 each.' and '1 house wants 1/2.'
+  function grouped(kind, amounts) {
+    return [...new Set(amounts)].map((amount) => {
+      const n = amounts.filter((x) => x === amount).length;
+      return t(`${kind}_${n === 1 ? 'one' : 'many'}`, { n, amount });
     });
   }
 
+  function lookLine(hint) {
+    const vars = hint.vars?.(level) || {};
+    return hintText(hint, hint.lookMany && vars.n > 1 ? 'lookMany' : 'look', vars);
+  }
+
   function freshLook({ found }) {
-    const amount = ({ n, d, c }) => fraction(n / d) + colourName(c);
-    const wants = { house: [], garden: [], factory: [], 'treatment plant': [] };
-    for (const [k, h] of houses) wants[kindOf(k)].push(and(h.wants.map(amount)));
-    const given = [...springs.values()].filter((s) => !s.drain).map((s) => fraction(s.amount) + colourName(s.c));
-    const plural = { factory: 'factories' };
+    const wants = { house: [], garden: [], factory: [], plant: [] };
+    for (const [k, h] of houses) wants[kindOf(k)].push(listAnd(h.wants.map(({ n, d, c }) => amount(n / d, c))));
+    const given = [...springs.values()].filter((s) => !s.drain).map((s) => amount(s.amount, s.c));
     const lines = [
-      ...grouped(given, 'spring gives', 'springs give'),
-      ...(level.equal ? [`${houses.size} houses all want the same amount`] : Object.entries(wants).flatMap(([kind, w]) => grouped(w, `${kind} wants`, `${plural[kind] || `${kind}s`} want`))),
-    ].map((l) => `${l}.`);
-    const special = found.filter((m) => m.look).map((m) => m.look(level));
-    return { text: `<p>${level.hint}</p><ul>${[...lines, ...special].map((l) => `<li>${l}</li>`).join('')}</ul>` };
+      ...grouped('spring', given),
+      ...(level.equal ? [t('allEqual', { n: houses.size })] : Object.entries(wants).flatMap(([kind, w]) => grouped(kind, w))),
+      ...found.filter((hint) => hint.look).map(lookLine),
+    ];
+    return { text: `<p>${levelText(level, 'hint')}</p><ul>${lines.map((l) => `<li>${l}</li>`).join('')}</ul>` };
   }
 
   function experiment({ answer, edges, flow, subject }) {
@@ -74,11 +76,12 @@ const Hints = (() => {
     const start = pipes[0][0], end = pipes[pipes.length - 1][1];
     const wet = edges.filter(([a, b]) => flow.along(a, b) > 1e-9);
     const house = [end, ...downstream(wet, [end])].find((k) => houses.has(k));
-    const from = springs.has(start) ? `the ringed${colourName(springs.get(start).c)} spring` : 'the ringed spot on the pipe that is already there';
+    const from = !springs.has(start) ? t('tryFromPipe') : colours.length === 1 ? t('tryFromSpring') : t('tryFromColour', { colour: colourName(springs.get(start).c) });
+    const goes = t(`${house === end ? 'straightTo' : 'onTheWayTo'}_${kindOf(house)}`);
     return {
-      text: `<p>Start at ${from} and draw the pale blue pipe. ${house === end ? 'It goes straight to' : 'Its water is on the way to'} the ringed ${kindOf(house)}. Then look at what is still missing.</p>`,
+      text: `<p>${t('tryText', { start: from, goes })}</p>`,
       board: { pipes, rings: [start, house] },
-      rule: subject.rule,
+      rule: hintText(subject, 'rule'),
     };
   }
 
@@ -86,14 +89,16 @@ const Hints = (() => {
     const used = edges.flat();
     const tile = (level[subject.tiles] || []).map(([x, y]) => key(x, y)).find((k) => used.includes(k));
     const spot = tile || (subject.id === 'join' && joins[0]) || loops[0] || forks[0] || answer[answer.length - 1][1];
-    const amount = (along) => colours.map((c) => [along(c), c]).filter(([w]) => w > 1e-9).map(([w, c]) => fraction(w) + colourName(c)).join(' + ');
-    const onPipe = ([a, b]) => amount((c) => flow.parts[c].along(a, b));
+    const total = (along) => colours.map((c) => [along(c), c]).filter(([w]) => w > 1e-9).map(([w, c]) => amount(w, c)).join(' + ');
+    const onPipe = ([a, b]) => total((c) => flow.parts[c].along(a, b));
     const into = edges.filter(([, b]) => b === spot), out = edges.filter(([a]) => a === spot);
     const source = springs.get(spot);
-    const arrives = amount((c) => into.reduce((t, [a, b]) => t + flow.parts[c].along(a, b), source?.c === c ? source.amount : 0));
+    const arrives = total((c) => into.reduce((sum, [a, b]) => sum + flow.parts[c].along(a, b), source?.c === c ? source.amount : 0));
     const leaves = out.map(onPipe).filter(Boolean);
+    const flowIn = t(source ? 'flowStarts' : arrives.includes('+') ? 'flowIn_many' : 'flowIn_one', { amount: arrives });
+    const flowOut = leaves.length && t(leaves.length > 1 ? 'flowOut_many' : 'flowOut_one', { amount: listAnd(leaves) });
     return {
-      text: `<p>${level.why}</p><p>Look at the ringed spot: ${arrives} ${source ? 'starts here' : arrives.includes('+') ? 'come in' : 'comes in'}${leaves.length ? `, and ${and(leaves)} ${leaves.length > 1 ? 'go' : 'goes'} out` : ''}.</p>`,
+      text: `<p>${levelText(level, 'why')}</p><p>${t(flowOut ? 'watchInOut' : 'watchIn', { in: flowIn, out: flowOut })}</p>`,
       board: {
         pipes: answer.filter((e) => e.includes(spot)), rings: [spot],
         labels: [...into, ...out].filter((e) => !isTunnel(e)).map(([a, b]) => [spot, a === spot ? b : a, colours.map((c) => flow.parts[c].along(a, b)).filter((w) => w > 1e-9).map(fraction).join('+')]),
@@ -105,7 +110,7 @@ const Hints = (() => {
     const by = level.starBy || 'roads';
     const best = metrics(level, answer.map((e) => e.join('>')))[by] <= level.stars[0];
     return {
-      text: `<p>${best ? 'This is one way to get three stars.' : `This works, but it is not the three-star answer. You can do it with fewer ${AIM[by]}.`}</p>`,
+      text: `<p>${t(best ? 'answerBest' : `answerFewer_${by}`)}</p>`,
       board: { pipes: answer },
       confirm: true,
     };
@@ -113,20 +118,20 @@ const Hints = (() => {
 
   function cardElement({ title, text, board, rule, confirm }, number) {
     const card = document.createElement('section');
-    card.innerHTML = `<h2><b>${number}</b>${title}</h2><button class="reveal" aria-expanded="false">Tap to reveal</button><div class="tip" hidden>${text}</div>`;
+    card.innerHTML = `<h2><b>${number}</b>${title}</h2><button class="reveal" aria-expanded="false">${t('reveal')}</button><div class="tip" hidden>${text}</div>`;
     const row = card.querySelector('.reveal'), tip = card.querySelector('.tip');
     if (board) {
       const canvas = document.createElement('canvas');
       tip.appendChild(canvas);
       BoardThumb.draw(canvas, level, { width: Math.min(innerWidth, 480) - 84, ...board });
     }
-    if (rule) tip.insertAdjacentHTML('beforeend', `<p class="rule"><b>Remember</b> ${rule}</p>`);
+    if (rule) tip.insertAdjacentHTML('beforeend', `<p class="rule"><b>${t('remember')}</b> ${rule}</p>`);
     let asked = false;
     row.onclick = () => {
       const ask = confirm && tip.hidden && !asked;
       asked = ask;
       if (!ask) tip.hidden = !tip.hidden;
-      row.textContent = ask ? 'Sure? Tap again to see the answer' : tip.hidden ? 'Tap to reveal' : 'Tap to hide';
+      row.textContent = t(ask ? 'sure' : tip.hidden ? 'reveal' : 'hide');
       row.setAttribute('aria-expanded', !tip.hidden);
     };
     return card;
@@ -136,14 +141,14 @@ const Hints = (() => {
     if (!HINT_ANSWERS[level.id]) return;
     const net = study();
     const cards = [
-      { title: 'Take a fresh look', ...freshLook(net) },
-      { title: 'Question an assumption', text: `<p>${net.subject.assume}</p>` },
-      { title: 'Try an experiment', ...experiment(net) },
-      { title: 'Watch what happens', ...watch(net) },
-      { title: 'Stuck? Show the answer', ...answerCard(net) },
+      { title: t('tipLook'), ...freshLook(net) },
+      { title: t('tipAssume'), text: `<p>${hintText(net.subject, 'assume')}</p>` },
+      { title: t('tipTry'), ...experiment(net) },
+      { title: t('tipWatch'), ...watch(net) },
+      { title: t('tipAnswer'), ...answerCard(net) },
     ];
     update(); // solveColours in study() changed what the drains on the board show.
-    page.innerHTML = `<header><button id="tipsBack" aria-label="${t('back')}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>${t('tipsTitle')}</h1></header><div id="tipsLevel"><small>${t('level', { n: levelIndex + 1 })}</small>${level.name}</div>`;
+    page.innerHTML = `<header><button id="tipsBack" aria-label="${t('back')}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>${t('tipsTitle')}</h1></header><div id="tipsLevel"><small>${t('level', { n: levelIndex + 1 })}</small>${levelText(level, 'name')}</div>`;
     cards.forEach((c, i) => page.appendChild(cardElement(c, i + 1)));
     el('tipsBack').onclick = () => { page.style.display = 'none'; };
     page.style.display = 'block';
@@ -153,7 +158,7 @@ const Hints = (() => {
   document.head.insertAdjacentHTML('beforeend', `<style>
 #tips { position: fixed; inset: 0; display: none; overflow-y: auto; box-sizing: border-box; padding: max(8px, env(safe-area-inset-top)) max(14px, calc(50% - 240px)) max(24px, env(safe-area-inset-bottom)); background: var(--bg, #CFE8B5); }
 #tips header { display: flex; align-items: center; margin-bottom: 12px; }
-#tips h1 { flex: 1; margin: 0 44px 0 0; text-align: center; font-size: 20px; letter-spacing: .06em; color: var(--text, #24324A); }
+#tips h1 { flex: 1; margin: 0; margin-inline-end: 44px; text-align: center; font-size: 20px; letter-spacing: .06em; color: var(--text, #24324A); }
 #tipsBack { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; background: #fff; box-shadow: 0 2px 0 rgba(36,50,74,.25); }
 #tipsBack svg { display: block; margin: auto; width: 22px; height: 22px; fill: none; stroke: #24324A; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 #tipsLevel, #tips section { margin-bottom: 14px; padding: 14px 16px; border-radius: 20px; background: #fff; box-shadow: 0 4px 0 rgba(36,50,74,.2); color: #24324A; }
@@ -164,7 +169,7 @@ const Hints = (() => {
 #tips .reveal { width: 100%; min-height: 44px; border: 0; border-radius: 14px; background: #E9EEF5; color: #4C5870; font: inherit; font-size: 15px; font-weight: 800; }
 #tips .tip { margin-top: 12px; font-size: 16px; font-weight: 600; line-height: 1.4; }
 #tips p { margin: 0 0 10px; }
-#tips ul { margin: 0; padding-left: 20px; }
+#tips ul { margin: 0; padding-inline-start: 20px; }
 #tips canvas { margin: 0 auto; border-radius: 14px; background: var(--bg, #CFE8B5); touch-action: auto; }
 #tips .rule { margin: 10px 0 0; padding: 8px 12px; border-radius: 12px; background: #FFF3CF; font-size: 14px; }
 </style>`);

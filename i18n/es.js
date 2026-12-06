@@ -1,0 +1,18 @@
+addLang('es', 'Español', {
+  menu: 'Menú', levels: 'Niveles', shop: 'Tienda', settings: 'Ajustes', back: 'Atrás', undo: 'Deshacer', restart: 'Reiniciar',
+  tips: 'Consejos', tipsTitle: 'CONSEJOS', level: 'Nivel {n}', retry: 'Reintentar', share: 'Compartir', play: 'Jugar', next: 'Siguiente', playAgain: 'Jugar de nuevo',
+  sound: 'Sonido: {state}', on: 'Sí', off: 'No', volume: 'Volumen', language: 'Idioma', totalScore: 'Puntuación total {n}',
+  chooseRoute: 'Elige tu ruta', starsOf: '{a} de {b} ★', score: 'puntos', continueLevel: 'Continuar · Nivel {n}',
+  chapter: 'Capítulo {n} · {name}', locked: '🔒 Bloqueado · faltan {n} ★ en {name}',
+  solved: 'RESUELTO', current: 'ACTUAL', ready: 'Listo para jugar',
+  balance: '★ {stars} para gastar · ◆ {gems} gemas', inUse: 'En uso', yours: 'Tuyo', use: 'Usar', isOn: '✓ Sí',
+  collect: 'Consigue {n} ◆ más para desbloquear', starsNeeded: 'Faltan {n} ★', readyToBuy: 'Listo para comprar',
+  theme_simple: 'Simple', theme_meadow: 'Prado', theme_sunset: 'Atardecer', theme_night: 'Noche', theme_candy: 'Caramelo', theme_mono: 'Mono', theme_gold: 'Oro',
+  even: '¡Parejo!', chapterDone: '¡Capítulo completado!', gemGot: ' ◆ ¡Gema conseguida!',
+  introText: 'El agua se reparte por igual en cada bifurcación. Dale a cada casa justo lo suyo.',
+  newBest: '¡Nuevo récord!', best: 'Mejor {n}', max: 'máx. {n}', ofN: 'de {n}', bestN: 'mejor {n}', points: '{n} puntos',
+  stat_roads: 'Tubos', stat_forks: 'Bifurcaciones', stat_triples: 'Triples', stat_bridges: 'Puentes', stat_tunnels: 'Túneles',
+  stat_pumps: 'Bombas', stat_mills: 'Molinos', stat_filters: 'Filtros', stat_painters: 'Pintores', stat_separators: 'Separadores',
+  stat_tilts: 'Inclinaciones', stat_thin: 'Tubos finos', stat_weirs: 'Vertederos', stat_rain: 'Nubes de lluvia',
+  gem: 'Gema', collected: 'conseguida', missed: 'perdida', wasted: 'Agua desperdiciada', none: 'Nada', perfect: 'perfecto', ofSpring: 'del manantial',
+});

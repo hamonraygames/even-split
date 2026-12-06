@@ -1,0 +1,2 @@
+addLang('pt', 'Português', {
+});

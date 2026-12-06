@@ -1,0 +1,18 @@
+addLang('fr', 'Français', {
+  menu: 'Menu', levels: 'Niveaux', shop: 'Boutique', settings: 'Réglages', back: 'Retour', undo: 'Annuler', restart: 'Recommencer',
+  tips: 'Astuces', tipsTitle: 'ASTUCES', level: 'Niveau {n}', retry: 'Réessayer', share: 'Partager', play: 'Jouer', next: 'Suivant', playAgain: 'Rejouer',
+  sound: 'Son : {state}', on: 'Oui', off: 'Non', volume: 'Volume', language: 'Langue', totalScore: 'Score total {n}',
+  chooseRoute: 'Choisis ta route', starsOf: '{a} sur {b} ★', score: 'score', continueLevel: 'Continuer · Niveau {n}',
+  chapter: 'Chapitre {n} · {name}', locked: '🔒 Verrouillé · encore {n} ★ dans {name}',
+  solved: 'RÉSOLU', current: 'EN COURS', ready: 'Prêt à jouer',
+  balance: '★ {stars} à dépenser · ◆ {gems} gemmes', inUse: 'Utilisé', yours: 'À toi', use: 'Choisir', isOn: '✓ Oui',
+  collect: 'Trouve encore {n} ◆ pour débloquer', starsNeeded: 'Encore {n} ★', readyToBuy: 'Prêt à acheter',
+  theme_simple: 'Simple', theme_meadow: 'Prairie', theme_sunset: 'Crépuscule', theme_night: 'Nuit', theme_candy: 'Bonbon', theme_mono: 'Mono', theme_gold: 'Or',
+  even: 'Équitable !', chapterDone: 'Chapitre terminé !', gemGot: ' ◆ Gemme trouvée !',
+  introText: "L'eau se partage à parts égales à chaque embranchement. Donne à chaque maison exactement sa part.",
+  newBest: 'Nouveau record !', best: 'Record {n}', max: 'max {n}', ofN: 'sur {n}', bestN: 'record {n}', points: '{n} points',
+  stat_roads: 'Tuyaux', stat_forks: 'Embranch.', stat_triples: 'Triples', stat_bridges: 'Ponts', stat_tunnels: 'Tunnels',
+  stat_pumps: 'Pompes', stat_mills: 'Moulins', stat_filters: 'Filtres', stat_painters: 'Peintres', stat_separators: 'Séparateurs',
+  stat_tilts: 'Pentes', stat_thin: 'Tuyaux fins', stat_weirs: 'Déversoirs', stat_rain: 'Nuages de pluie',
+  gem: 'Gemme', collected: 'trouvée', missed: 'ratée', wasted: 'Eau gaspillée', none: 'Aucune', perfect: 'parfait', ofSpring: 'de la source',
+});

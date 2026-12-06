@@ -1,0 +1,18 @@
+addLang('de', 'Deutsch', {
+  menu: 'Menü', levels: 'Level', shop: 'Shop', settings: 'Einstellungen', back: 'Zurück', undo: 'Rückgängig', restart: 'Neustart',
+  tips: 'Rätseltipps', tipsTitle: 'RÄTSELTIPPS', level: 'Level {n}', retry: 'Nochmal', share: 'Teilen', play: 'Spielen', next: 'Weiter', playAgain: 'Nochmal spielen',
+  sound: 'Ton: {state}', on: 'An', off: 'Aus', volume: 'Lautstärke', language: 'Sprache', totalScore: 'Gesamtpunkte {n}',
+  chooseRoute: 'Wähle deine Route', starsOf: '{a} von {b} ★', score: 'Punkte', continueLevel: 'Weiter · Level {n}',
+  chapter: 'Kapitel {n} · {name}', locked: '🔒 Gesperrt · noch {n} ★ in {name}',
+  solved: 'GELÖST', current: 'AKTUELL', ready: 'Bereit zum Spielen',
+  balance: '★ {stars} übrig · ◆ {gems} Edelsteine', inUse: 'Aktiv', yours: 'Gehört dir', use: 'Nutzen', isOn: '✓ An',
+  collect: 'Noch {n} ◆ sammeln zum Freischalten', starsNeeded: 'Noch {n} ★ nötig', readyToBuy: 'Bereit zum Kaufen',
+  theme_simple: 'Schlicht', theme_meadow: 'Wiese', theme_sunset: 'Sonnenuntergang', theme_night: 'Nacht', theme_candy: 'Zuckerwatte', theme_mono: 'Mono', theme_gold: 'Gold',
+  even: 'Gerecht!', chapterDone: 'Kapitel geschafft!', gemGot: ' ◆ Edelstein gesammelt!',
+  introText: 'Wasser teilt sich an jeder Abzweigung gleichmäßig. Gib jedem Haus genau seinen Anteil.',
+  newBest: 'Neuer Rekord!', best: 'Bestwert {n}', max: 'max. {n}', ofN: 'von {n}', bestN: 'best {n}', points: '{n} Punkte',
+  stat_roads: 'Rohre', stat_forks: 'Abzweige', stat_triples: 'Dreifach', stat_bridges: 'Brücken', stat_tunnels: 'Tunnel',
+  stat_pumps: 'Pumpen', stat_mills: 'Mühlen', stat_filters: 'Filter', stat_painters: 'Maler', stat_separators: 'Trenner',
+  stat_tilts: 'Gefälle', stat_thin: 'Dünne Rohre', stat_weirs: 'Wehre', stat_rain: 'Regenwolken',
+  gem: 'Edelstein', collected: 'gesammelt', missed: 'verpasst', wasted: 'Wasser verschwendet', none: 'Keins', perfect: 'perfekt', ofSpring: 'der Quelle',
+});

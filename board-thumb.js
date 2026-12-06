@@ -12,6 +12,7 @@ const BoardThumb = (() => {
     canvas.width = w * dpr; canvas.height = h * dpr;
     canvas.style.width = `${w}px`; canvas.style.height = `${h}px`;
     const c = canvas.getContext('2d');
+    c.direction = 'ltr';
     c.scale(dpr, dpr);
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
 
@@ -25,10 +26,10 @@ const BoardThumb = (() => {
       c.beginPath(); c.roundRect(x - r * cell, y - r * cell, r * 2 * cell, r * 2 * cell, cell * 0.1);
       c.fillStyle = fill; c.fill(); c.strokeStyle = edge; c.lineWidth = cell * 0.04; c.stroke();
     };
-    const text = (s, x, y, size, ink, halo) => {
+    const text = (s, x, y, size, ink, halo, maxWidth) => {
       c.font = `800 ${cell * size}px ui-rounded, system-ui, sans-serif`;
-      if (halo) { c.strokeStyle = halo; c.lineWidth = cell * 0.09; c.strokeText(s, x, y); }
-      c.fillStyle = ink; c.fillText(s, x, y);
+      if (halo) { c.strokeStyle = halo; c.lineWidth = cell * 0.09; c.strokeText(s, x, y, maxWidth); }
+      c.fillStyle = ink; c.fillText(s, x, y, maxWidth);
     };
     const ink = (colour) => (colour === 'yellow' ? DARK : '#fff');
     const pipe = (a, b, size, colour) => {
@@ -83,12 +84,12 @@ const BoardThumb = (() => {
     const badge = (list, shape, fill, label) => (list || []).forEach((item) => {
       const [x, y] = at(item[0], item[1]);
       (shape === 'box' ? box : disc)(x, y, 0.3, fill(item), DARK);
-      if (label) text(label(item), x, y, 0.22, '#fff', DARK);
+      if (label) text(label(item), x, y, 0.22, '#fff', DARK, cell * 0.6);
     });
     badge(lv.pumps, 'disc', () => '#4CC26E', ([, , p]) => `×${p}`);
     badge(lv.mills, 'disc', ([, , , , colour = 'blue']) => (colour === 'blue' ? '#A0703A' : FILL[colour]), ([, , n, d]) => `−${fraction(n / d)}`);
-    badge(lv.filters, 'disc', ([, , colour]) => FILL[colour], () => 'only');
-    badge(lv.painters, 'box', ([, , colour]) => FILL[colour], () => 'dye');
+    badge(lv.filters, 'disc', ([, , colour]) => FILL[colour], () => t('only'));
+    badge(lv.painters, 'box', ([, , colour]) => FILL[colour], () => t('dye'));
     badge(lv.rain, 'disc', () => '#8FA9CC', ([, , n, d]) => `+${fraction(n / d)}`);
     badge(lv.tilts, 'box', () => '#FF9A3D');
     for (const [x, y, parts] of lv.tilts || []) for (const [s, n] of Object.entries(parts)) { pointer(...at(x, y), s, '#fff', 0.42); text(`${n}`, ...at(x, y), 0.24, DARK); }
@@ -96,7 +97,7 @@ const BoardThumb = (() => {
     for (const [x, y, exits] of lv.separators || []) for (const [colour, s] of Object.entries(exits)) pointer(...at(x, y), s, FILL[colour]);
     badge(lv.weirs, 'box', () => '#7C8A9C', ([, , , n, d]) => fraction(n / d));
     for (const [x, y, exits] of lv.weirs || []) { pointer(...at(x, y), exits.main, FILL.blue, 0.46); pointer(...at(x, y), exits.over, '#fff', 0.46); }
-    for (const [x, y, n, d] of lv.thin || []) { const [cx, cy] = at(x, y); text(`max ${n}/${d}`, cx, cy - cell * 0.32, 0.2, DARK, '#FFC233'); }
+    for (const [x, y, n, d] of lv.thin || []) { const [cx, cy] = at(x, y); text(t('max', { n: `${n}/${d}` }), cx, cy - cell * 0.32, 0.2, DARK, '#FFC233', cell * 0.9); }
 
     const houses = new Map();
     for (const [x, y, n, d, colour = 'blue'] of lv.houses) houses.set(`${x},${y}`, [...(houses.get(`${x},${y}`) || []), { n, d, colour }]);
