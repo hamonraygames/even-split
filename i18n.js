@@ -3,8 +3,10 @@
 const LANGS = {}, STRINGS = {};
 function addLang(code, name, strings) { LANGS[code] = name; STRINGS[code] = strings; }
 
-let lang = 'en';
-try { lang = localStorage.getItem('even-split-lang') || 'en'; } catch {}
+const SUPPORTED = ['en', 'es', 'fr', 'de', 'it', 'pt', 'tr', 'ru', 'uk', 'fa', 'ar', 'zh', 'ja', 'ko'];
+let lang;
+try { lang = localStorage.getItem('even-split-lang'); } catch {}
+lang ||= navigator.languages?.map((l) => l.split('-')[0]).find((l) => SUPPORTED.includes(l)) || 'en';
 const direction = () => (['ar', 'fa'].includes(lang) ? 'rtl' : 'ltr');
 
 const t = (key, vars = {}, english = STRINGS.en[key]) => (STRINGS[lang]?.[key] ?? english ?? key).replace(/\{(\w+)\}/g, (_, k) => vars[k]);
@@ -41,7 +43,7 @@ function watchDigits() {
   if (!DIGITS[lang]) return;
   digitWatch = new MutationObserver((records) => {
     digitWatch.disconnect();
-    records.forEach((r) => r.addedNodes.forEach((n) => localiseDigits(n.nodeType === 3 ? n.parentNode : n)));
+    records.forEach((r) => r.addedNodes.forEach((n) => n.isConnected && localiseDigits(n.nodeType === 3 ? n.parentNode : n)));
     digitWatch.observe(document.body, { childList: true, subtree: true });
   });
   digitWatch.observe(document.body, { childList: true, subtree: true });

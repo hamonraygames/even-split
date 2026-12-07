@@ -16,14 +16,16 @@
   html, body { margin: 0; height: 100%; overflow: hidden; touch-action: manipulation; background: var(--bg, #CFE8B5); font-family: var(--font, Nunito, Vazirmatn, sans-serif); -webkit-user-select: none; user-select: none; color: var(--text, #24324A); }
   canvas { display: block; touch-action: none; }
   .hud { position: fixed; left: 14px; right: 14px; pointer-events: none; }
-  #top { top: max(8px, env(safe-area-inset-top)); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; font-size: 18px; font-weight: 800; }
-  #top > span:last-child { justify-self: end; }
-  #top > span:not(#name) { white-space: nowrap; }
-  #name { max-width: 120px; text-align: center; font-size: 15px; line-height: 1.1; color: var(--text, #24324A); }
+  #top { top: max(8px, env(safe-area-inset-top)); display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; font-size: 18px; font-weight: 800; }
+  #top > span { white-space: nowrap; }
+  #top > span:nth-child(2) { justify-self: end; }
+  #name { grid-column: 1 / -1; min-width: 0; height: 24px; line-height: 24px; overflow: hidden; text-overflow: ellipsis; text-align: center; font-size: 15px; color: var(--text, #24324A); text-shadow: 0 0 3px var(--bg, #CFE8B5), 0 0 6px var(--bg, #CFE8B5); }
+  #name b { font-size: 21px; font-weight: 900; }
+  #name bdi { opacity: .75; }
   #top .icon { width: 40px; padding: 0; vertical-align: top; }
   #top .icon svg { width: 20px; height: 20px; margin-top: 1px; fill: none; stroke: #24324A; stroke-width: 2.600; stroke-linecap: round; stroke-linejoin: round; }
   #top button { pointer-events: auto; height: 40px; padding: 0 12px; border: 0; border-radius: 20px; background: #fff; box-shadow: 0 2px 0 rgba(36,50,74,.25); color: #24324A; font: inherit; font-size: 15px; }
-  #info { position: fixed; top: max(52px, calc(env(safe-area-inset-top) + 44px)); left: 0; right: 0; text-align: center; font-weight: 800; pointer-events: none; }
+  #info { position: fixed; top: max(74px, calc(env(safe-area-inset-top) + 66px)); left: 0; right: 0; text-align: center; font-weight: 800; pointer-events: none; }
   #info .chips { display: flex; justify-content: center; align-items: stretch; gap: 6px; margin-top: 2px; }
   #info .chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px 2px 5px; direction: ltr; border-radius: 14px; background: #fff; box-shadow: 0 2px 0 #C6D2E3; font-size: 16px; font-weight: 900; color: #24324A; }
   #info .chip small { font-size: 12px; color: #8A96AB; margin-left: -3px; }
@@ -39,7 +41,6 @@
   .card h1 { margin: 0; font-size: 28px; line-height: 1.2; }
   .card p { margin: 0; font-size: 16px; font-weight: 600; color: #6B778C; }
   #cardRetry { display: none; background: #E9EEF5; box-shadow: 0 6px 0 #C6D2E3; color: #24324A; }
-  #close, #moreClose { background: #E9EEF5; box-shadow: 0 6px 0 #C6D2E3; color: #24324A; }
   #cardStars { display: flex; justify-content: center; align-items: center; gap: 8px; }
   #cardStars svg { width: 64px; height: 64px; stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; }
   #cardStars svg.off { fill: url(#silver); stroke: url(#silver); filter: drop-shadow(0 5px 0 #A9B7CC); }
@@ -71,27 +72,20 @@
   #secret button { background: #39FF9C; box-shadow: 0 6px 0 #0E8A4F; color: #04140C; }
   .shopRow button { width: 80px; height: 38px; border: 0; border-radius: 14px; background: #4CC26E; color: #fff; font: inherit; font-size: 16px; font-weight: 800; box-shadow: 0 4px 0 #2F9450; }
   .shopRow button:disabled { background: #fff; box-shadow: 0 4px 0 #C6D2E3; color: #8A96AB; }
-  #openShop { background: #FFC233; box-shadow: 0 6px 0 #B9871A; color: #24324A; }
   .card button { flex: none; width: 100%; height: 52px; border: 0; border-radius: 20px; background: #4CC26E; box-shadow: 0 6px 0 #2F9450; color: #fff; font: inherit; font-size: 21px; font-weight: 800; }
-  #settingsRows { display: flex; flex-direction: column; gap: 18px; font-size: 16px; font-weight: 800; }
-  #settingsRows button { height: 52px; border: 0; border-radius: 20px; font: inherit; font-size: 21px; font-weight: 800; }
-  #settingsRows label { display: flex; flex-direction: column; gap: 6px; }
-  #settingsRows input { accent-color: #4CC26E; }
-  #settingsRows select { height: 44px; padding: 0 12px; border: 0; border-radius: 16px; background: #E9EEF5; color: #24324A; font: inherit; font-size: 18px; font-weight: 800; }
-  #shop .pageBody, #settings .pageBody { display: flex; flex-direction: column; gap: 14px; }
-  #settingsRows button, #openSettings { background: #E9EEF5; box-shadow: 0 6px 0 #C6D2E3; color: #24324A; }
+  #shop .pageBody { display: flex; flex-direction: column; gap: 14px; }
 </style>
 </head>
 <body>
 <canvas id="c" dir="ltr"></canvas>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE680"/><stop offset="1" stop-color="#FFB400"/></linearGradient><linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEF2F8"/><stop offset="1" stop-color="#CBD5E3"/></linearGradient></defs></svg>
-<div id="top" class="hud"><span><button id="openMore" class="icon" data-t-label="menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button> <button id="openLevels" class="icon" data-t-label="levels"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button></span><span id="name"></span><span><button id="undo" class="icon" aria-label="Undo" title="Undo" data-t-label="undo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button> <button id="restart" class="icon" aria-label="Restart" title="Restart" data-t-label="restart"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 4v5h-5"/></svg></button> <button id="hintBtn" class="icon" aria-label="Puzzle tips" title="Puzzle tips" data-t-label="tips"></button></span></div>
+<div id="top" class="hud"><span><button id="openMore" class="icon" data-t-label="menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button> <button id="openLevels" class="icon" data-t-label="levels"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button></span><span><button id="undo" class="icon" aria-label="Undo" title="Undo" data-t-label="undo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button> <button id="restart" class="icon" aria-label="Restart" title="Restart" data-t-label="restart"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 4v5h-5"/></svg></button> <button id="hintBtn" class="icon" aria-label="Puzzle tips" title="Puzzle tips" data-t-label="tips"></button></span><span id="name"></span></div>
 <div id="info"></div>
 <div id="hint" class="hud"><span></span></div>
-<div id="more" class="overlay"><div class="card"><h1 data-t="menu"></h1><button id="levels" data-t="levels"></button><button id="openShop" data-t="shop"></button><button id="openSettings" data-t="settings"></button><button id="moreClose" data-t="back"></button></div></div>
+<div id="more" class="page"><div class="pageTop"><button id="moreClose" class="pageBack" data-t-label="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 data-t="menu"></h1></div><div class="pageBody"><div class="hero"><h2 data-t="appName"></h2><div id="moreTotals"></div></div><button id="levels" class="moreRow"><span class="tile" style="background:#4CC26E"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></span><span class="info"><b data-t="levels"></b><small></small></span><span class="chev">›</span></button><button id="openShop" class="moreRow"><span class="tile" style="background:#FFB01F"><svg viewBox="0 0 24 24"><path d="M5 9h14l-1 11H6zM8.500 9V7a3.500 3.500 0 0 1 7 0v2"/></svg></span><span class="info"><b data-t="shop"></b><small></small></span><span class="chev">›</span></button><button id="openSettings" class="moreRow"><span class="tile" style="background:#6B8FC2"><svg viewBox="0 0 24 24"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.500"/><circle cx="9" cy="17" r="2.500"/></svg></span><span class="info"><b data-t="settings"></b><small></small></span><span class="chev">›</span></button></div></div>
 <div id="menu"><div id="menuTop"><button id="menuBack" data-t-label="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 data-t="levels"></h1></div><div id="menuBody"></div></div>
 <div id="settings" class="page"><div class="pageTop"><button id="settingsBack" class="pageBack" data-t-label="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 data-t="settings"></h1></div><div id="settingsRows" class="pageBody"></div></div>
-<div id="shop" class="page"><div class="pageTop"><button id="shopClose" class="pageBack" data-t-label="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 data-t="shop"></h1></div><div id="shopList" class="pageBody"><p id="shopBalance"></p></div></div>
+<div id="shop" class="page"><div class="pageTop"><button id="shopClose" class="pageBack" data-t-label="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 data-t="shop"></h1></div><div id="shopList" class="pageBody"><p id="shopBalance"></p><div id="shopKinds"></div></div></div>
 <div id="card" class="overlay"><div class="card"><div id="cardStars"></div><h1 id="cardTitle"></h1><p id="cardText"></p><div id="cardStats"></div><button id="cardBtn"></button><button id="cardRetry" data-t="retry"></button></div></div>
 <div id="secret" class="overlay"><div class="card"><svg viewBox="0 0 24 24"><path d="M4 8h4.500a2.500 2.500 0 1 1 5 0H18v4.500a2.500 2.500 0 1 1 0 5V21H4z" fill="#0A2A1C" stroke="#39FF9C" stroke-width="1.200" stroke-linejoin="round"/><path d="M8 13l2.500 2L8 17M12 17.500h3" fill="none" stroke="#5CF2FF" stroke-width="1.200"/></svg><h1 data-t="secretFound"></h1><p data-t="secretText"></p><button id="secretShop" data-t="shop"></button></div></div>
 <script src="i18n.js"></script>
@@ -99,11 +93,16 @@
 <script src="i18n/es.js"></script>
 <script src="i18n/fr.js"></script>
 <script src="i18n/de.js"></script>
+<script src="i18n/it.js"></script>
 <script src="i18n/pt.js"></script>
+<script src="i18n/tr.js"></script>
+<script src="i18n/ru.js"></script>
+<script src="i18n/uk.js"></script>
 <script src="i18n/fa.js"></script>
 <script src="i18n/ar.js"></script>
 <script src="i18n/zh.js"></script>
 <script src="i18n/ja.js"></script>
+<script src="i18n/ko.js"></script>
 <script src="flow.js"></script>
 <script src="levels.js"></script>
 <script src="gallery.js"></script>
@@ -114,6 +113,8 @@
 <script src="board-thumb.js"></script>
 <script src="hints.js"></script>
 <script src="themes.js"></script>
+<script src="christmas.js"></script>
+<script src="rewards.js"></script>
 <script src="shop.js"></script>
 <script src="secret.js"></script>
 <script src="winscreen.js"></script>
@@ -126,7 +127,7 @@ const el = (id) => document.getElementById(id);
 const key = (x, y) => `${x},${y}`;
 const cellOf = (k) => k.split(',').map(Number);
 
-let levelIndex = 0, level, tunnels, springs, colours, weight, bridges, separators, devices, houses, rocks, built, strokes, drawing, flow, solved;
+let levelIndex = 0, level, tunnels, springs, colours, weight, bridges, separators, devices, houses, rocks, built, strokes, past, drawing, flow, solved;
 let W, H, cell, ox, oy;
 const ground = document.createElement('canvas');
 let groundTheme;
@@ -151,6 +152,7 @@ function load(i) {
   tunnels = (level.tunnels || []).map(([ax, ay, bx, by]) => [key(ax, ay), key(bx, by)]);
   built.push(...tunnels);
   strokes = [];
+  past = [];
   drawing = null;
   solved = false;
   history.replaceState(null, '', `#${i + 1}`);
@@ -205,7 +207,7 @@ function chips() {
 
 function update() {
   flow = solveColours(allEdges());
-  el('name').textContent = `${levelIndex + 1}. ${levelText(level, 'name')}`;
+  el('name').innerHTML = `<b>${levelIndex + 1}</b> · <bdi>${levelText(level, 'name')}</bdi>`;
   el('info').innerHTML = `<div class="chips">${chips().join('')}</div>`;
 }
 
@@ -254,10 +256,35 @@ const inside = (k) => { const [x, y] = cellOf(k); return x >= 0 && y >= 0 && x <
 
 function startAt(k) {
   if (solved || !inside(k)) return;
-  const err = startError(k);
+  const err = tail(k) ? '' : startError(k);
   drawing = { cells: [k], edges: [], done: false, before: nodesOf(allEdges()), error: err };
   if (err) { block(k, err); return warn(); }
-  Sound.play(outCount(k, allEdges()) ? 'fork' : 'pipe');
+  if (!houses.has(k)) Sound.play(outCount(k, allEdges()) ? 'fork' : 'pipe');
+}
+
+// The drawn pipe into a loose end, if it may be erased. An unused tunnel still leaves the end loose.
+function tail(k) {
+  const edges = [...built, ...strokes.flat()];
+  const into = edges.filter(([, b]) => b === k);
+  const loose = into.length === 1 && edges.every((e) => e[0] !== k || (isTunnel(e) && !outCount(e[1], edges)));
+  return loose && !built.includes(into[0]) && !trapped(edges.filter((e) => e !== into[0])) ? into[0] : undefined;
+}
+
+const backCell = () => drawing.cells[drawing.cells.length - 2] ?? tail(drawing.cells[0])?.[0];
+
+// One undo step per drag.
+function change(d, next) {
+  if (!d.saved) past.push(strokes);
+  d.saved = true;
+  strokes = next;
+}
+
+function erase() {
+  const pipe = tail(drawing.cells[0]);
+  change(drawing, strokes.map((s) => s.filter((e) => e !== pipe)).filter((s) => s.length));
+  drawing.cells = [pipe[0]];
+  drawing.before = nodesOf(allEdges());
+  Sound.play('undo');
 }
 
 const builtEnd = (k) => !houses.has(k) && built.some(([, b]) => b === k) && !tunnels.some(([, b]) => b === k);
@@ -278,14 +305,13 @@ function refusal(a, b, edges) {
 function stepTo(k) {
   const { cells, edges } = drawing;
   const last = cells[cells.length - 1];
-  if (k === cells[cells.length - 2]) {
-    cells.pop();
-    edges.pop();
-    drawing.done = false;
+  if (k === backCell()) {
+    if (!edges.length) erase();
+    else { cells.pop(); edges.pop(); drawing.done = false; }
     return true;
   }
   if (drawing.done) return false;
-  const why = refusal(last, k, allEdges()) || (outCount(last, allEdges()) ? startError(last) : '');
+  const why = (houses.has(last) && t('badStart')) || refusal(last, k, allEdges()) || (outCount(last, allEdges()) ? startError(last) : '');
   if (why) return block(k, why);
   const joins = houses.has(k) || (drawing.before.has(k) && !devices.has(k)) || cells.includes(k);
   edges.push([last, k]);
@@ -304,7 +330,7 @@ function towards(tx, ty) {
   const dx = Math.sign(tx - lx), dy = Math.sign(ty - ly);
   const [first, other] = [dx && hop(dx, 0), dy && hop(0, dy)];
   const [a, b] = Math.abs(tx - lx) >= Math.abs(ty - ly) ? [first, other] : [other, first];
-  const back = cells[cells.length - 2];
+  const back = backCell();
   const blocked = (k) => refusal(last, k, allEdges());
   return a !== back && blocked(a) && b && (b === back || !blocked(b)) ? b : a;
 }
@@ -323,7 +349,7 @@ function dragTo(cellUnderFinger) {
     const [lx, ly] = cellOf(drawing.cells[drawing.cells.length - 1]);
     const [tx, ty] = cellOf(k);
     if (lx === tx && ly === ty) break;
-    if (bridges.has(k) && drawing.cells[drawing.cells.length - 2] === key(2 * tx - lx, 2 * ty - ly)) break;
+    if (bridges.has(k) && backCell() === key(2 * tx - lx, 2 * ty - ly)) break;
     if (!stepTo(towards(tx, ty))) break;
   }
   if (drawing.done && trapped(allEdges())) block(drawing.cells[drawing.cells.length - 1], t('loop'));
@@ -336,7 +362,7 @@ function finish() {
   const d = drawing;
   drawing = null;
   if (d.bad) flash = { ...d, until: performance.now() + 700 };
-  if (d.edges.length && !trapped([...built, ...strokes.flat(), ...d.edges])) strokes.push(d.edges);
+  if (d.edges.length && !trapped([...built, ...strokes.flat(), ...d.edges])) change(d, [...strokes, d.edges]);
   update();
   if (!flow) say(t(level.pumps ? 'overflow' : 'loop'));
   checkWin();
@@ -357,14 +383,21 @@ function checkWin() {
   Sound.play('win');
   update();
   try { localStorage.setItem(`even-split-${level.id}`, '1'); localStorage.setItem(`even-split-stars-${level.id}`, Math.max(starsOf(levelIndex), stars())); } catch {}
-  const gem = level.gem && allEdges().flat().includes(key(...level.gem));
   Score.record();
-  if (gem) try { localStorage.setItem(`even-split-gem-${level.id}`, '1'); } catch {}
+  if (gemTaken()) try { localStorage.setItem(`even-split-gem-${level.id}`, '1'); } catch {}
   const i = levelIndex, last = i === LEVELS.length - 1;
-  setTimeout(() => solved && levelIndex === i && card(level.finale ? t('chapterDone') : t('even'), levelText(level, level.finale ? 'finale' : 'why') + (gem ? t('gemGot') : ''), last ? t('playAgain') : t('next'), () => (!last && locked(levelIndex + 1) ? el('levels').click() : load(last ? 0 : levelIndex + 1)), stars(), winStats()), 700);
+  const showRewards = Rewards.afterWin();
+  const goOn = () => (!last && locked(i + 1) ? el('levels').click() : load(last ? 0 : i + 1));
+  setTimeout(() => {
+    if (!solved || levelIndex !== i) return;
+    card(level.finale ? t('chapterDone') : t('even'), levelText(level, level.finale ? 'finale' : 'why'), last ? t('playAgain') : t('next'), () => showRewards(goOn), stars(), winStats());
+    el('cardRetry').onclick = () => { el('card').style.display = 'none'; showRewards(() => load(i)); };
+    countUp(el('cardStats').querySelector('.score b'), Score.last.score);
+  }, 700);
 }
 
-const starsOf = (i) => { try { const id = LEVELS[i].id; return +localStorage.getItem(`even-split-stars-${id}`) || (localStorage.getItem(`even-split-${id}`) ? 1 : 0); } catch { return 0; } };
+const starsById = (id) => { try { return +localStorage.getItem(`even-split-stars-${id}`) || (localStorage.getItem(`even-split-${id}`) ? 1 : 0); } catch { return 0; } };
+const starsOf = (i) => starsById(LEVELS[i].id);
 // Level order when saves were stored by index; never changes.
 const INDEXED_IDS = (
   'first-drop halves quarters unequal-shares three-quarters lost-water thirds sixths three-thirds fifths ' +
@@ -387,12 +420,33 @@ try {
     localStorage.setItem('even-split-by-id', '1');
   }
 } catch {}
+// Chapters open under the first 100 levels stay open; those ids never change here.
+const OLD_IDS = (
+  'first-drop halves side-road quarters unequal-shares meet-again smaller-and-smaller eighths three-quarters first-drops-finale ' +
+  'lost-water close-the-loop thirds tight-sixths sixths leaky-thirds three-thirds mend-the-loop fifths loops-finale ' +
+  'short-on-road triple-fork same-for-all leaning-fork old-road tilted-road three-ways few-forks five-shares forks-and-tilts-finale ' +
+  'join-forces first-bridge first-tunnel underground thin-pipe narrow-road two-springs long-way-round over-and-under tunnels-finale ' +
+  'red-and-blue make-purple purple-please first-filter colour-gate yellow-water two-colours any-mix orange-and-green filters-finale ' +
+  'first-paint half-painted first-sort blue-to-red repaint painters-choice separator round-the-separator ping-pong separators-finale ' +
+  'waste used-water pump double-half treatment-plant pump-and-join down-the-drain dirty-river round-again recycling-finale ' +
+  'first-garden mill no-loop-needed garden red-mill two-mills mill-in-the-loop greywater pumped-garden gardens-finale ' +
+  'over-the-weir over-and-out first-rain rain-cloud half-over-the-wall two-clouds back-over-the-weir rain-over-the-weir rain-goes-round weather-finale ' +
+  'mend-two-springs mend-the-colours thirsty-mill rain-for-the-mill pump-and-weir even-split tipped-mill sorted-underground sort-and-mill mills-finale'
+).split(' ');
+let opened = [];
+try {
+  if (!localStorage.getItem('even-split-open')) {
+    const stars = (c) => OLD_IDS.slice(c * 10, c * 10 + 10).reduce((t, id) => t + starsById(id), 0);
+    localStorage.setItem('even-split-open', JSON.stringify([...Array(10).keys()].filter((c) => stars(c) || (c && stars(c - 1) >= 18)).map((c) => c * 10)));
+  }
+  opened = JSON.parse(localStorage.getItem('even-split-open'));
+} catch {}
 const chapterStart = (i) => { while (i > 0 && !LEVELS[i].chapter) i--; return i; };
 const prevStart = (i) => chapterStart(Math.max(chapterStart(i) - 1, 0));
 const needed = (i) => Math.ceil(0.6 * 3 * (chapterStart(i) - prevStart(i)));
 const earnedBefore = (i) => LEVELS.slice(prevStart(i), chapterStart(i)).reduce((t, _, j) => t + starsOf(prevStart(i) + j), 0);
 const started = (i) => LEVELS.some((_, j) => chapterStart(j) === chapterStart(i) && starsOf(j));
-const locked = (i) => !location.search.includes("unlock") && !started(i) && earnedBefore(i) < needed(i);
+const locked = (i) => !location.search.includes("unlock") && !opened.includes(chapterStart(i)) && !started(i) && earnedBefore(i) < needed(i);
 const used = () => strokes.flat().length;
 function measure() {
   const edges = [...built, ...strokes.flat()];
@@ -414,16 +468,15 @@ function card(title, text, btn, onClick, earned, stats = '') {
   el('cardTitle').textContent = title;
   el('cardText').textContent = text;
   el('cardRetry').style.display = earned && earned < 3 ? 'block' : 'none';
-  el('cardRetry').onclick = () => { el('card').style.display = 'none'; load(levelIndex); };
   el('cardBtn').textContent = btn;
   el('cardBtn').onclick = () => { el('card').style.display = 'none'; onClick(); };
   el('card').style.display = 'flex';
   for (let i = 0; i < earned; i++) Sound.play('star', i);
 }
 
-el('undo').onclick = () => { if (!solved) { Sound.play('undo'); strokes.pop(); update(); heard = tally(); say(levelText(level, 'hint')); } };
+el('undo').onclick = () => { if (!solved) { Sound.play('undo'); strokes = past.pop() || []; update(); heard = tally(); say(levelText(level, 'hint')); } };
 el('openLevels').onclick = () => el('levels').click();
-el('openMore').onclick = () => { el('more').style.display = 'flex'; };
+el('openMore').onclick = Menu.openMore;
 el('moreClose').onclick = () => { el('more').style.display = 'none'; };
 el('openSettings').onclick = openSettings;
 el('settingsBack').onclick = () => { el('settings').style.display = 'none'; };
@@ -449,9 +502,11 @@ function resize() {
   canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (!level) return;
-  cell = Math.floor(Math.min((W - 28) / level.cols, (H - 140) / level.rows, 96));
+  const top = el('top').getBoundingClientRect().bottom + 36; // 36: the chips
+  const room = Math.min(H - 56, el('hint').getBoundingClientRect().top - 4) - top;
+  cell = Math.floor(Math.min((W - 28) / level.cols, room / level.rows, 96));
   ox = (W - cell * level.cols) / 2;
-  oy = 84 + (H - 140 - cell * level.rows) / 2;
+  oy = top + (room - cell * level.rows) / 2;
   groundTheme = null;
 }
 
@@ -651,7 +706,11 @@ function branchLabel(a, b, parts, force) {
   });
 }
 
+const covered = () => document.hidden || ['menu', 'more', 'shop', 'settings', 'tips'].some((id) => ['flex', 'block'].includes(el(id)?.style.display));
+
 function draw(time) {
+  requestAnimationFrame(draw);
+  if (covered()) return;
   ctx.clearRect(0, 0, W, H);
   taken = []; late = [];
   for (const k of houses.keys()) { const [cx, cy] = centre(k), q = cell * 0.36; taken.push([cx - q * 1.2, cy - q * 1.4, cx + q * 1.2, cy + q * 1.9]); }
@@ -843,7 +902,6 @@ function draw(time) {
     const [cx, cy] = centre(key(x, y));
     tile('filter', cx, cy, WATER[c], EDGE[c]);
     ctx.fillStyle = inkOn(WATER[c]); ctx.font = `800 ${Math.round(cell * 0.15)}px ${THEME.font}`; ctx.fillText(t('only'), cx, cy + cell * 0.13, cell * 0.5);
-    ctx.fillStyle = inkOn(WATER[c]); ctx.font = `800 ${Math.round(cell * 0.15)}px ${THEME.font}`; ctx.fillText('only', cx, cy + cell * 0.13);
   }
   for (const [x, y, c] of level.painters || []) tile('painter', ...centre(key(x, y)), WATER[c], EDGE[c]);
   for (const [x, y, p] of level.pumps || []) tile('pump', ...centre(key(x, y)), '#4CC26E', '#2F9450', `×${p}`, time);
@@ -914,8 +972,6 @@ function draw(time) {
 
   const wrong = drawing?.bad ? drawing : !drawing && flash && performance.now() < flash.until ? flash : null;
   if (wrong) noEntry(centre(wrong.cells[wrong.cells.length - 1]), centre(wrong.bad));
-
-  requestAnimationFrame(draw);
 }
 
 function drawRain(t) {
@@ -959,7 +1015,7 @@ function noEntry([ax, ay], [bx, by]) {
 if (location.search.includes('icons')) LEVELS.push(GALLERY);
 load(location.search.includes('icons') ? LEVELS.length - 1 : parseInt(location.hash.slice(1)) ? Math.min(Math.max(parseInt(location.hash.slice(1)) - 1, 0), LEVELS.length - 1) : Math.max(LEVELS.findIndex((_, i) => !starsOf(i) && !locked(i)), 0));
 addEventListener('DOMContentLoaded', applyLang);
-card(t('appName'), t('introText'), t('play'), () => {});
+card(t('appName'), t('introText'), t('play'), Rewards.welcome);
 requestAnimationFrame(draw);
 </script>
 </body>

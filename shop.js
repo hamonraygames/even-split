@@ -1,25 +1,35 @@
 const Shop = (() => {
   let state = { owned: ['simple'], equipped: 'simple', spent: 0, piece: false };
-  const saved = localStorage.getItem('even-split-shop');
+  let saved;
+  try { saved = localStorage.getItem('even-split-shop'); } catch {}
   try { state = { ...state, ...JSON.parse(saved) }; } catch {}
   // Old saves already own Meadow; just add Simple.
   if (saved && !state.owned.includes('simple')) state.owned.push('simple');
   const save = () => { try { localStorage.setItem('even-split-shop', JSON.stringify(state)); } catch {} };
 
-  const earned = () => LEVELS.reduce((t, _, i) => t + starsOf(i), 0);
+  // Stars from replaced levels stay spendable.
+  const retired = () => OLD_IDS.filter((id) => !LEVELS.some((lv) => lv.id === id)).reduce((t, id) => t + starsById(id), 0);
+  const earned = () => LEVELS.reduce((t, _, i) => t + starsOf(i), 0) + retired() + Rewards.bonusStars();
   const balance = () => earned() - state.spent;
   const hasGem = (i) => { try { return !!localStorage.getItem(`even-split-gem-${LEVELS[i].id}`); } catch { return false; } };
-  const gems = () => LEVELS.filter((_, i) => hasGem(i)).length;
-  const owns = (t) => state.owned.includes(t.id) || (t.gems && gems() >= t.gems);
+  const owns = (t) => state.owned.includes(t.id);
+  const own = (id) => { if (!state.owned.includes(id)) { state.owned.push(id); save(); } };
 
   function equip(id) {
     Object.assign(THEME, THEMES.find((t) => t.id === id) || THEMES[0]);
     // Persian and Arabic take Vazirmatn's own spaces; the Latin fonts' are too wide, above all the mono one.
     if (direction() === 'rtl') THEME.font = 'Vazirmatn, Nunito, sans-serif';
+    document.documentElement.dataset.theme = THEME.id;
     document.documentElement.style.setProperty('--bg', THEME.bg);
     document.documentElement.style.setProperty('--text', THEME.text);
     document.documentElement.style.setProperty('--shade', THEME.shade);
     document.documentElement.style.setProperty('--font', THEME.font);
+  }
+
+  function use(id) {
+    state.equipped = id;
+    save();
+    equip(id);
   }
 
   function spend(n) {
@@ -76,10 +86,11 @@ const Shop = (() => {
   function themeRow(th) {
     const label = (note) => `<b>${t('theme_' + th.id)}${owns(th) ? '' : LOCK}<small>${note}</small></b>`;
     if (state.equipped === th.id) return row(label(t('inUse')), t('isOn'), () => {}, true);
-    if (owns(th)) return row(label(t('yours')), t('use'), () => { state.equipped = th.id; save(); equip(th.id); });
-    if (th.gems) return row(label(t('collect', { n: th.gems - gems() })), `◆ ${gems()}/${th.gems}`, () => {}, true);
+    if (owns(th)) return row(label(t('yours')), t('use'), () => use(th.id));
+    const goal = Rewards.goalOf(th.id);
+    if (goal) return row(label(goal.note), goal.progress, () => {}, true);
     const short = th.price - balance();
-    return row(label(short > 0 ? t('starsNeeded', { n: short }) : t('readyToBuy')), `★ ${th.price}`, () => { if (spend(th.price)) { state.owned.push(th.id); save(); } }, short > 0);
+    return row(label(short > 0 ? t('starsNeeded', { n: short }) : t('readyToBuy')), `★ ${th.price}`, () => { if (spend(th.price)) own(th.id); }, short > 0);
   }
 
   const hidden = (th) => th.secret && !state.piece && !owns(th);
@@ -109,30 +120,32 @@ const Shop = (() => {
 
   function themeCard(t) {
     const c = document.createElement('div');
+    c.id = `theme-${t.id}`;
     c.className = `themeCard${state.equipped === t.id ? ' on' : ''}`;
     c.append(preview(t), themeRow(t));
     return c;
   }
 
   function render() {
-    document.getElementById('shopBalance').textContent = t('balance', { stars: balance(), gems: gems() });
+    document.getElementById('shopBalance').textContent = t('balance', { stars: balance() });
     const list = document.getElementById('shopList');
     const scrolled = list.scrollTop;
     list.querySelectorAll('.themeCard').forEach((c) => c.remove());
-    for (const t of THEMES) list.appendChild(hidden(t) ? secretCard() : themeCard(t));
+    for (const t of THEMES.filter((th) => !th.christmas || CHRISTMAS || owns(th))) list.appendChild(hidden(t) ? secretCard() : themeCard(t));
     list.scrollTop = scrolled;
   }
 
-  function open() {
-    state.spent = Math.min(state.spent, earned());
-    save();
+  function open(theme) {
+    document.getElementById('shopKinds').innerHTML = Rewards.rows();
     render();
     document.getElementById('shop').style.display = 'flex';
+    document.getElementById('shopList').scrollTop = 0;
+    if (theme) document.getElementById(`theme-${theme}`).scrollIntoView({ block: 'center' });
   }
 
   equip(state.equipped);
   document.fonts.load('800 16px Nunito');
   document.fonts.load('800 16px Vazirmatn', 'آ');
   document.fonts.load('800 16px "JetBrains Mono"');
-  return { open, refreshFont: () => equip(state.equipped), hasGem, hasPiece: () => state.piece, findPiece: () => { state.piece = true; save(); } };
+  return { open, balance, own, use, preview, LOCK, refreshFont: () => equip(state.equipped), hasGem, hasPiece: () => state.piece, findPiece: () => { state.piece = true; save(); } };
 })();
