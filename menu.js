@@ -62,10 +62,28 @@ const Menu = (() => {
     return sec;
   }
 
-  function open() {
-    const current = Math.max(LEVELS.findIndex((_, i) => !starsOf(i) && !locked(i)), 0);
+  const firstOpen = () => Math.max(LEVELS.findIndex((_, i) => !starsOf(i) && !locked(i)), 0);
+  function totals() {
     const total = LEVELS.reduce((t, _, i) => t + starsOf(i), 0);
-    el('menuBody').innerHTML = `<div class="hero"><h2>${t('chooseRoute')}</h2><div class="totals"><span>${t('starsOf', { a: `<b>${total}</b>`, b: LEVELS.length * 3 })}</span><span><b>${bigNumber(Score.total())}</b> ${t('score')}</span></div><button id="menuContinue">${t('continueLevel', { n: current + 1 })}</button></div>`;
+    return `<div class="totals"><span>${t('starsOf', { a: `<b>${total}</b>`, b: LEVELS.length * 3 })}</span><span><b>${bigNumber(Score.total())}</b> ${t('score')}</span></div>`;
+  }
+
+  function refreshMore() {
+    const note = (id, html) => { el(id).querySelector('small').innerHTML = html; };
+    el('moreTotals').innerHTML = totals();
+    note('levels', t('continueLevel', { n: firstOpen() + 1 }));
+    note('openShop', `<span>★ ${Shop.balance()}</span>${Rewards.summary()}`);
+    note('openSettings', `${t('sound', { state: t(Sound.on ? 'on' : 'off') })} · ${LANGS[lang]}`);
+  }
+  function openMore() {
+    refreshMore();
+    el('more').style.display = 'flex';
+  }
+
+  function open() {
+    const current = firstOpen();
+    el('menuBody').innerHTML = `<div class="hero"><h2>${t('chooseRoute')}</h2>${totals()}<button id="menuRewards" aria-label="${t('shop')}">${Rewards.summary()}</button><button id="menuContinue">${t('continueLevel', { n: current + 1 })}</button></div>`;
+    el('menuRewards').onclick = () => Shop.open();
     el('menuContinue').onclick = () => { close(); el('more').style.display = 'none'; el('card').style.display = 'none'; if (current !== levelIndex) load(current); };
     chapters.forEach((s) => el('menuBody').appendChild(chapterBlock(s, current)));
     el('menu').style.display = 'flex';
@@ -74,5 +92,7 @@ const Menu = (() => {
 
   const close = () => { el('menu').style.display = 'none'; };
   addEventListener('DOMContentLoaded', () => { el('menuBack').onclick = close; });
-  return { open };
+  // Prices, sound and language may have changed on the page just closed.
+  document.addEventListener('click', (e) => { if (e.target.closest('.pageBack')) refreshMore(); });
+  return { open, openMore, refreshMore };
 })();

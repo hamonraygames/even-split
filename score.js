@@ -30,9 +30,3 @@ const Score = {
     Score.last = { score, best: Math.max(score, before), isBest: score > before };
   },
 };
-
-const showTotal = () => { el('totalScore').textContent = t('totalScore', { n: bigNumber(Score.total()) }); };
-addEventListener('DOMContentLoaded', () => {
-  el('more').querySelector('h1').insertAdjacentHTML('afterend', '<p id="totalScore"></p>');
-  el('openMore').addEventListener('click', showTotal);
-});

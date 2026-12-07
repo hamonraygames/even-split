@@ -73,7 +73,7 @@ function shareCanvas() {
     const x = left + i * (tw + gap);
     roundRect(g, x, 1540, tw, 120, 28, '#F1F5FA');
     text(g, r.value, x + tw / 2, 1598, 48, '#24324A', tw - 20);
-    text(g, r.label.toUpperCase(), x + tw / 2, 1638, 22, '#6B778C', tw - 20);
+    text(g, r.label.toLocaleUpperCase(lang), x + tw / 2, 1638, 22, '#6B778C', tw - 20);
   });
   return out;
 }

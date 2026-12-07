@@ -244,6 +244,105 @@ const { THEMES, Art } = (() => {
     },
   };
 
+  const FLAKE = around(6, (a) => `M0 0L${at(a, 0.1)}`);
+  const winter = {
+    wall: CLASSIC_WALL,
+    roof: P('M-1.2-.4L0-1.3L1.2-.4Z'),
+    snow: P('M-1.26-.42Q-1.2-.7-.9-.8L-.1-1.36Q0-1.42.1-1.36L.9-.8Q1.2-.7 1.26-.42Q1.1-.36.98-.52Q.8-.62.66-.66Q.5-.52.36-.82Q.2-.72 0-1Q-.2-.72-.36-.82Q-.5-.52-.66-.66Q-.8-.62-.98-.52Q-1.1-.36-1.26-.42Z'),
+    logs: P('M-.9-.12H-.72M-.9.2H-.72M-.9.52H-.72M.72-.12H.9M.72.2H.9M.72.52H.9'),
+    drift: P('M-1.06.96Q-.9.62-.5.8Q0 .66.5.8Q.9.62 1.06.96Z'),
+    wallTrim(g) { stroke(g, '#B08A66', 0.1, this.logs); fill(g, '#FFFFFF', this.drift); },
+    roofTrim(g) { both(g, '#FFFFFF', '#7FA3C4', 0.06, this.snow); },
+    arms: P('M-.2.02L-.4-.12M-.34-.08L-.36-.2M.2.02L.4-.12M.34-.08L.36-.2'),
+    scarf: P('M-.15-.06Q0 .04.15-.06M.08-.02L.13.12'),
+    nose: P('M0-.2L.14-.16L0-.13Z'),
+    rock(g) {
+      stroke(g, '#7A5638', 0.035, this.arms);
+      for (const [y, r] of [[0.16, 0.25], [-0.2, 0.17]]) { disc(g, '#54789C', 0, y, r + 0.02); disc(g, '#FFFFFF', 0, y, r - 0.02); }
+      stroke(g, '#3F86C9', 0.07, this.scarf);
+      fill(g, '#F2812B', this.nose);
+      for (const [x, y] of [[-0.06, -0.25], [0.06, -0.25], [0, 0.14], [0, 0.26]]) disc(g, '#22384F', x, y, 0.022);
+    },
+    ice: ring(0.42),
+    shine: around(8, (a) => `M${at(a, 0.35)}L${at(a, 0.4)}`),
+    spring(g) { both(g, '#FFFFFF', '#7FA3C4', 0.035, this.ice); stroke(g, '#9CC4E4', 0.045, this.shine); },
+    pipe(g, x, built) {
+      g.fillStyle = built ? '#8FA9C2' : '#FFFFFF';
+      for (let i = -1; i <= 1; i += 2) { g.beginPath(); g.ellipse(x + i * 0.18, -0.2, 0.12, 0.045, 0, 0, 7); g.fill(); }
+    },
+    ground(g, v) {
+      if (v < 0.35) stroke(g, '#FFFFFF', 0.025, FLAKE);
+      else if (v < 0.75) disc(g, '#FFFFFF', 0, 0, 0.035);
+    },
+  };
+
+  const HOLLY = P('M0 0Q-.06-.07-.14-.05Q-.11.03 0 0ZM0 0Q.06-.07.14-.05Q.11.03 0 0Z');
+  const christmas = {
+    wall: CLASSIC_WALL,
+    roof: P('M-1.2-.42L-.1-1.24Q0-1.32.1-1.24L1.2-.42Q1.1-.32.95-.36H-.95Q-1.1-.32-1.2-.42Z'),
+    canes: P('M-.8-.34V.8M.8-.34V.8'),
+    stripes: P('M-.87-.1L-.73-.2M-.87.18L-.73.08M-.87.46L-.73.36M-.87.74L-.73.64M.73-.1L.87-.2M.73.18L.87.08M.73.46L.87.36M.73.74L.87.64'),
+    snow: P('M-.52-.94L-.1-1.28Q0-1.36.1-1.28L.52-.94Q.4-.78.26-.94Q.12-.7 0-.92Q-.14-.76-.26-.94Q-.4-.78-.52-.94Z'),
+    wire: P('M-1.02-.36Q-.76-.18-.5-.36Q-.25-.18 0-.36Q.25-.18.5-.36Q.76-.18 1.02-.36'),
+    wallTrim(g) { stroke(g, '#FFFFFF', 0.2, this.canes); stroke(g, '#D8404C', 0.07, this.stripes); },
+    roofTrim(g) {
+      both(g, '#FFFFFF', '#B7C9D6', 0.05, this.snow);
+      stroke(g, '#0C3226', 0.045, this.wire);
+      for (let i = -2; i < 2; i++) { disc(g, '#8A6100', i * 0.5 + 0.25, -0.25, 0.1); disc(g, '#FFE27A', i * 0.5 + 0.25, -0.25, 0.07); }
+    },
+    trunk: P('M-.06.24H.06V.4H-.06Z'),
+    tree: P('M0-.36L.2-.1H.12L.29.1H.19L.37.29H-.37L-.19.1H-.29L-.12-.1H-.2Z'),
+    tinsel: P('M-.1-.14Q.02-.06.13-.12M-.19.06Q.02.17.2.07M-.27.25Q.02.35.28.24'),
+    star: P('M0-.48L.03-.4L.11-.39L.05-.34L.07-.26L0-.3L-.07-.26L-.05-.34L-.11-.39L-.03-.4Z'),
+    rock(g, v) {
+      fill(g, '#8B5A34', this.trunk);
+      both(g, '#57B277', '#08231A', 0.05, this.tree);
+      stroke(g, '#FFE9A8', 0.03, this.tinsel);
+      const balls = [[-0.06, -0.02, '#FF5C68'], [0.1, 0.01, '#FFFFFF'], [0.12, 0.19, '#FF5C68'], [-0.12, 0.18, '#FFFFFF']];
+      for (const [x, y, colour] of balls) disc(g, colour, v < 0.5 ? x : -x, y, 0.035);
+      both(g, '#FFD45C', '#8A6100', 0.02, this.star);
+    },
+    wreath: ring(0.41),
+    needles: around(22, (a) => `M${at(a, 0.35)}L${at(a + 0.12, 0.47)}`),
+    spring(g) {
+      both(g, '#4FA66D', '#08231A', 0.035, this.wreath);
+      stroke(g, '#8AD3A2', 0.03, this.needles);
+      for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + 0.5; disc(g, i % 2 ? '#FFD45C' : '#FF5C68', Math.cos(a) * 0.41, Math.sin(a) * 0.41, 0.04); }
+    },
+    pipe(g, x, built) {
+      for (let j = -1; j <= 1; j += 2) {
+        g.fillStyle = built ? '#3F1212' : '#7A1420'; g.fillRect(x - 0.08, j * 0.235 - 0.05, 0.16, 0.1);
+        g.fillStyle = built ? '#B07A6A' : '#E23B4A'; g.fillRect(x - 0.05, j * 0.235 - 0.03, 0.1, 0.06);
+      }
+    },
+    ground(g, v) {
+      if (v < 0.3) stroke(g, 'rgba(255,255,255,.3)', 0.02, FLAKE);
+      else if (v < 0.5) disc(g, 'rgba(255,255,255,.35)', 0, 0, 0.025);
+      else if (v < 0.62) { fill(g, '#4FA66D', HOLLY); disc(g, '#FF5C68', -0.02, 0.015, 0.025); disc(g, '#FF5C68', 0.03, 0.02, 0.025); }
+    },
+  };
+
+  const GRID = P('M-.5 0H.5M0-.5V.5');
+  const blueprint = {
+    wall: P('M-.96-.5H.96V.9H-.96Z'),
+    roof: P('M-1.12-.42L0-1.2L1.12-.42Z'),
+    sizes: P('M-.82.62V.78M.82.62V.78M-.82.7H.82'),
+    beams: P('M0-1.1V-.46M-.56-.8V-.46M.56-.8V-.46'),
+    wallTrim(g) { stroke(g, '#6FA0DC', 0.045, this.sizes); },
+    roofTrim(g) { stroke(g, 'rgba(255,255,255,.8)', 0.05, this.beams); },
+    box: P('M-.34-.34H.34V.34H-.34Z'),
+    cross: P('M-.34-.34L.34.34M.34-.34L-.34.34'),
+    rock(g) { both(g, '#173F78', '#DCE9FA', 0.04, this.box); stroke(g, '#8DB6EA', 0.025, this.cross); },
+    dial: ring(0.4),
+    ticks: around(12, (a) => `M${at(a, 0.4)}L${at(a, 0.47)}`),
+    spring(g) { stroke(g, '#DCE9FA', 0.025, this.dial); stroke(g, '#DCE9FA', 0.03, this.ticks); },
+    pipe(g, x, built) {
+      g.fillStyle = built ? '#8DB6EA' : '#3E6FB3';
+      for (let i = -2; i <= 2; i++) g.fillRect(x + i * 0.2 - 0.012, -0.19, 0.024, i % 2 ? 0.06 : 0.1);
+    },
+    ground(g) { stroke(g, 'rgba(255,255,255,.13)', 0.015, GRID); },
+  };
+
   const simple = {
     wall: P('M-.96-.5H.96V.9H-.96Z'),
     roof: P('M-1.12-.42L0-1.2L1.12-.42Z'),
@@ -255,12 +354,15 @@ const { THEMES, Art } = (() => {
   // bed is the ground a pipe lies on; cap is how pipes end and turn.
   const THEMES = [
     { id: 'simple', name: 'Simple', price: 0, art: simple, cap: 'round', bg: '#F4F6FA', bed: '#F4F6FA', text: '#24324A', dot: 'rgba(36,50,74,.12)', pipeEdge: '#6B778C', pipe: '#C9D3E0', built: '#24324A', builtPipe: '#8A96AB', house: '#fff', houseInk: '#24324A', shade: 'rgba(36,50,74,.82)' },
-    { id: 'meadow', name: 'Meadow', gems: 2, art: meadow, cap: 'round', bg: '#CFE8B5', bed: '#B9D69B', text: '#24324A', dot: 'rgba(36,50,74,.12)', pipeEdge: '#9A5B3C', pipe: '#DDAA86', built: '#5E3420', builtPipe: '#B07A5A', house: '#FFFBF0', houseInk: '#24324A', shade: 'rgba(36,50,74,.82)' },
+    { id: 'meadow', name: 'Meadow', art: meadow, cap: 'round', bg: '#CFE8B5', bed: '#B9D69B', text: '#24324A', dot: 'rgba(36,50,74,.12)', pipeEdge: '#9A5B3C', pipe: '#DDAA86', built: '#5E3420', builtPipe: '#B07A5A', house: '#FFFBF0', houseInk: '#24324A', shade: 'rgba(36,50,74,.82)' },
     { id: 'sunset', name: 'Sunset', price: 10, art: sunset, cap: 'round', bg: '#FFD3A5', bed: '#F3BE8C', text: '#4A2A3A', dot: 'rgba(74,42,58,.15)', pipeEdge: '#7A5230', pipe: '#B7A068', built: '#43261F', builtPipe: '#8A7448', house: '#FFF6EC', houseInk: '#4A2A3A', shade: 'rgba(74,42,58,.82)' },
     { id: 'night', name: 'Night', price: 25, art: night, cap: 'round', bg: '#1E2A44', bed: '#33446F', text: '#E9EEF5', dot: 'rgba(255,255,255,.14)', pipeEdge: '#8C9BD6', pipe: '#4A5878', built: '#070B14', builtPipe: '#36425C', house: '#46558A', houseInk: '#1E2A44', shade: '#3B4C73' },
     { id: 'candy', name: 'Candy', price: 45, art: candy, cap: 'round', bg: '#FFD6EC', bed: '#FFC0E0', text: '#5A2D5A', dot: 'rgba(90,45,90,.15)', pipeEdge: '#B05A9A', pipe: '#FFF5FA', built: '#7A3A70', builtPipe: '#D27FBA', house: '#fff', houseInk: '#5A2D5A', shade: 'rgba(90,45,90,.82)' },
     { id: 'mono', name: 'Mono', price: 70, art: mono, cap: 'square', bg: '#E6E6E6', bed: '#F6F6F6', text: '#222', dot: 'rgba(0,0,0,.14)', pipeEdge: '#555', pipe: '#A8A8A8', built: '#222', builtPipe: '#777', house: '#fff', houseInk: '#222', shade: 'rgba(34,34,34,.82)' },
-    { id: 'gold', name: 'Gold', gems: 5, art: gold, cap: 'round', bg: '#FFF1C2', bed: '#F5DF9C', text: '#5A4300', dot: 'rgba(90,67,0,.15)', pipeEdge: '#B8860B', pipe: '#DDD1B8', built: '#6B4E00', builtPipe: '#C9A13A', house: '#FFFDF3', houseInk: '#5A4300', shade: 'rgba(90,67,0,.82)' },
+    { id: 'gold', name: 'Gold', art: gold, cap: 'round', bg: '#FFF1C2', bed: '#F5DF9C', text: '#5A4300', dot: 'rgba(90,67,0,.15)', pipeEdge: '#B8860B', pipe: '#DDD1B8', built: '#6B4E00', builtPipe: '#C9A13A', house: '#FFFDF3', houseInk: '#5A4300', shade: 'rgba(90,67,0,.82)' },
+    { id: 'winter', name: 'Winter', art: winter, cap: 'round', bg: '#D3E5F3', bed: '#BFD6E9', text: '#1F3A56', dot: 'rgba(31,58,86,.16)', pipeEdge: '#54789C', pipe: '#E6F0F8', built: '#22384F', builtPipe: '#7E98B2', house: '#FFFDF8', houseInk: '#1F3A56', shade: 'rgba(31,58,86,.85)' },
+    { id: 'blueprint', name: 'Blueprint', art: blueprint, cap: 'square', bg: '#1F5091', bed: '#1A4580', text: '#FFFFFF', dot: 'rgba(255,255,255,.3)', pipeEdge: '#8DB6EA', pipe: '#E3EEFB', built: '#0B2850', builtPipe: '#A9C3E4', house: '#F4F8FE', houseInk: '#123763', shade: '#0E2F5C' },
+    { id: 'christmas', name: 'Christmas', christmas: true, art: christmas, cap: 'round', bg: '#1B4A3B', bed: '#143B2F', text: '#FFF6E0', dot: 'rgba(255,246,224,.28)', pipeEdge: '#D9A93F', pipe: '#FFF6EA', built: '#6E2323', builtPipe: '#D9B8A0', house: '#FFF9EE', houseInk: '#24324A', shade: '#0A281E' },
     { id: 'hacker', name: 'Hacker', price: 120, secret: true, art: hacker, cap: 'square', font: '"JetBrains Mono", Vazirmatn, monospace', bg: '#050B08', bed: '#0A1A12', text: '#39FF9C', dot: 'rgba(57,255,156,.3)', pipeEdge: '#00C46A', pipe: '#06281A', built: '#14808F', builtPipe: '#1C4A50', house: '#12301F', houseInk: '#04140C', shade: '#0F4A30' },
   ];
   for (const t of THEMES) t.font ||= 'Nunito, Vazirmatn, sans-serif';
