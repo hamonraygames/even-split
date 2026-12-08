@@ -23,7 +23,7 @@ function statRows() {
     });
   if (level.gem) rows.push({ label: t('gem'), value: gemTaken() ? '◆' : '–', sub: t(gemTaken() ? 'collected' : 'missed') });
   const w = wasted();
-  if (!lossy() && levelIndex >= LEVELS.findIndex((l) => l.id === 'lost-water')) rows.push({ label: t('wasted'), value: w < 1e-7 ? t('none') : `${Math.round(w * 100)}%`, sub: t(w < 1e-7 ? 'perfect' : 'ofSpring') });
+  if (!lossy() && (level.daily || levelIndex >= LEVELS.findIndex((l) => l.id === 'lost-water'))) rows.push({ label: t('wasted'), value: w < 1e-7 ? t('none') : `${Math.round(w * 100)}%`, sub: t(w < 1e-7 ? 'perfect' : 'ofSpring') });
   return rows;
 }
 

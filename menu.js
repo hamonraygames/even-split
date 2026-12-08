@@ -4,10 +4,10 @@ const Menu = (() => {
   const chapters = LEVELS.map((lv, i) => i).filter((i) => LEVELS[i].chapter);
   const chapterStars = (s) => LEVELS.slice(s, s + 10).reduce((t, _, j) => t + starsOf(s + j), 0);
 
-  function thumb(i) {
-    const id = `${THEME.id} ${i}`;
+  function thumb(lv) {
+    const id = `${THEME.id} ${lv.id}`;
     if (thumbs.has(id)) return thumbs.get(id);
-    const lv = LEVELS[i], c = document.createElement('canvas'), g = c.getContext('2d');
+    const c = document.createElement('canvas'), g = c.getContext('2d');
     const W = 76, H = 60, dpr = 2, u = Math.min(W / lv.cols, H / lv.rows);
     c.width = W * dpr; c.height = H * dpr;
     g.scale(dpr, dpr);
@@ -42,7 +42,7 @@ const Menu = (() => {
     b.className = `lvl ${n ? 'done' : ''} ${i === current ? 'current' : ''}`;
     const state = n ? `${t('solved')}${best ? ` · ${bigNumber(best)}` : ''}` : i === current ? `${t('current')} · ${t('ready')}` : t('ready');
     b.innerHTML = `<span class="thumb"></span><span class="info"><b>${i + 1}. ${levelText(lv, 'name')}</b><small>${state}</small>${n ? `<em>${starRow(n)}</em>` : ''}</span>${lv.gem && Shop.hasGem(i) ? '<span class="gem">◆</span>' : ''}<span class="chev">›</span>`;
-    b.querySelector('.thumb').appendChild(thumb(i));
+    b.querySelector('.thumb').appendChild(thumb(lv));
     b.onclick = () => { close(); el('more').style.display = 'none'; el('card').style.display = 'none'; load(i); };
     return b;
   }
@@ -56,7 +56,7 @@ const Menu = (() => {
     for (let i = s; i < s + 10; i++) {
       const t = document.createElement('span');
       t.className = 'thumb';
-      t.appendChild(thumb(i));
+      t.appendChild(thumb(LEVELS[i]));
       sec.lastChild.appendChild(t);
     }
     return sec;
@@ -71,6 +71,7 @@ const Menu = (() => {
   function refreshMore() {
     const note = (id, html) => { el(id).querySelector('small').innerHTML = html; };
     el('moreTotals').innerHTML = totals();
+    note('openDailyRow', Daily.note());
     note('levels', t('continueLevel', { n: firstOpen() + 1 }));
     note('openShop', `<span>★ ${Shop.balance()}</span>${Rewards.summary()}`);
     note('openSettings', `${t('sound', { state: t(Sound.on ? 'on' : 'off') })} · ${LANGS[lang]}`);
@@ -94,5 +95,5 @@ const Menu = (() => {
   addEventListener('DOMContentLoaded', () => { el('menuBack').onclick = close; });
   // Prices, sound and language may have changed on the page just closed.
   document.addEventListener('click', (e) => { if (e.target.closest('.pageBack')) refreshMore(); });
-  return { open, openMore, refreshMore };
+  return { open, openMore, refreshMore, thumb };
 })();

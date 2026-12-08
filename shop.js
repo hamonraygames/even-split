@@ -8,8 +8,8 @@ const Shop = (() => {
   const save = () => { try { localStorage.setItem('even-split-shop', JSON.stringify(state)); } catch {} };
 
   // Stars from replaced levels stay spendable.
-  const retired = () => OLD_IDS.filter((id) => !LEVELS.some((lv) => lv.id === id)).reduce((t, id) => t + starsById(id), 0);
-  const earned = () => LEVELS.reduce((t, _, i) => t + starsOf(i), 0) + retired() + Rewards.bonusStars();
+  const retired = () => [...new Set([...OLD_IDS, ...PREV_IDS])].filter((id) => !LEVELS.some((lv) => lv.id === id)).reduce((t, id) => t + starsById(id), 0);
+  const earned = () => LEVELS.reduce((t, _, i) => t + starsOf(i), 0) + retired() + Rewards.bonusStars() + Daily.stars();
   const balance = () => earned() - state.spent;
   const hasGem = (i) => { try { return !!localStorage.getItem(`even-split-gem-${LEVELS[i].id}`); } catch { return false; } };
   const owns = (t) => state.owned.includes(t.id);

@@ -148,7 +148,7 @@ const Hints = (() => {
       { title: t('tipAnswer'), ...answerCard(net) },
     ];
     update(); // solveColours in study() changed what the drains on the board show.
-    page.innerHTML = `<header><button id="tipsBack" aria-label="${t('back')}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>${t('tipsTitle')}</h1></header><div id="tipsLevel"><small>${t('level', { n: levelIndex + 1 })}</small>${levelText(level, 'name')}</div>`;
+    page.innerHTML = `<header><button id="tipsBack" aria-label="${t('back')}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>${t('tipsTitle')}</h1></header><div id="tipsLevel">${level.daily ? '' : `<small>${t('level', { n: levelIndex + 1 })}</small>`}${levelText(level, 'name')}</div>`;
     cards.forEach((c, i) => page.appendChild(cardElement(c, i + 1)));
     el('tipsBack').onclick = () => { page.style.display = 'none'; };
     page.style.display = 'block';

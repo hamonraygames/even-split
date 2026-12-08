@@ -80,12 +80,13 @@
 <body>
 <canvas id="c" dir="ltr"></canvas>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE680"/><stop offset="1" stop-color="#FFB400"/></linearGradient><linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEF2F8"/><stop offset="1" stop-color="#CBD5E3"/></linearGradient></defs></svg>
-<div id="top" class="hud"><button id="openMore" data-t-label="menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button> <button id="openLevels" data-t-label="levels"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button></div>
+<div id="top" class="hud"><button id="openMore" data-t-label="menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button> <button id="openLevels" data-t-label="levels"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button> <button id="openDaily" data-t-label="daily"><svg viewBox="0 0 24 24"><path d="M5 6h14v14H5zM5 10h14M9 3v5M15 3v5"/></svg></button></div>
 <div id="info"></div>
 <div id="bottom" class="hud"><div id="hint"><span></span></div><div id="actions"><button id="undo" data-t-label="undo"><i><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></i><span data-t="undo"></span></button><button id="hintBtn" data-t-label="tips"><i><svg viewBox="0 0 24 24"></svg></i><span data-t="tips"></span></button><button id="restart" data-t-label="restart"><i><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 4v5h-5"/></svg></i><span data-t="restart"></span></button></div></div>
-<div id="more" class="page"><div class="pageTop"><button id="moreClose" class="pageBack" data-t-label="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 data-t="menu"></h1></div><div class="pageBody"><div class="hero"><h2 data-t="appName"></h2><div id="moreTotals"></div></div><button id="levels" class="moreRow"><span class="tile" style="background:#4CC26E"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></span><span class="info"><b data-t="levels"></b><small></small></span><span class="chev">›</span></button><button id="openShop" class="moreRow"><span class="tile" style="background:#FFB01F"><svg viewBox="0 0 24 24"><path d="M5 9h14l-1 11H6zM8.500 9V7a3.500 3.500 0 0 1 7 0v2"/></svg></span><span class="info"><b data-t="shop"></b><small></small></span><span class="chev">›</span></button><button id="openSettings" class="moreRow"><span class="tile" style="background:#6B8FC2"><svg viewBox="0 0 24 24"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.500"/><circle cx="9" cy="17" r="2.500"/></svg></span><span class="info"><b data-t="settings"></b><small></small></span><span class="chev">›</span></button></div></div>
+<div id="more" class="page"><div class="pageTop"><button id="moreClose" class="pageBack" data-t-label="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 data-t="menu"></h1></div><div class="pageBody"><div class="hero"><h2 data-t="appName"></h2><div id="moreTotals"></div></div><button id="openDailyRow" class="moreRow"><span class="tile" style="background:#E5604D"><svg viewBox="0 0 24 24"><path d="M5 6h14v14H5zM5 10h14M9 3v5M15 3v5"/></svg></span><span class="info"><b data-t="daily"></b><small></small></span><span class="chev">›</span></button><button id="levels" class="moreRow"><span class="tile" style="background:#4CC26E"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></span><span class="info"><b data-t="levels"></b><small></small></span><span class="chev">›</span></button><button id="openShop" class="moreRow"><span class="tile" style="background:#FFB01F"><svg viewBox="0 0 24 24"><path d="M5 9h14l-1 11H6zM8.500 9V7a3.500 3.500 0 0 1 7 0v2"/></svg></span><span class="info"><b data-t="shop"></b><small></small></span><span class="chev">›</span></button><button id="openSettings" class="moreRow"><span class="tile" style="background:#6B8FC2"><svg viewBox="0 0 24 24"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.500"/><circle cx="9" cy="17" r="2.500"/></svg></span><span class="info"><b data-t="settings"></b><small></small></span><span class="chev">›</span></button></div></div>
 <div id="menu"><div id="menuTop"><button id="menuBack" data-t-label="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 data-t="levels"></h1></div><div id="menuBody"></div></div>
 <div id="settings" class="page"><div class="pageTop"><button id="settingsBack" class="pageBack" data-t-label="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 data-t="settings"></h1></div><div id="settingsRows" class="pageBody"></div></div>
+<div id="daily" class="page"><div class="pageTop"><button id="dailyClose" class="pageBack" data-t-label="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 data-t="daily"></h1></div><div id="dailyList" class="pageBody"></div></div>
 <div id="shop" class="page"><div class="pageTop"><button id="shopClose" class="pageBack" data-t-label="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 data-t="shop"></h1></div><div id="shopList" class="pageBody"><p id="shopBalance"></p><div id="shopKinds"></div></div></div>
 <div id="card" class="overlay"><div class="card"><div id="cardStars"></div><h1 id="cardTitle"></h1><p id="cardText"></p><div id="cardStats"></div><button id="cardBtn"></button><button id="cardRetry" data-t="retry"></button></div></div>
 <div id="secret" class="overlay"><div class="card"><svg viewBox="0 0 24 24"><path d="M4 8h4.500a2.500 2.500 0 1 1 5 0H18v4.500a2.500 2.500 0 1 1 0 5V21H4z" fill="#0A2A1C" stroke="#39FF9C" stroke-width="1.200" stroke-linejoin="round"/><path d="M8 13l2.500 2L8 17M12 17.500h3" fill="none" stroke="#5CF2FF" stroke-width="1.200"/></svg><h1 data-t="secretFound"></h1><p data-t="secretText"></p><button id="secretShop" data-t="shop"></button></div></div>
@@ -106,6 +107,7 @@
 <script src="i18n/ko.js"></script>
 <script src="flow.js"></script>
 <script src="levels.js"></script>
+<script src="daily-levels.js"></script>
 <script src="gallery.js"></script>
 <script src="audio.js"></script>
 <script src="solver.js"></script>
@@ -122,6 +124,7 @@
 <script src="score.js"></script>
 <script src="share.js"></script>
 <script src="menu.js"></script>
+<script src="daily.js"></script>
 <script>
 const canvas = document.getElementById('c'), ctx = canvas.getContext('2d');
 const el = (id) => document.getElementById(id);
@@ -133,9 +136,10 @@ let W, H, cell, ox, oy;
 const ground = document.createElement('canvas');
 let groundTheme;
 
-function load(i) {
-  levelIndex = i;
-  level = LEVELS[i];
+// A campaign level by its index, or a daily puzzle as an object.
+function load(next) {
+  level = typeof next === 'object' ? next : LEVELS[next];
+  levelIndex = typeof next === 'object' ? -1 : next;
   springs = new Map((level.springs || [[...level.gate, 1, 1]]).map(([x, y, n, d, c]) => [key(x, y), { amount: n / d, c: c || 'blue' }]));
   for (const [hx, hy, x, y, , , c = 'brown'] of level.drains || []) springs.set(key(x, y), { amount: 0, c, drain: key(hx, hy) });
   colours = [...new Set([...springs.values()].map((s) => s.c))];
@@ -156,7 +160,7 @@ function load(i) {
   past = [];
   drawing = null;
   solved = false;
-  history.replaceState(null, '', `#${i + 1}`);
+  history.replaceState(null, '', level.daily ? `#daily-${level.daily}` : `#${levelIndex + 1}`);
   say(levelText(level, 'hint'));
   resize();
   update();
@@ -385,16 +389,17 @@ function checkWin() {
   solved = true;
   Sound.play('win');
   update();
-  try { localStorage.setItem(`even-split-${level.id}`, '1'); localStorage.setItem(`even-split-stars-${level.id}`, Math.max(starsOf(levelIndex), stars())); } catch {}
+  if (level.daily) Daily.record(level, stars());
+  else try { localStorage.setItem(`even-split-${level.id}`, '1'); localStorage.setItem(`even-split-stars-${level.id}`, Math.max(starsOf(levelIndex), stars())); } catch {}
   Score.record();
   if (gemTaken()) try { localStorage.setItem(`even-split-gem-${level.id}`, '1'); } catch {}
-  const i = levelIndex, last = i === LEVELS.length - 1;
+  const won = level, i = levelIndex, last = i === LEVELS.length - 1;
   const showRewards = Rewards.afterWin();
-  const goOn = () => (!last && locked(i + 1) ? el('levels').click() : load(last ? 0 : i + 1));
+  const goOn = () => (won.daily ? Daily.open() : !last && locked(i + 1) ? el('levels').click() : load(last ? 0 : i + 1));
   setTimeout(() => {
-    if (!solved || levelIndex !== i) return;
-    card(level.finale ? t('chapterDone') : t('even'), levelText(level, level.finale ? 'finale' : 'why'), last ? t('playAgain') : t('next'), () => showRewards(goOn), stars(), winStats());
-    el('cardRetry').onclick = () => { el('card').style.display = 'none'; showRewards(() => load(i)); };
+    if (!solved || level !== won) return;
+    card(won.finale ? t('chapterDone') : t('even'), won.daily ? t('dailyWhy') : levelText(won, won.finale ? 'finale' : 'why'), last ? t('playAgain') : t('next'), () => showRewards(goOn), stars(), winStats());
+    el('cardRetry').onclick = () => { el('card').style.display = 'none'; showRewards(() => load(won.daily ? won : i)); };
     countUp(el('cardStats').querySelector('.score b'), Score.last.score);
   }, 700);
 }
@@ -423,7 +428,7 @@ try {
     localStorage.setItem('even-split-by-id', '1');
   }
 } catch {}
-// Chapters open under the first 100 levels stay open; those ids never change here.
+// The first 100 levels; never changes.
 const OLD_IDS = (
   'first-drop halves side-road quarters unequal-shares meet-again smaller-and-smaller eighths three-quarters first-drops-finale ' +
   'lost-water close-the-loop thirds tight-sixths sixths leaky-thirds three-thirds mend-the-loop fifths loops-finale ' +
@@ -436,13 +441,33 @@ const OLD_IDS = (
   'over-the-weir over-and-out first-rain rain-cloud half-over-the-wall two-clouds back-over-the-weir rain-over-the-weir rain-goes-round weather-finale ' +
   'mend-two-springs mend-the-colours thirsty-mill rain-for-the-mill pump-and-weir even-split tipped-mill sorted-underground sort-and-mill mills-finale'
 ).split(' ');
+// The 100 levels before the loops rework.
+const PREV_IDS = (
+  'first-drop halves quarters same-for-all meet-again loose-ends smaller-and-smaller second-helping join-then-share first-drops-finale ' +
+  'lost-water three-thirds street-party old-trunk long-haul mend-the-loop all-but-a-drop a-sip-back two-pairs merry-go-round ' +
+  'triple-fork two-for-one odd-half leaning-fork crooked-three lean-in boomerang few-forks five-shares forks-and-tilts-finale ' +
+  'join-forces first-bridge under-the-hill thin-pipe crossing-paths good-neighbours tunnel-home ring-in-a-ring fifths far-corner ' +
+  'red-and-blue first-purple make-purple purple-please first-filter yellow-water colour-gate orange-and-green any-mix rainbow-run ' +
+  'first-sort first-paint half-painted sorting-office fresh-coat blue-to-red red-comes-back painters-choice change-of-coat round-the-separator ' +
+  'waste used-water pump treatment-plant double-half dirty-river pump-and-join chain-reaction down-the-drain round-again ' +
+  'mill first-garden no-loop-needed two-mills red-mill garden greywater mill-in-the-loop garden-pump gardens-finale ' +
+  'first-rain over-the-weir rain-cloud half-over-the-wall two-clouds over-and-out over-and-over cascade rain-goes-round weather-finale ' +
+  'purple-weir pump-the-rain empty-side even-four thirsty-mill yellow-first pump-and-weir rain-for-the-mill sort-and-mill mills-finale'
+).split(' ');
+// Chapters open under an earlier set of levels stay open.
+const openedBy = (ids) => {
+  const stars = (c) => ids.slice(c * 10, c * 10 + 10).reduce((t, id) => t + starsById(id), 0);
+  return [...Array(10).keys()].filter((c) => stars(c) || (c && stars(c - 1) >= 18)).map((c) => c * 10);
+};
 let opened = [];
 try {
-  if (!localStorage.getItem('even-split-open')) {
-    const stars = (c) => OLD_IDS.slice(c * 10, c * 10 + 10).reduce((t, id) => t + starsById(id), 0);
-    localStorage.setItem('even-split-open', JSON.stringify([...Array(10).keys()].filter((c) => stars(c) || (c && stars(c - 1) >= 18)).map((c) => c * 10)));
-  }
+  if (!localStorage.getItem('even-split-open')) localStorage.setItem('even-split-open', JSON.stringify(openedBy(OLD_IDS)));
   opened = JSON.parse(localStorage.getItem('even-split-open'));
+  if (!localStorage.getItem('even-split-open-prev')) {
+    opened = [...new Set([...opened, ...openedBy(PREV_IDS)])];
+    localStorage.setItem('even-split-open', JSON.stringify(opened));
+    localStorage.setItem('even-split-open-prev', '1');
+  }
 } catch {}
 const chapterStart = (i) => { while (i > 0 && !LEVELS[i].chapter) i--; return i; };
 const prevStart = (i) => chapterStart(Math.max(chapterStart(i) - 1, 0));
@@ -485,10 +510,12 @@ el('openSettings').onclick = openSettings;
 el('settingsBack').onclick = () => { el('settings').style.display = 'none'; };
 el('hintBtn').querySelector('svg').innerHTML = ICONS.hint;
 el('hintBtn').onclick = () => { if (!solved && !drawing) Hints.open(); };
-el('restart').onclick = () => load(levelIndex);
+el('restart').onclick = () => load(level.daily ? level : levelIndex);
 el('openShop').onclick = () => Shop.open();
 el('shopClose').onclick = () => { el('shop').style.display = 'none'; };
 el('levels').onclick = Menu.open;
+el('openDaily').onclick = el('openDailyRow').onclick = () => Daily.open();
+el('dailyClose').onclick = () => { el('daily').style.display = 'none'; };
 
 function pointerCell(e) {
   return key(Math.floor((e.clientX - ox) / cell), Math.floor((e.clientY - oy) / cell));
@@ -709,7 +736,7 @@ function branchLabel(a, b, parts, force) {
   });
 }
 
-const covered = () => document.hidden || ['menu', 'more', 'shop', 'settings', 'tips'].some((id) => ['flex', 'block'].includes(el(id)?.style.display));
+const covered = () => document.hidden || ['menu', 'more', 'daily', 'shop', 'settings', 'tips'].some((id) => ['flex', 'block'].includes(el(id)?.style.display));
 
 function draw(time) {
   requestAnimationFrame(draw);
@@ -1029,7 +1056,8 @@ function noEntry([ax, ay], [bx, by]) {
 }
 
 if (location.search.includes('icons')) LEVELS.push(GALLERY);
-load(location.search.includes('icons') ? LEVELS.length - 1 : parseInt(location.hash.slice(1)) ? Math.min(Math.max(parseInt(location.hash.slice(1)) - 1, 0), LEVELS.length - 1) : Math.max(LEVELS.findIndex((_, i) => !starsOf(i) && !locked(i)), 0));
+const dailyTier = location.hash.match(/^#daily-(\w+)/)?.[1];
+load(DAILY[dailyTier] ? Daily.puzzle(dailyTier) : location.search.includes('icons') ? LEVELS.length - 1 : parseInt(location.hash.slice(1)) ? Math.min(Math.max(parseInt(location.hash.slice(1)) - 1, 0), LEVELS.length - 1) : Math.max(LEVELS.findIndex((_, i) => !starsOf(i) && !locked(i)), 0));
 addEventListener('DOMContentLoaded', applyLang);
 card(t('appName'), t('introText'), t('play'), Rewards.welcome);
 requestAnimationFrame(draw);

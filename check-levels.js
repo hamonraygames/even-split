@@ -1,14 +1,16 @@
 // Run with `node check-levels.js` (add --hints to rewrite hint-answers.js). Each level's three-star line must equal the best answer for what its stars measure.
 const { solveLevel, metrics } = require('./solver.js');
 const { LEVELS } = require('./levels.js');
+const { DAILY } = require('./daily-levels.js');
 const { HINT_ANSWERS } = require('./hint-answers.js');
 const fs = require('fs');
 
 let failed = false;
 const hints = {};
-const ids = LEVELS.map((lv) => lv.id);
+const all = [...LEVELS, ...Object.values(DAILY).flat()];
+const ids = all.map((lv) => lv.id);
 if (ids.some((id, i) => !id || ids.indexOf(id) !== i)) { console.log('FAIL missing or duplicate level id'); failed = true; }
-LEVELS.forEach((lv, i) => {
+all.forEach((lv, i) => {
   const best = lv.starBy ? undefined : lv.stars[0];
   const { roads, answers } = lv.starBy ? solveLevel(lv, 16) : solveLevel(lv, best);
   let problem = '';
@@ -31,7 +33,7 @@ LEVELS.forEach((lv, i) => {
     else gem = `, gem on ${through}/${best3.length}`;
   }
   failed ||= !!problem;
-  console.log(`${problem ? 'FAIL' : 'ok  '} ${i + 1}. ${lv.name}: ${roads} road, ${answers.length} answer(s)${gem} ${problem}`);
+  console.log(`${problem ? 'FAIL' : 'ok  '} ${i + 1}. ${lv.name || lv.id}: ${roads} road, ${answers.length} answer(s)${gem} ${problem}`);
 });
 if (process.argv.includes('--hints')) fs.writeFileSync('hint-answers.js', `// Cheapest answers per level, written by \`node check-levels.js --hints\`.\nconst HINT_ANSWERS = {\n${Object.entries(hints).map(([id, a]) => `  '${id}': ${JSON.stringify(a)},`).join('\n')}\n};\n\nif (typeof module !== 'undefined') module.exports = { HINT_ANSWERS };\n`);
 process.exit(failed ? 1 : 0);

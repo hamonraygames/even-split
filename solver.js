@@ -51,7 +51,7 @@ function solveLevel(lv, maxRoads = 14, all = false) {
       .filter((j) => !isSpring.has(j) && !blocked.has(j) && (!exits.has(i) || exits.get(i).includes(side(name[i], name[j]))));
   });
 
-  let budget, found;
+  let budget, found, tried;
   const added = [];
   const seen = new Uint8Array(N);
   const queue = [];
@@ -64,6 +64,7 @@ function solveLevel(lv, maxRoads = 14, all = false) {
 
   function leaf() {
     for (const n of houseIn.values()) if (!n) return;
+    tried++;
     const edges = [...builtEdges, ...added].map(([a, b]) => [name[a], name[b]]);
     const sourcesBy = Object.fromEntries(colours.map((c) => [c, Object.fromEntries(springs.filter(([, , sc, drain]) => sc === c && !drain).map(([i, v]) => [name[i], v]))]));
     const flows = solveDrains(edges, sourcesBy, colours, weight, lv)?.parts;
@@ -122,6 +123,7 @@ function solveLevel(lv, maxRoads = 14, all = false) {
   if (all) {
     budget = maxRoads;
     found = [];
+    tried = 0;
     seen.fill(0);
     queue.length = 0;
     for (const [i] of springs) { seen[i] = 1; queue.push(i); }
@@ -130,11 +132,12 @@ function solveLevel(lv, maxRoads = 14, all = false) {
   }
   for (budget = 0; budget <= maxRoads; budget++) {
     found = [];
+    tried = 0;
     seen.fill(0);
     queue.length = 0;
     for (const [i] of springs) { seen[i] = 1; queue.push(i); }
     dfs(0);
-    if (found.length) return { roads: budget, answers: found };
+    if (found.length) return { roads: budget, answers: found, tried };
   }
   return { roads: null, answers: [] };
 }

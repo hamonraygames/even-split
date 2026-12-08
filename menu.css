@@ -60,7 +60,12 @@ button.moreRow:active { transform: translateY(3px); box-shadow: 0 1px 0 #C6D2E3;
 .moreRow .info small { font-size: 13px; font-weight: 800; color: #6B778C; }
 .moreRow small span { margin-inline-end: 7px; white-space: nowrap; }
 .moreRow small .rewardIcon { margin-inline-end: 3px; }
-:is(#more, #settings) .pageBody { display: flex; flex-direction: column; gap: 12px; }
+#daily p { margin: 0; font-size: 15px; font-weight: 700; color: #6B778C; }
+#daily .streak { font-size: 22px; font-weight: 900; color: #E0780C; }
+#daily .thumb { display: flex; flex: none; width: 76px; height: 60px; border-radius: 12px; overflow: hidden; }
+#daily .thumb canvas { width: 100%; height: 100%; }
+#daily .chev { font-size: 28px; color: #A3AEC2; }
+:is(#more, #settings, #daily) .pageBody { display: flex; flex-direction: column; gap: 12px; }
 #more .hero { flex: none; margin-bottom: 6px; }
 #more .totals { margin-bottom: 0; }
 #settings div.moreRow { flex-wrap: wrap; box-sizing: border-box; }

@@ -57,7 +57,7 @@ const Secret = (() => {
     const route = waterRoute(k);
     if (duck || !route) return;
     knocks = 0;
-    duck = { route: route.map(centre), born: performance.now(), level: levelIndex };
+    duck = { route: route.map(centre), born: performance.now(), level };
   }
 
   function waterRoute(house) {
@@ -72,7 +72,7 @@ const Secret = (() => {
   function drawDuck(g, time) {
     if (!duck) return false;
     const step = Math.max(0, time - duck.born) / 700, i = Math.min(Math.floor(step), duck.route.length - 2);
-    if (duck.level !== levelIndex) { duck = null; return false; }
+    if (duck.level !== level) { duck = null; return false; }
     if (step > duck.route.length) {
       duck = null;
       Sound.play('quack');

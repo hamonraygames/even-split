@@ -77,4 +77,5 @@ addLang('en', 'English', {
   answerFewer_forks: 'This works, but it is not the three-star answer. You can do it with fewer forks.',
   answerFewer_triples: 'This works, but it is not the three-star answer. You can do it with fewer triple forks.',
   answerFewer_bridges: 'This works, but it is not the three-star answer. You can do it with fewer bridges.',
+  daily: 'Daily challenge', daily_easy: 'Easy', daily_medium: 'Medium', daily_hard: 'Hard', dailyHint: 'Today’s puzzle. Stuck? Open Puzzle tips.', dailyWhy: 'Daily challenge done!', dailyStreak: '{n} day streak', dailyNote: 'Three puzzles every day. Their stars can be spent in the shop.',
 });
