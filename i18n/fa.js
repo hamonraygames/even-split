@@ -1,7 +1,7 @@
 addLang('fa', 'فارسی', {
   menu: 'منو', levels: 'مرحله‌ها', shop: 'فروشگاه', settings: 'تنظیمات', back: 'برگشت', undo: 'برگرداندن', restart: 'از نو',
   tips: 'راهنمایی', tipsTitle: 'راهنمایی', level: 'مرحله {n}', retry: 'دوباره', share: 'هم‌رسانی', play: 'بازی', next: 'بعدی', playAgain: 'بازی دوباره',
-  sound: 'صدا: {state}', on: 'روشن', off: 'خاموش', volume: 'بلندی صدا', language: 'زبان',
+  sound: 'صدا: {state}', on: 'روشن', off: 'خاموش', volume: 'بلندی صدا', music: 'موسیقی', language: 'زبان',
   chooseRoute: 'مسیرت را انتخاب کن', starsOf: '{a} از {b} ★', score: 'امتیاز', continueLevel: 'ادامه · مرحله {n}',
   chapter: 'فصل {n} · {name}', locked: '🔒 قفل · {n} ★ دیگر از «{name}» لازم است',
   solved: 'حل شد', current: 'مرحله‌ی فعلی', ready: 'آماده‌ی بازی',

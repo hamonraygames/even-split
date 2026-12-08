@@ -1,7 +1,7 @@
 addLang('pt', 'Português', {
   menu: 'Menu', levels: 'Fases', shop: 'Loja', settings: 'Ajustes', back: 'Voltar', undo: 'Desfazer', restart: 'Reiniciar',
   tips: 'Dicas', tipsTitle: 'DICAS', level: 'Fase {n}', retry: 'Tentar de novo', share: 'Compartilhar', play: 'Jogar', next: 'Próxima', playAgain: 'Jogar de novo',
-  sound: 'Som: {state}', on: 'Ligado', off: 'Desligado', volume: 'Volume', language: 'Idioma',
+  sound: 'Som: {state}', on: 'Ligado', off: 'Desligado', volume: 'Volume', music: 'Música', language: 'Idioma',
   chooseRoute: 'Escolha seu caminho', starsOf: '{a} de {b} ★', score: 'pontos', continueLevel: 'Continuar · Fase {n}',
   chapter: 'Capítulo {n} · {name}', locked: '🔒 Bloqueado · faltam {n} ★ em {name}',
   solved: 'RESOLVIDA', current: 'ATUAL', ready: 'Pronta para jogar',

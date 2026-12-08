@@ -1,7 +1,7 @@
 addLang('tr', 'Türkçe', {
   menu: 'Menü', levels: 'Bölümler', shop: 'Mağaza', settings: 'Ayarlar', back: 'Geri', undo: 'Geri al', restart: 'Baştan',
   tips: 'İpuçları', tipsTitle: 'İPUÇLARI', level: 'Bölüm {n}', retry: 'Tekrar dene', share: 'Paylaş', play: 'Oyna', next: 'İleri', playAgain: 'Yeniden oyna',
-  sound: 'Ses: {state}', on: 'Açık', off: 'Kapalı', volume: 'Ses düzeyi', language: 'Dil',
+  sound: 'Ses: {state}', on: 'Açık', off: 'Kapalı', volume: 'Ses düzeyi', music: 'Müzik', language: 'Dil',
   chooseRoute: 'Rotanı seç', starsOf: '{a} / {b} ★', score: 'puan', continueLevel: 'Devam · Bölüm {n}',
   chapter: 'Kısım {n} · {name}', locked: '🔒 Kilitli · {name}: {n} ★ daha gerek',
   solved: 'ÇÖZÜLDÜ', current: 'SIRADAKİ', ready: 'Oynamaya hazır',

@@ -1,7 +1,7 @@
 addLang('fr', 'Français', {
   menu: 'Menu', levels: 'Niveaux', shop: 'Boutique', settings: 'Réglages', back: 'Retour', undo: 'Annuler', restart: 'Recommencer',
   tips: 'Astuces', tipsTitle: 'ASTUCES', level: 'Niveau {n}', retry: 'Réessayer', share: 'Partager', play: 'Jouer', next: 'Suivant', playAgain: 'Rejouer',
-  sound: 'Son : {state}', on: 'Oui', off: 'Non', volume: 'Volume', language: 'Langue',
+  sound: 'Son : {state}', on: 'Oui', off: 'Non', volume: 'Volume', music: 'Musique', language: 'Langue',
   chooseRoute: 'Choisis ta route', starsOf: '{a} sur {b} ★', score: 'score', continueLevel: 'Continuer · Niveau {n}',
   chapter: 'Chapitre {n} · {name}', locked: '🔒 Verrouillé · encore {n} ★ dans {name}',
   solved: 'RÉSOLU', current: 'EN COURS', ready: 'Prêt à jouer',

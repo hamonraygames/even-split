@@ -1,7 +1,7 @@
 addLang('ar', 'العربية', {
   menu: 'القائمة', levels: 'المراحل', shop: 'المتجر', settings: 'الإعدادات', back: 'رجوع', undo: 'تراجع', restart: 'من جديد',
   tips: 'تلميحات', tipsTitle: 'تلميحات', level: 'المرحلة {n}', retry: 'أعد المحاولة', share: 'مشاركة', play: 'العب', next: 'التالي', playAgain: 'العب مجددًا',
-  sound: 'الصوت: {state}', on: 'يعمل', off: 'متوقف', volume: 'مستوى الصوت', language: 'اللغة',
+  sound: 'الصوت: {state}', on: 'يعمل', off: 'متوقف', volume: 'مستوى الصوت', music: 'الموسيقى', language: 'اللغة',
   chooseRoute: 'اختر طريقك', starsOf: '{a} من {b} ★', score: 'النقاط', continueLevel: 'متابعة · المرحلة {n}',
   chapter: 'الفصل {n} · {name}', locked: '🔒 مقفل · ينقصك {n} ★ من «{name}»',
   solved: 'تم الحل', current: 'الحالية', ready: 'جاهزة للعب',

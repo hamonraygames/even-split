@@ -1,7 +1,7 @@
 addLang('uk', 'Українська', {
   menu: 'Меню', levels: 'Рівні', shop: 'Крамниця', settings: 'Налаштування', back: 'Назад', undo: 'Скасувати', restart: 'Спочатку',
   tips: 'Підказки', tipsTitle: 'ПІДКАЗКИ', level: 'Рівень {n}', retry: 'Ще раз', share: 'Поділитися', play: 'Грати', next: 'Далі', playAgain: 'Грати знову',
-  sound: 'Звук: {state}', on: 'Увімк.', off: 'Вимк.', volume: 'Гучність', language: 'Мова',
+  sound: 'Звук: {state}', on: 'Увімк.', off: 'Вимк.', volume: 'Гучність', music: 'Музика', language: 'Мова',
   chooseRoute: 'Обери маршрут', starsOf: '{a} із {b} ★', score: 'бали', continueLevel: 'Далі · Рівень {n}',
   chapter: 'Розділ {n} · {name}', locked: '🔒 Закрито · ще {n} ★ у розділі «{name}»',
   solved: 'ПРОЙДЕНО', current: 'ЗАРАЗ', ready: 'Можна грати',

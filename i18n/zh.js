@@ -18,6 +18,7 @@ addLang('zh', '简体中文', {
   on: '开',
   off: '关',
   volume: '音量',
+  music: '音乐',
   language: '语言',
   chooseRoute: '选一条路线',
   starsOf: '{a}/{b} ★',

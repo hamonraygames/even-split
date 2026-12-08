@@ -1,7 +1,7 @@
 addLang('es', 'Español', {
   menu: 'Menú', levels: 'Niveles', shop: 'Tienda', settings: 'Ajustes', back: 'Atrás', undo: 'Deshacer', restart: 'Reiniciar',
   tips: 'Consejos', tipsTitle: 'CONSEJOS', level: 'Nivel {n}', retry: 'Reintentar', share: 'Compartir', play: 'Jugar', next: 'Siguiente', playAgain: 'Jugar de nuevo',
-  sound: 'Sonido: {state}', on: 'Sí', off: 'No', volume: 'Volumen', language: 'Idioma',
+  sound: 'Sonido: {state}', on: 'Sí', off: 'No', volume: 'Volumen', music: 'Música', language: 'Idioma',
   chooseRoute: 'Elige tu ruta', starsOf: '{a} de {b} ★', score: 'puntos', continueLevel: 'Continuar · Nivel {n}',
   chapter: 'Capítulo {n} · {name}', locked: '🔒 Bloqueado · faltan {n} ★ en {name}',
   solved: 'RESUELTO', current: 'ACTUAL', ready: 'Listo para jugar',

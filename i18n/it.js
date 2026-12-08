@@ -1,7 +1,7 @@
 addLang('it', 'Italiano', {
   menu: 'Menu', levels: 'Livelli', shop: 'Negozio', settings: 'Impostazioni', back: 'Indietro', undo: 'Annulla', restart: 'Ricomincia',
   tips: 'Suggerimenti', tipsTitle: 'SUGGERIMENTI', level: 'Livello {n}', retry: 'Riprova', share: 'Condividi', play: 'Gioca', next: 'Avanti', playAgain: 'Rigioca',
-  sound: 'Audio: {state}', on: 'attivo', off: 'spento', volume: 'Volume', language: 'Lingua',
+  sound: 'Audio: {state}', on: 'attivo', off: 'spento', volume: 'Volume', music: 'Musica', language: 'Lingua',
   chooseRoute: 'Scegli il percorso', starsOf: '{a} di {b} ★', score: 'punti', continueLevel: 'Continua · Livello {n}',
   chapter: 'Capitolo {n} · {name}', locked: '🔒 Bloccato · ancora {n} ★ in {name}',
   solved: 'RISOLTO', current: 'IN CORSO', ready: 'Pronto da giocare',

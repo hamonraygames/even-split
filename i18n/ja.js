@@ -18,6 +18,7 @@ addLang('ja', '日本語', {
   on: 'オン',
   off: 'オフ',
   volume: 'おんりょう',
+  music: 'おんがく',
   language: 'ことば',
   chooseRoute: 'コースをえらぼう',
   starsOf: '{a}/{b} ★',

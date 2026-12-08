@@ -5,6 +5,7 @@ const store = {
 
 const Sound = {
   on: store.get('sound', true),
+  music: store.get('music', true),
   volume: store.get('volume', 0.3),
   ctx: null,
   master: null,
@@ -18,13 +19,14 @@ const Sound = {
       this.master.gain.setValueAtTime(0, this.ctx.currentTime);
       this.master.gain.linearRampToValueAtTime(this.volume, this.ctx.currentTime + 0.25);
     }
-    if (this.ctx.state === 'suspended') this.ctx.resume();
+    if (this.ctx.state === 'suspended' && !document.hidden) this.ctx.resume();
   },
 
   setOn(on) { this.on = on; store.set('sound', on); },
+  setMusic(on) { this.music = on; store.set('music', on); },
   setVolume(v) { this.volume = v; store.set('volume', v); if (this.master) this.master.gain.value = v; },
 
-  tone(freq, length, delay = 0, peak = 0.3, type = 'sine') {
+  tone(freq, length, delay = 0, peak = 0.3, type = 'sine', out = this.master) {
     const t = this.ctx.currentTime + delay;
     const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
     osc.type = type;
@@ -33,9 +35,10 @@ const Sound = {
     gain.gain.setValueAtTime(0, t);
     gain.gain.linearRampToValueAtTime(peak * (0.85 + Math.random() * 0.3), t + 0.01);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
-    osc.connect(gain).connect(this.master);
+    osc.connect(gain).connect(out);
     osc.start(t);
     osc.stop(t + length + 0.05);
+    return osc;
   },
 
   // Never the same variation twice in a row.
@@ -88,7 +91,119 @@ const SOUNDS = {
   star: [(n) => [[10 + 2 * n, 0.3, n * 0.15, 0.2], [15 + 2 * n, 0.2, n * 0.15 + 0.05, 0.08]]],
 };
 
-document.addEventListener('pointerdown', () => { if (Sound.on) Sound.start(); });
+// Only speed and tone change by theme: the key stays, so the effects stay in tune. octave: 5 scale steps each.
+const MOOD = { bar: 4, bright: 900, wave: 'sine', octave: 0, loud: 0.05 };
+const MOODS = {
+  meadow: { bright: 1200 },
+  sunset: { bar: 4.4, bright: 700, octave: -5 },
+  night: { bar: 4.8, bright: 550, octave: -5 },
+  candy: { bar: 3.6, bright: 1600, wave: 'triangle' },
+  mono: { bright: 700, wave: 'triangle', octave: -5 },
+  gold: { bright: 1800, wave: 'triangle' },
+  winter: { bar: 4.4, bright: 1400, octave: 5, loud: 0.035 },
+  blueprint: { bar: 3.8, wave: 'triangle' },
+  christmas: { bar: 3.6, bright: 1600, octave: 5, loud: 0.035 },
+  hacker: { bar: 3.4, bright: 700, wave: 'square', loud: 0.015 },
+};
+
+// One random bar at a time, so it never loops exactly. The melody gets busier as houses get their water.
+const Music = {
+  BAR: MOOD.bar,
+  // MIDI notes, bass first.
+  CHORDS: [[48, 55, 59, 64], [45, 55, 60, 64], [41, 57, 60, 64], [43, 55, 59, 64], [48, 55, 59, 64], [40, 55, 59, 62], [41, 55, 57, 64], [43, 55, 60, 62]],
+  bus: null,
+  next: 0,
+  count: 0,
+  step: 9,
+
+  tick() {
+    const ctx = Sound.ctx;
+    if (!ctx || ctx.state !== 'running' || document.hidden) return;
+    if (!Sound.on || !Sound.music) { if (this.bus) this.stop(); return; }
+    if (!this.bus) this.open();
+    if (this.next < ctx.currentTime + 1) this.bar();
+  },
+
+  open() {
+    const ctx = Sound.ctx;
+    this.bus = ctx.createGain();
+    this.bus.gain.setValueAtTime(0, ctx.currentTime);
+    this.bus.gain.linearRampToValueAtTime(1, ctx.currentTime + 4);
+    this.bus.connect(Sound.master);
+    this.warm = ctx.createBiquadFilter();
+    this.warm.connect(this.bus);
+    this.bells = ctx.createGain();
+    this.bells.connect(this.bus);
+    const delay = ctx.createDelay(), echo = ctx.createGain();
+    delay.delayTime.value = 0.375;
+    echo.gain.value = 0.4;
+    this.bells.connect(delay).connect(echo).connect(this.bus);
+    echo.connect(delay);
+    this.next = ctx.currentTime + 0.1;
+  },
+
+  stop() {
+    const bus = this.bus, t = Sound.ctx.currentTime;
+    bus.gain.cancelScheduledValues(t);
+    bus.gain.setValueAtTime(bus.gain.value, t);
+    bus.gain.linearRampToValueAtTime(0, t + 0.5);
+    setTimeout(() => bus.disconnect(), 600);
+    this.bus = null;
+  },
+
+  bar() {
+    const now = Sound.ctx.currentTime, t = Math.max(this.next, now + 0.05), mood = { ...MOOD, ...MOODS[THEME.id] };
+    this.BAR = mood.bar;
+    this.warm.frequency.setValueAtTime(mood.bright, t);
+    const chord = this.CHORDS[this.count++ % this.CHORDS.length].map((note) => 440 * 2 ** ((note - 69) / 12));
+    for (const freq of chord) this.pad(freq, t);
+    // A light pulse that walks up the chord.
+    chord.forEach((freq, i) => Sound.tone(freq * 2, 0.6, t - now + i * this.BAR / 4, 0.045, 'triangle', this.warm));
+    const busy = 0.25 + 0.6 * heard.houses / houses.size;
+    for (let beat = 0; beat < 8; beat++) {
+      if (beat % 2) this.drop(t + beat * this.BAR / 8);
+      if (Math.random() > busy) continue;
+      this.step = Math.min(14, Math.max(5, this.step + [-2, -1, 1, 2][Math.floor(Math.random() * 4)]));
+      Sound.tone(pitch(this.step + mood.octave), 2.5, t - now + beat * this.BAR / 8, mood.loud, mood.wave, this.bells);
+    }
+    this.next = t + this.BAR;
+  },
+
+  // A water drop: a short note that bends upwards.
+  drop(t) {
+    const freq = pitch(8 + Math.floor(Math.random() * 5));
+    const osc = Sound.tone(freq, 0.12, t - Sound.ctx.currentTime, 0.06, 'sine', this.bells);
+    osc.frequency.setValueAtTime(freq, t);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.8, t + 0.08);
+  },
+
+  // Swells in and lingers into the next bar. Two slightly detuned voices make it warm.
+  pad(freq, t) {
+    const ctx = Sound.ctx, gain = ctx.createGain(), end = t + this.BAR + 2;
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(0.025, t + 1.2);
+    gain.gain.setValueAtTime(0.025, t + this.BAR);
+    gain.gain.linearRampToValueAtTime(0, end);
+    gain.connect(this.warm);
+    for (const detune of [-6, 6]) {
+      const osc = ctx.createOscillator();
+      osc.type = 'triangle';
+      osc.frequency.value = freq;
+      osc.detune.value = detune;
+      osc.connect(gain);
+      osc.start(t);
+      osc.stop(end);
+    }
+  },
+};
+setInterval(() => Music.tick(), 500);
+
+// A touch only unlocks audio when the finger lifts.
+for (const type of ['pointerdown', 'pointerup']) document.addEventListener(type, () => { if (Sound.on) Sound.start(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) Sound.ctx?.suspend();
+  else if (Sound.ctx) Sound.start();
+});
 document.addEventListener('click', (e) => { if (e.target.closest('button:not(#undo, #cardBtn, #rewardNext)')) Sound.play('tap'); });
 
 function settingRow(tag, colour, icon, title, note) {
@@ -98,22 +213,26 @@ function settingRow(tag, colour, icon, title, note) {
   return row;
 }
 
+function switchRow(colour, icon, title, isOn, setOn) {
+  const row = settingRow('button', colour, icon, title, '');
+  row.insertAdjacentHTML('beforeend', '<span class="switch"></span>');
+  row.setAttribute('role', 'switch');
+  row.setAttribute('aria-label', title);
+  const show = () => {
+    row.setAttribute('aria-checked', isOn());
+    row.querySelector('small').textContent = t(isOn() ? 'on' : 'off');
+  };
+  row.onclick = () => { setOn(!isOn()); show(); };
+  show();
+  return row;
+}
+
 // Each row builds its own control; other features can push more rows.
 const SETTINGS_ROWS = [
-  () => {
-    const title = t('sound', { state: '' }).replace(/\s*[:：]\s*$/, '');
-    const row = settingRow('button', '#4CC26E', '<path d="M4 9.500v5h3.500l5 4v-13l-5 4zM16 9.500a4 4 0 0 1 0 5M18.500 7a8 8 0 0 1 0 10"/>', title, '');
-    row.insertAdjacentHTML('beforeend', '<span class="switch"></span>');
-    row.setAttribute('role', 'switch');
-    row.setAttribute('aria-label', title);
-    const show = () => {
-      row.setAttribute('aria-checked', Sound.on);
-      row.querySelector('small').textContent = t(Sound.on ? 'on' : 'off');
-    };
-    row.onclick = () => { Sound.setOn(!Sound.on); show(); };
-    show();
-    return row;
-  },
+  () => switchRow('#4CC26E', '<path d="M4 9.500v5h3.500l5 4v-13l-5 4zM16 9.500a4 4 0 0 1 0 5M18.500 7a8 8 0 0 1 0 10"/>',
+    t('sound', { state: '' }).replace(/\s*[:：]\s*$/, ''), () => Sound.on, (on) => Sound.setOn(on)),
+  () => switchRow('#B57BE0', '<path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/>',
+    t('music'), () => Sound.music, (on) => Sound.setMusic(on)),
   () => {
     const row = settingRow('div', '#FFB01F', '<path d="M5 14v3M10 11v6M15 8v9M20 5v12"/>', t('volume'), '');
     const slider = document.createElement('input');

@@ -1,7 +1,7 @@
 addLang('en', 'English', {
   menu: 'Menu', levels: 'Levels', shop: 'Shop', settings: 'Settings', back: 'Back', undo: 'Undo', restart: 'Restart',
   tips: 'Puzzle tips', tipsTitle: 'PUZZLE TIPS', level: 'Level {n}', retry: 'Retry', share: 'Share', play: 'Play', next: 'Next', playAgain: 'Play again',
-  sound: 'Sound: {state}', on: 'On', off: 'Off', volume: 'Volume', language: 'Language',
+  sound: 'Sound: {state}', on: 'On', off: 'Off', volume: 'Volume', music: 'Music', language: 'Language',
   chooseRoute: 'Choose your route', starsOf: '{a} of {b} ★', score: 'score', continueLevel: 'Continue · Level {n}',
   chapter: 'Chapter {n} · {name}', locked: '🔒 Locked · {n} more ★ needed in {name}',
   solved: 'SOLVED', current: 'CURRENT', ready: 'Ready to play',

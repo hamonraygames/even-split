@@ -1,7 +1,7 @@
 addLang('de', 'Deutsch', {
   menu: 'Menü', levels: 'Level', shop: 'Shop', settings: 'Einstellungen', back: 'Zurück', undo: 'Rückgängig', restart: 'Neustart',
   tips: 'Rätseltipps', tipsTitle: 'RÄTSELTIPPS', level: 'Level {n}', retry: 'Nochmal', share: 'Teilen', play: 'Spielen', next: 'Weiter', playAgain: 'Nochmal spielen',
-  sound: 'Ton: {state}', on: 'An', off: 'Aus', volume: 'Lautstärke', language: 'Sprache',
+  sound: 'Ton: {state}', on: 'An', off: 'Aus', volume: 'Lautstärke', music: 'Musik', language: 'Sprache',
   chooseRoute: 'Wähle deine Route', starsOf: '{a} von {b} ★', score: 'Punkte', continueLevel: 'Weiter · Level {n}',
   chapter: 'Kapitel {n} · {name}', locked: '🔒 Gesperrt · noch {n} ★ in {name}',
   solved: 'GELÖST', current: 'AKTUELL', ready: 'Bereit zum Spielen',

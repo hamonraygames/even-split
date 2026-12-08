@@ -1,7 +1,7 @@
 addLang('ru', 'Русский', {
   menu: 'Меню', levels: 'Уровни', shop: 'Магазин', settings: 'Настройки', back: 'Назад', undo: 'Отменить', restart: 'Заново',
   tips: 'Подсказки', tipsTitle: 'ПОДСКАЗКИ', level: 'Уровень {n}', retry: 'Ещё раз', share: 'Поделиться', play: 'Играть', next: 'Дальше', playAgain: 'Играть снова',
-  sound: 'Звук: {state}', on: 'Вкл.', off: 'Выкл.', volume: 'Громкость', language: 'Язык',
+  sound: 'Звук: {state}', on: 'Вкл.', off: 'Выкл.', volume: 'Громкость', music: 'Музыка', language: 'Язык',
   chooseRoute: 'Выбери маршрут', starsOf: '{a} из {b} ★', score: 'очки', continueLevel: 'Дальше · Уровень {n}',
   chapter: 'Глава {n} · {name}', locked: '🔒 Закрыто · ещё {n} ★ в главе «{name}»',
   solved: 'РЕШЕНО', current: 'СЕЙЧАС', ready: 'Можно играть',

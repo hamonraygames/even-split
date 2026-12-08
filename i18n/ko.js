@@ -1,7 +1,7 @@
 addLang('ko', '한국어', {
   menu: '메뉴', levels: '레벨', shop: '상점', settings: '설정', back: '뒤로', undo: '되돌리기', restart: '다시 시작',
   tips: '퍼즐 힌트', tipsTitle: '퍼즐 힌트', level: '레벨 {n}', retry: '재도전', share: '공유', play: '시작', next: '다음', playAgain: '다시 하기',
-  sound: '소리: {state}', on: '켬', off: '끔', volume: '음량', language: '언어',
+  sound: '소리: {state}', on: '켬', off: '끔', volume: '음량', music: '음악', language: '언어',
   chooseRoute: '길을 고르세요', starsOf: '{b} 중 {a} ★', score: '점수', continueLevel: '이어하기 · 레벨 {n}',
   chapter: '{n}장 · {name}', locked: '🔒 잠김 · {name}에서 ★ {n}개 더 필요',
   solved: '해결', current: '진행 중', ready: '도전 가능',
