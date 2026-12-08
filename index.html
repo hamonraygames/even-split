@@ -16,16 +16,10 @@
   html, body { margin: 0; height: 100%; overflow: hidden; touch-action: manipulation; background: var(--bg, #CFE8B5); font-family: var(--font, Nunito, Vazirmatn, sans-serif); -webkit-user-select: none; user-select: none; color: var(--text, #24324A); }
   canvas { display: block; touch-action: none; }
   .hud { position: fixed; left: 14px; right: 14px; pointer-events: none; }
-  #top { top: max(8px, env(safe-area-inset-top)); display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; font-size: 18px; font-weight: 800; }
-  #top > span { white-space: nowrap; }
-  #top > span:nth-child(2) { justify-self: end; }
-  #name { grid-column: 1 / -1; min-width: 0; height: 24px; line-height: 24px; overflow: hidden; text-overflow: ellipsis; text-align: center; font-size: 15px; color: var(--text, #24324A); text-shadow: 0 0 3px var(--bg, #CFE8B5), 0 0 6px var(--bg, #CFE8B5); }
-  #name b { font-size: 21px; font-weight: 900; }
-  #name bdi { opacity: .75; }
-  #top .icon { width: 40px; padding: 0; vertical-align: top; }
-  #top .icon svg { width: 20px; height: 20px; margin-top: 1px; fill: none; stroke: #24324A; stroke-width: 2.600; stroke-linecap: round; stroke-linejoin: round; }
-  #top button { pointer-events: auto; height: 40px; padding: 0 12px; border: 0; border-radius: 20px; background: #fff; box-shadow: 0 2px 0 rgba(36,50,74,.25); color: #24324A; font: inherit; font-size: 15px; }
-  #info { position: fixed; top: max(74px, calc(env(safe-area-inset-top) + 66px)); left: 0; right: 0; text-align: center; font-weight: 800; pointer-events: none; }
+  #top { top: max(8px, env(safe-area-inset-top)); }
+  #top button { pointer-events: auto; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 20px; background: #fff; box-shadow: 0 2px 0 rgba(36,50,74,.25); vertical-align: top; }
+  #top svg { width: 20px; height: 20px; margin-top: 1px; fill: none; stroke: #24324A; stroke-width: 2.600; stroke-linecap: round; stroke-linejoin: round; }
+  #info { position: fixed; top: max(54px, calc(env(safe-area-inset-top) + 46px)); left: 0; right: 0; text-align: center; font-weight: 800; pointer-events: none; }
   #info .chips { display: flex; justify-content: center; align-items: stretch; gap: 6px; margin-top: 2px; }
   #info .chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px 2px 5px; direction: ltr; border-radius: 14px; background: #fff; box-shadow: 0 2px 0 #C6D2E3; font-size: 16px; font-weight: 900; color: #24324A; }
   #info .chip small { font-size: 12px; color: #8A96AB; margin-left: -3px; }
@@ -34,8 +28,15 @@
   #info .chip svg { width: 22px; height: 22px; }
   [dir=rtl] #info .chip { padding: 2px 5px 2px 10px; }
   [dir=rtl] #info .chip svg { order: 1; }
-  #hint { bottom: max(14px, env(safe-area-inset-bottom)); text-align: center; font-size: 14px; font-weight: 800; }
+  #bottom { bottom: max(10px, env(safe-area-inset-bottom)); }
+  #hint { text-align: center; font-size: 14px; font-weight: 800; }
   #hint span { display: inline-block; max-width: 100%; padding: 4px 12px; border-radius: 12px; background: var(--shade, rgba(36,50,74,.82)); color: #fff; }
+  #actions { display: flex; justify-content: center; align-items: flex-start; gap: 2px; margin-top: 8px; }
+  #actions button { pointer-events: auto; width: 96px; padding: 0; border: 0; background: none; color: var(--text, #24324A); font: inherit; font-size: 13px; font-weight: 800; line-height: 1.2; text-shadow: 0 0 3px var(--bg, #CFE8B5), 0 0 6px var(--bg, #CFE8B5); }
+  #actions i { display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; margin: 0 auto 4px; border-radius: 50%; background: #fff; box-shadow: 0 3px 0 rgba(36,50,74,.25); }
+  #actions svg { width: 26px; height: 26px; fill: none; stroke: #24324A; stroke-width: 2.600; stroke-linecap: round; stroke-linejoin: round; }
+  #actions button:active i { transform: translateY(2px); box-shadow: 0 1px 0 rgba(36,50,74,.25); }
+  @media (max-height: 450px) { #actions { margin-top: 4px; } #actions span { display: none; } #actions i { width: 40px; height: 40px; margin-bottom: 0; } }
   .overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(36,50,74,.55); padding: 16px; box-sizing: border-box; }
   .card { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 340px; max-height: 100%; box-sizing: border-box; padding: 24px 22px 28px; border-radius: 28px; background: #fff; color: #24324A; text-align: center; box-shadow: 0 8px 0 #C6D2E3; }
   .card h1 { margin: 0; font-size: 28px; line-height: 1.2; }
@@ -79,9 +80,9 @@
 <body>
 <canvas id="c" dir="ltr"></canvas>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE680"/><stop offset="1" stop-color="#FFB400"/></linearGradient><linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEF2F8"/><stop offset="1" stop-color="#CBD5E3"/></linearGradient></defs></svg>
-<div id="top" class="hud"><span><button id="openMore" class="icon" data-t-label="menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button> <button id="openLevels" class="icon" data-t-label="levels"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button></span><span><button id="undo" class="icon" aria-label="Undo" title="Undo" data-t-label="undo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button> <button id="restart" class="icon" aria-label="Restart" title="Restart" data-t-label="restart"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 4v5h-5"/></svg></button> <button id="hintBtn" class="icon" aria-label="Puzzle tips" title="Puzzle tips" data-t-label="tips"></button></span><span id="name"></span></div>
+<div id="top" class="hud"><button id="openMore" data-t-label="menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button> <button id="openLevels" data-t-label="levels"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button></div>
 <div id="info"></div>
-<div id="hint" class="hud"><span></span></div>
+<div id="bottom" class="hud"><div id="hint"><span></span></div><div id="actions"><button id="undo" data-t-label="undo"><i><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></i><span data-t="undo"></span></button><button id="hintBtn" data-t-label="tips"><i><svg viewBox="0 0 24 24"></svg></i><span data-t="tips"></span></button><button id="restart" data-t-label="restart"><i><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 4v5h-5"/></svg></i><span data-t="restart"></span></button></div></div>
 <div id="more" class="page"><div class="pageTop"><button id="moreClose" class="pageBack" data-t-label="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 data-t="menu"></h1></div><div class="pageBody"><div class="hero"><h2 data-t="appName"></h2><div id="moreTotals"></div></div><button id="levels" class="moreRow"><span class="tile" style="background:#4CC26E"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></span><span class="info"><b data-t="levels"></b><small></small></span><span class="chev">›</span></button><button id="openShop" class="moreRow"><span class="tile" style="background:#FFB01F"><svg viewBox="0 0 24 24"><path d="M5 9h14l-1 11H6zM8.500 9V7a3.500 3.500 0 0 1 7 0v2"/></svg></span><span class="info"><b data-t="shop"></b><small></small></span><span class="chev">›</span></button><button id="openSettings" class="moreRow"><span class="tile" style="background:#6B8FC2"><svg viewBox="0 0 24 24"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.500"/><circle cx="9" cy="17" r="2.500"/></svg></span><span class="info"><b data-t="settings"></b><small></small></span><span class="chev">›</span></button></div></div>
 <div id="menu"><div id="menuTop"><button id="menuBack" data-t-label="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 data-t="levels"></h1></div><div id="menuBody"></div></div>
 <div id="settings" class="page"><div class="pageTop"><button id="settingsBack" class="pageBack" data-t-label="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 data-t="settings"></h1></div><div id="settingsRows" class="pageBody"></div></div>
@@ -207,7 +208,6 @@ function chips() {
 
 function update() {
   flow = solveColours(allEdges());
-  el('name').innerHTML = `<b>${levelIndex + 1}</b> · <bdi>${levelText(level, 'name')}</bdi>`;
   el('info').innerHTML = `<div class="chips">${chips().join('')}</div>`;
 }
 
@@ -483,7 +483,7 @@ el('openMore').onclick = Menu.openMore;
 el('moreClose').onclick = () => { el('more').style.display = 'none'; };
 el('openSettings').onclick = openSettings;
 el('settingsBack').onclick = () => { el('settings').style.display = 'none'; };
-el('hintBtn').innerHTML = `<svg viewBox="0 0 24 24">${ICONS.hint}</svg>`;
+el('hintBtn').querySelector('svg').innerHTML = ICONS.hint;
 el('hintBtn').onclick = () => { if (!solved && !drawing) Hints.open(); };
 el('restart').onclick = () => load(levelIndex);
 el('openShop').onclick = () => Shop.open();
