@@ -159,7 +159,7 @@ const Music = {
     for (const freq of chord) this.pad(freq, t);
     // A light pulse that walks up the chord.
     chord.forEach((freq, i) => Sound.tone(freq * 2, 0.6, t - now + i * this.BAR / 4, 0.045, 'triangle', this.warm));
-    const busy = 0.25 + 0.6 * heard.houses / houses.size;
+    const busy = 0.25 + 0.6 * heard.houses.length / houses.size;
     for (let beat = 0; beat < 8; beat++) {
       if (beat % 2) this.drop(t + beat * this.BAR / 8);
       if (Math.random() > busy) continue;
