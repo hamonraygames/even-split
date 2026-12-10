@@ -127,7 +127,7 @@ const el = (id) => document.getElementById(id);
 const key = (x, y) => `${x},${y}`;
 const cellOf = (k) => k.split(',').map(Number);
 
-let levelIndex = 0, level, tunnels, springs, colours, weight, bridges, separators, devices, houses, rocks, built, strokes, past, drawing, flow, solved;
+let levelIndex = 0, level, tunnels, springs, colours, weight, bridges, separators, devices, houses, rocks, built, strokes, past, drawing, flow, solved, wave;
 let W, H, cell, ox, oy;
 const ground = document.createElement('canvas');
 let groundTheme;
@@ -155,6 +155,7 @@ function load(i) {
   past = [];
   drawing = null;
   solved = false;
+  wave = null;
   history.replaceState(null, '', `#${i + 1}`);
   say(levelText(level, 'hint'));
   resize();
@@ -237,8 +238,8 @@ function tally() {
 
 function cheer() {
   const now = tally();
-  for (const k of now.houses) if (!heard.houses.includes(k)) houses.get(k).splashed = performance.now();
-  if (!solved) { // the win has its own sound
+  if (!solved) { // the win has its own sound and splashes
+    for (const k of now.houses) if (!heard.houses.includes(k)) houses.get(k).splashed = performance.now();
     if (now.houses.length > heard.houses.length) Sound.play('house', now.houses.length - 1);
     else if (now.joins > heard.joins) Sound.play('join');
     if (now.spent > heard.spent) Sound.play('limit');
@@ -372,6 +373,52 @@ function finish() {
   cheer();
 }
 
+const WAVE_MS = 1600;
+const reach = (a, b) => { const [ax, ay] = cellOf(a), [bx, by] = cellOf(b); return isTunnel([a, b]) || springs.get(b)?.drain === a ? 1 : Math.abs(ax - bx) + Math.abs(ay - by); };
+
+function startWave() {
+  const edges = allEdges().filter(([a, b]) => flow.along(a, b) > 1e-9);
+  const links = [...springs].filter(([, s]) => s.drain).map(([k, s]) => [s.drain, k]);
+  const at = new Map([...springs].filter(([, s]) => !s.drain).map(([k]) => [k, 0]));
+  for (let changed = true; changed;) {
+    changed = false;
+    for (const [a, b] of [...edges, ...links]) {
+      const d = at.get(a) + reach(a, b);
+      if (d < (at.get(b) ?? Infinity)) { at.set(b, d); changed = true; }
+    }
+  }
+  const pace = WAVE_MS / Math.max(...edges.map(([a, b]) => at.get(a) + reach(a, b) || 0));
+  wave = { edges, at, pace, start: STILL ? 0 : performance.now() };
+  for (const [k, h] of houses) h.splashed = wave.start + at.get(k) * pace;
+}
+
+function drawWave() {
+  if (!wave) return;
+  const age = (performance.now() - wave.start) / wave.pace;
+  ctx.shadowColor = '#FFD000';
+  for (const [a, b] of wave.edges) {
+    const part = Math.min((age - wave.at.get(a)) / reach(a, b), 1);
+    if (!(part > 0) || isTunnel([a, b])) continue;
+    const [x1, y1, x2, y2] = pipeEnds(a, b), x = x1 + (x2 - x1) * part, y = y1 + (y2 - y1) * part;
+    ctx.shadowBlur = cell * 0.5;
+    for (const [width, colour] of [[0.22, '#FFE45C'], [0.09, '#fff']]) {
+      ctx.strokeStyle = colour; ctx.lineWidth = cell * width;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x, y); ctx.stroke();
+    }
+    if (part < 1) { ctx.fillStyle = '#fff'; circle(x, y, cell * 0.22); ctx.fill(); }
+  }
+  ctx.shadowBlur = 0;
+}
+
+function glow(x, y, age) {
+  const r = cell * (0.8 + 0.3 * Math.max(0, 1 - age / 400));
+  const light = ctx.createRadialGradient(x, y, 0, x, y, r);
+  light.addColorStop(0.35, '#FFF27A');
+  light.addColorStop(1, 'rgba(255,208,0,0)');
+  ctx.fillStyle = light;
+  circle(x, y, r); ctx.fill();
+}
+
 const spills = (k, edges) => !houses.has(k) && outCount(k, edges) === 0 && (flow.water.get(k) || 0) > 1e-9;
 
 function checkWin() {
@@ -385,6 +432,8 @@ function checkWin() {
   solved = true;
   Sound.play('win');
   update();
+  startWave();
+  const won = wave;
   try { localStorage.setItem(`even-split-${level.id}`, '1'); localStorage.setItem(`even-split-stars-${level.id}`, Math.max(starsOf(levelIndex), stars())); } catch {}
   Score.record();
   if (gemTaken()) try { localStorage.setItem(`even-split-gem-${level.id}`, '1'); } catch {}
@@ -392,11 +441,11 @@ function checkWin() {
   const showRewards = Rewards.afterWin();
   const goOn = () => (!last && locked(i + 1) ? el('levels').click() : load(last ? 0 : i + 1));
   setTimeout(() => {
-    if (!solved || levelIndex !== i) return;
+    if (wave !== won) return;
     card(level.finale ? t('chapterDone') : t('even'), levelText(level, level.finale ? 'finale' : 'why'), last ? t('playAgain') : t('next'), () => showRewards(goOn), stars(), winStats());
     el('cardRetry').onclick = () => { el('card').style.display = 'none'; showRewards(() => load(i)); };
     countUp(el('cardStats').querySelector('.score b'), Score.last.score);
-  }, 700);
+  }, STILL ? 700 : WAVE_MS + 600);
 }
 
 const starsById = (id) => { try { return +localStorage.getItem(`even-split-stars-${id}`) || (localStorage.getItem(`even-split-${id}`) ? 1 : 0); } catch { return 0; } };
@@ -821,6 +870,25 @@ function draw(time) {
     }
   }
 
+  for (const [a, b] of roads) {
+    const [ax, ay] = centre(a), [bx, by] = centre(b);
+    if (ax !== bx || Math.abs(ay - by) < cell * 1.5) continue;
+    const my = (ay + by) / 2, half = cell * 0.5;
+    const seg = (width, colour) => { ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.beginPath(); ctx.moveTo(ax, my - half); ctx.lineTo(ax, my + half); ctx.stroke(); };
+    ctx.setLineDash([]);
+    ctx.lineCap = 'butt';
+    seg(cell * 0.54, THEME.built);
+    seg(cell * 0.4, THEME.pipe);
+    const f = flow ? flow.along(a, b) : 0;
+    if (f > 1e-9) {
+      seg(cell * (0.07 + 0.24 * Math.min(f, 1.2)), waterColour(a, b));
+      arrows(ax, by > ay ? my - half : my + half, ax, by > ay ? my + half : my - half, time);
+    }
+    ctx.lineCap = 'round';
+  }
+
+  drawWave();
+
   if (level.gem) {
     const [cx, cy] = centre(key(...level.gem)), r = cell * 0.17;
     ctx.globalAlpha = Shop.hasGem(levelIndex) ? 0.5 : 1;
@@ -854,23 +922,6 @@ function draw(time) {
     const [cx, cy] = centre(key(x, y));
     const over = thinOver(key(x, y), n / d);
     tile('clamp', cx, cy - cell * 0.34, over ? '#F0524F' : '#FFC233', over ? '#A92B28' : '#B9871A', t('max', { n: `${n}/${d}` }), 0, over ? '#fff' : '#24324A');
-  }
-
-  for (const [a, b] of roads) {
-    const [ax, ay] = centre(a), [bx, by] = centre(b);
-    if (ax !== bx || Math.abs(ay - by) < cell * 1.5) continue;
-    const my = (ay + by) / 2, half = cell * 0.5;
-    const seg = (width, colour) => { ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.beginPath(); ctx.moveTo(ax, my - half); ctx.lineTo(ax, my + half); ctx.stroke(); };
-    ctx.setLineDash([]);
-    ctx.lineCap = 'butt';
-    seg(cell * 0.54, THEME.built);
-    seg(cell * 0.4, THEME.pipe);
-    const f = flow ? flow.along(a, b) : 0;
-    if (f > 1e-9) {
-      seg(cell * (0.07 + 0.24 * Math.min(f, 1.2)), waterColour(a, b));
-      arrows(ax, by > ay ? my - half : my + half, ax, by > ay ? my + half : my - half, time);
-    }
-    ctx.lineCap = 'round';
   }
 
   const TUNNEL_IDS = [['#FF9A3D', 'circle'], ['#1FB5A6', 'triangle'], ['#E86AB0', 'square'], ['#8E7CFF', 'star'], ['#7BC043', 'diamond']];
@@ -939,6 +990,8 @@ function draw(time) {
     const kinds = [...new Set(h.wants.map((w) => w.c))];
     const edge = garden ? '#2F7A3A' : EDGE[blend(kinds)];
     const roofs = h.cleans ? [WATER.brown, WATER[h.cleans]] : kinds.map((c) => WATER[c]);
+    const lit = performance.now() - h.splashed;
+    if (wave && lit >= 0) glow(cx, cy, lit);
     Art.house(ctx, THEME, cx, cy, s, garden ? 'garden' : h.cleans ? 'cleaner' : plant ? 'plant' : 'house', roofs, edge);
     if (right || mixTotal(k) > 1e-9) {
       const bx = cx + s * 0.95, by = cy - s * 0.75;
@@ -966,7 +1019,7 @@ function draw(time) {
   late.forEach((paint) => paint());
   for (const [k, h] of houses) {
     const age = (performance.now() - h.splashed) / 700;
-    if (!(age < 1)) continue;
+    if (!(age >= 0 && age < 1)) continue;
     const [cx, cy] = centre(k), colour = blend(h.wants.map((w) => w.c));
     ctx.fillStyle = WATER[colour]; ctx.strokeStyle = '#fff'; ctx.lineWidth = cell * 0.025;
     ctx.globalAlpha = 1 - age ** 3;
