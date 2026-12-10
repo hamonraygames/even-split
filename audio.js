@@ -56,6 +56,7 @@ const Sound = {
     if (name === 'limit' && Date.now() - this.played.limit < 500) return;
     this.played[name] = Date.now();
     this.start();
+    Music.react(name);
     const variants = SOUNDS[name];
     // Each note: [step on the scale, seconds, delay, loudness, wave]
     for (const [step, length, delay = 0, peak = 0.25, type] of variants[this.pick(name, variants.length)](n)) this.tone(pitch(step), length, delay, peak, type);
@@ -64,6 +65,7 @@ const Sound = {
 
 const SCALE = [0, 2, 4, 7, 9];
 const pitch = (step) => 262 * 2 ** (Math.floor(step / 5) + SCALE[((step % 5) + 5) % 5] / 12);
+const semitone = (n) => 261.63 * 2 ** (n / 12);
 const arpeggio = (steps, gap, length, peak) => steps.map((s, i) => [s, length, i * gap, peak]);
 
 const SOUNDS = {
@@ -106,29 +108,34 @@ const MOODS = {
   hacker: { bar: 3.4, bright: 700, wave: 'square', loud: 0.015 },
 };
 
-// One random bar at a time, so it never loops exactly. The melody gets busier as houses get their water.
+// The shorts soundtrack, live: C G Am F with a hook on top. Layers fade in with `energy`, which moves are bumping and silence drains.
+const BUMP = { tap: 0.02, undo: 0.02, pipe: 0.06, step: 0.06, fork: 0.06, join: 0.08, house: 0.2, collect: 0.1 };
+const ramp = (x, lo, hi) => Math.min(1, Math.max(0, (x - lo) / (hi - lo)));
+
 const Music = {
-  BAR: MOOD.bar,
-  // MIDI notes, bass first.
-  CHORDS: [[48, 55, 59, 64], [45, 55, 60, 64], [41, 57, 60, 64], [43, 55, 59, 64], [48, 55, 59, 64], [40, 55, 59, 62], [41, 55, 57, 64], [43, 55, 60, 62]],
+  // Semitones from middle C, bass first.
+  CHORDS: [[0, 4, 7], [-5, -1, 2], [-3, 0, 4], [-7, -3, 0]],
+  HOOK: [16, 19, 24, null, 23, 19, null, 16, 14, 19, 23, null, 21, 19, 16, null, 16, 21, 24, null, 23, 21, 19, null, 17, 21, 24, 21, 19, null, 14, null],
   bus: null,
   next: 0,
-  count: 0,
-  step: 9,
+  beats: 0,
+  energy: 0,
+  dropTo: 0,
+  winTo: 0,
 
   tick() {
     const ctx = Sound.ctx;
     if (!ctx || ctx.state !== 'running' || document.hidden) return;
     if (!Sound.on || !Sound.music) { if (this.bus) this.stop(); return; }
     if (!this.bus) this.open();
-    if (this.next < ctx.currentTime + 1) this.bar();
+    if (this.next < ctx.currentTime + 0.6) this.beat();
   },
 
   open() {
     const ctx = Sound.ctx;
     this.bus = ctx.createGain();
     this.bus.gain.setValueAtTime(0, ctx.currentTime);
-    this.bus.gain.linearRampToValueAtTime(1, ctx.currentTime + 4);
+    this.bus.gain.linearRampToValueAtTime(0.45, ctx.currentTime + 2);
     this.bus.connect(Sound.master);
     this.warm = ctx.createBiquadFilter();
     this.warm.connect(this.bus);
@@ -136,9 +143,12 @@ const Music = {
     this.bells.connect(this.bus);
     const delay = ctx.createDelay(), echo = ctx.createGain();
     delay.delayTime.value = 0.375;
-    echo.gain.value = 0.4;
+    echo.gain.value = 0.3;
     this.bells.connect(delay).connect(echo).connect(this.bus);
     echo.connect(delay);
+    const length = ctx.sampleRate / 2;
+    this.noise = ctx.createBuffer(1, length, ctx.sampleRate);
+    this.noise.getChannelData(0).forEach((_, i, data) => { data[i] = Math.random() * 2 - 1; });
     this.next = ctx.currentTime + 0.1;
   },
 
@@ -151,43 +161,120 @@ const Music = {
     this.bus = null;
   },
 
-  bar() {
-    const now = Sound.ctx.currentTime, t = Math.max(this.next, now + 0.05), mood = { ...MOOD, ...MOODS[THEME.id] };
-    this.BAR = mood.bar;
-    this.warm.frequency.setValueAtTime(mood.bright, t);
-    const chord = this.CHORDS[this.count++ % this.CHORDS.length].map((note) => 440 * 2 ** ((note - 69) / 12));
-    for (const freq of chord) this.pad(freq, t);
-    // A light pulse that walks up the chord.
-    chord.forEach((freq, i) => Sound.tone(freq * 2, 0.6, t - now + i * this.BAR / 4, 0.045, 'triangle', this.warm));
-    const busy = 0.25 + 0.6 * heard.houses.length / houses.size;
-    for (let beat = 0; beat < 8; beat++) {
-      if (beat % 2) this.drop(t + beat * this.BAR / 8);
-      if (Math.random() > busy) continue;
-      this.step = Math.min(14, Math.max(5, this.step + [-2, -1, 1, 2][Math.floor(Math.random() * 4)]));
-      Sound.tone(pitch(this.step + mood.octave), 2.5, t - now + beat * this.BAR / 8, mood.loud, mood.wave, this.bells);
+  // Called for every sound effect; accents land on the next beat.
+  react(name) {
+    if (!this.bus) return;
+    const t = Math.max(this.next, Sound.ctx.currentTime + 0.05);
+    this.energy = Math.min(1, this.energy + (BUMP[name] || 0));
+    if (name === 'limit' || name === 'invalid') {
+      this.energy *= 0.5;
+      this.dropTo = this.beats + 4;
+      this.sweep('sawtooth', 220, 70, t, 0.5, 0.2);
+    } else if (name === 'win') {
+      this.winTo = this.beats + 12;
+      this.boom(t);
     }
-    this.next = t + this.BAR;
   },
 
-  // A water drop: a short note that bends upwards.
-  drop(t) {
-    const freq = pitch(8 + Math.floor(Math.random() * 5));
-    const osc = Sound.tone(freq, 0.12, t - Sound.ctx.currentTime, 0.06, 'sine', this.bells);
-    osc.frequency.setValueAtTime(freq, t);
-    osc.frequency.exponentialRampToValueAtTime(freq * 1.8, t + 0.08);
+  beat() {
+    const now = Sound.ctx.currentTime, t = Math.max(this.next, now + 0.05), mood = { ...MOOD, ...MOODS[THEME.id] };
+    const beat = 0.5 * mood.bar / 4, at = t - now, n = this.beats++, slot = n % 4;
+    const left = houses.size - heard.houses.length, watered = heard.houses.length / houses.size;
+    const win = n < this.winTo, near = left === 1 && houses.size > 1 && !win;
+    if (n === this.winTo) this.energy = 0.3;
+    const floor = 0.6 * watered;
+    this.energy = Math.max(floor, floor + (this.energy - floor) * 0.93);
+    const e = win ? 1 : this.energy, drums = n >= this.dropTo;
+    const chord = this.CHORDS[near ? 1 : Math.floor(n / 4) % 4], hook = this.HOOK.slice(Math.floor(n / 4) % 4 * 8).slice(0, 8);
+    this.warm.frequency.setTargetAtTime(mood.bright * (1 + 3 * e), now, 0.3);
+    if (slot === 0) {
+      for (const semi of chord) this.pad(semitone(semi), t, beat * 4);
+      if (near) this.riser(t, beat * 4);
+    }
+    this.burst(t, 0.015, 0.015, 'highpass', 6000, 6000);
+    const groove = ramp(e, 0.15, 0.4), hats = ramp(e, 0.3, 0.55) * drums, kick = ramp(e, 0.45, 0.7) * drums, tune = ramp(e, 0.65, 0.9);
+    for (let i = 0; i < 2; i++) {
+      const eighth = slot * 2 + i, when = at + i * beat / 2;
+      Sound.tone(semitone(chord[0]) / 4 * (eighth % 4 === 3 ? 2 : 1), beat * 0.45, when, eighth % 4 === 0 ? 0.1 : 0.12 * groove, 'sine', this.warm);
+      if (i && hats) this.hat(t + beat / 2, 0.04 * hats);
+      if (hook[eighth] !== null && tune) {
+        const lift = 2 ** (mood.octave / 5);
+        Sound.tone(semitone(hook[eighth]) * lift, beat * 0.7, when, mood.loud * 1.6 * tune, mood.wave === 'sine' ? 'square' : mood.wave, this.bells);
+        Sound.tone(semitone(hook[eighth] - 12) * lift, beat * 0.8, when, mood.loud * 1.4 * tune, 'sine', this.bells);
+      }
+    }
+    if (kick) {
+      this.kick(t, kick);
+      if (slot % 2 && e > 0.8) this.hat(t, 0.1 * hats, 0.1);
+    }
+    this.next = t + beat;
   },
 
-  // Swells in and lingers into the next bar. Two slightly detuned voices make it warm.
-  pad(freq, t) {
-    const ctx = Sound.ctx, gain = ctx.createGain(), end = t + this.BAR + 2;
+  kick(t, level) {
+    const ctx = Sound.ctx, osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.frequency.setValueAtTime(160, t);
+    osc.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+    gain.gain.setValueAtTime(0.3 * level, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+    osc.connect(gain).connect(this.bus);
+    osc.start(t);
+    osc.stop(t + 0.35);
+  },
+
+  hat(t, peak, length = 0.04) { this.burst(t, length, peak, 'highpass', 6000, 6000); },
+
+  // Noise through a filter that glides f0 to f1. The volume falls, or climbs when rise is set.
+  burst(t, length, peak, type, f0, f1, rise) {
+    const ctx = Sound.ctx, src = ctx.createBufferSource(), gain = ctx.createGain(), filter = ctx.createBiquadFilter();
+    src.buffer = this.noise;
+    src.loop = true;
+    filter.type = type;
+    filter.frequency.setValueAtTime(f0, t);
+    filter.frequency.exponentialRampToValueAtTime(f1, t + length);
+    this.envelope(gain, t, length, peak, rise);
+    src.connect(filter).connect(gain).connect(this.bus);
+    src.start(t);
+    src.stop(t + length + 0.02);
+  },
+
+  sweep(type, f0, f1, t, length, peak, rise) {
+    const ctx = Sound.ctx, osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(f0, t);
+    osc.frequency.exponentialRampToValueAtTime(f1, t + length);
+    this.envelope(gain, t, length, peak, rise);
+    osc.connect(gain).connect(this.bus);
+    osc.start(t);
+    osc.stop(t + length + 0.02);
+  },
+
+  envelope(gain, t, length, peak, rise) {
+    gain.gain.setValueAtTime(rise ? 0.0001 : peak, t);
+    gain.gain.exponentialRampToValueAtTime(rise ? peak : 0.0001, t + length);
+  },
+
+  riser(t, length) {
+    this.burst(t, length, 0.12, 'bandpass', 300, 5000, true);
+    this.sweep('triangle', 300, 1200, t, length, 0.05, true);
+  },
+
+  boom(t) {
+    this.sweep('sine', 110, 35, t, 0.9, 0.5);
+    this.burst(t, 0.6, 0.3, 'lowpass', 2000, 100);
+    this.sweep('sawtooth', 2400, 200, t, 1.2, 0.06);
+  },
+
+  // Two detuned saws per note, softened by the filter.
+  pad(freq, t, bar) {
+    const ctx = Sound.ctx, gain = ctx.createGain(), end = t + bar + 0.3;
     gain.gain.setValueAtTime(0, t);
-    gain.gain.linearRampToValueAtTime(0.025, t + 1.2);
-    gain.gain.setValueAtTime(0.025, t + this.BAR);
+    gain.gain.linearRampToValueAtTime(0.02, t + 0.05);
+    gain.gain.setValueAtTime(0.02, t + bar);
     gain.gain.linearRampToValueAtTime(0, end);
     gain.connect(this.warm);
     for (const detune of [-6, 6]) {
       const osc = ctx.createOscillator();
-      osc.type = 'triangle';
+      osc.type = 'sawtooth';
       osc.frequency.value = freq;
       osc.detune.value = detune;
       osc.connect(gain);
@@ -196,7 +283,7 @@ const Music = {
     }
   },
 };
-setInterval(() => Music.tick(), 500);
+setInterval(() => Music.tick(), 250);
 
 // A touch only unlocks audio when the finger lifts.
 for (const type of ['pointerdown', 'pointerup']) document.addEventListener(type, () => { if (Sound.on) Sound.start(); });
